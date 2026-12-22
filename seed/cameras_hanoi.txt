@@ -1,5 +1,5 @@
 # Ngã tư có camera phạt nguội theo danh sách đăng công khai. Đây là dữ liệu thứ cấp:
-# các trang ghi nguồn là Công an TP Hà Nội nhưng không kèm văn bản gốc, nên ứng dụng luôn nói "có thể có camera".
+# các trang ghi nguồn là Công an TP Hà Nội nhưng không kèm văn bản gốc, và có thể chép lẫn nhau. Mục A được báo là "có camera", mục B là "có thể có camera", mục C chỉ vẽ mờ trên bản đồ.
 # Nguồn: [2] tracuuphatnguoi.net (1/2026), [3] phucbinh.com.vn (7/4/2026), [4] huviron.com.vn (15/8/2024).
 # Mục: A = từ hai nguồn trở lên, B = một nguồn, C = nguồn ghi là bổ sung hoặc dự kiến. Mỗi cặp: đường|đường
 [A]

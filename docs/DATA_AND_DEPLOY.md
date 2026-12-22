@@ -10,7 +10,7 @@ Kiểm tra lần cuối: 22/12/2026.
 | Valhalla | Tính đường đi, khớp GPS vào đường |
 | API (`app/`) | Dẫn đường, tìm kiếm, ô bản đồ (`/tiles`), kiểu bản đồ (`/style.json`), trang web (`/ui`) |
 | Web (`web/`) | Bản đồ 3D, tìm kiếm, dẫn đường. Có manifest để thêm vào màn hình chính |
-| Android (`android/`) | Ứng dụng native, dùng chung API và bản đồ với web |
+| Android (`android/`) | Ứng dụng native, chạy hoàn toàn trên điện thoại, không cần máy chủ và không cần mạng |
 
 Bản đồ nền lấy từ PostGIS của chính dự án, không gọi `tile.openstreetmap.org`.
 Máy chủ đó [cấm dùng offline và tải hàng loạt](https://operations.osmfoundation.org/policies/tiles/),
@@ -25,12 +25,30 @@ nên không hợp để phát hành ứng dụng.
 | Đoạn đường | 347.369 | Đủ để dẫn đường |
 | Có tốc độ tối đa | 6.164 | Khoảng 2%, thiếu nhiều |
 | Có số làn | 11.859 | Khoảng 3% |
-| Có hướng rẽ theo làn | 474 | Rất ít |
+| Có mũi tên rẽ theo làn | 650 | Rất ít. Chỗ khác ứng dụng ước đoán và nói rõ |
+| Cấm rẽ | 1.154 | Đã áp dụng khi tìm đường, có loại trừ xe máy |
+| Đèn giao thông | 1.983 | Khá tốt ở nội thành |
+| Gờ giảm tốc | 3.863 | |
 | Tòa nhà | 255.906 | Khu trung tâm khá dày |
 | Tòa nhà có chiều cao hoặc số tầng thật | 14.419 | Khoảng 6%. Số còn lại đang được vẽ cao 7 m, chỉ là ước lượng |
 | Mục tìm kiếm | 81.683 | Địa điểm, đường, địa chỉ, trạm |
-| Camera phạt nguội | 8 | Chưa đủ để cảnh báo tin cậy |
+| Camera bắn tốc độ (OSM) | 8 | |
+| Nút có camera phạt nguội | 263 | Từ danh sách đăng lại trên mạng, xem mục 2.1 |
+| Cọc biển báo | 408 | 365 cọc không ghi là biển gì nên không dùng được |
 | Trạm / tuyến xe buýt | 5.489 / 164 | Thu từ Timbus |
+
+### 2.1 Làn, tốc độ, camera: ứng dụng biết được gì
+
+- **Làn.** Có mũi tên trên bản đồ thì nói "đi làn…". Chỉ có số làn thì nói "nên…", vẽ khung nét đứt. Không có gì thì im lặng.
+- **Tốc độ.** Vòng đỏ là biển đã có trên bản đồ. Vòng xám là mức theo Điều 6 Thông tư 38/2024/TT-BGTVT cho khu đông dân cư,
+  dùng cả ở ngoài khu đông dân cư cho an toàn. Chỉ vòng đỏ mới được đọc thành tiếng khi chạy quá.
+- **Camera.** `seed/cameras_hanoi.txt` gom 281 ngã tư từ ba trang đăng lại danh sách của Công an TP Hà Nội, đặt được 263 lên bản đồ.
+  Không trang nào kèm văn bản gốc. Từ hai trang trở lên: báo "có camera". Một trang: "có thể có camera". Dự kiến: chỉ vẽ mờ.
+  Báo chí nói thành phố có khoảng 1.837 camera ở 195 nút và 25 tuyến, nên danh sách này còn thiếu.
+- **Biển báo.** Cấm rẽ lấy từ quy định cấm rẽ trong OSM và chỉ hiện trên hình. Biển cấm giờ, cấm tải, cấm đỗ gần như chưa có dữ liệu.
+- Người lái thêm điểm bằng nút **＋📷**. Điểm lưu trên máy đó. Giữ nút để xem và xóa.
+
+Quy tắc nằm ở `app/roads.py` (web) và `LaneAdvisor.java` (Android), cùng chạy bộ mẫu `seed/lane_cases.json`.
 
 ## 3. Lấy thêm dữ liệu ở đâu
 
@@ -59,6 +77,12 @@ scripts\RUN_VALHALLA_REBUILD.bat
 ```powershell
 scripts\RUN_BASEMAP.bat
 ```
+```powershell
+.venv\Scripts\python.exe scripts\build_offline_pack.py
+```
+
+Lệnh cuối tạo `data/pack` cho Android và bảng cảnh báo cho web. Để APK mới dùng dữ liệu mới, đẩy `data/pack`
+(nén gzip `hanoi.nav` và `places.db`) lên nhánh `data-pack` rồi chạy lại Actions.
 
 ### Mở rộng ra cả nước
 
@@ -79,17 +103,24 @@ Mở http://127.0.0.1:8088/ui. Kiểm tra tự động, khi API đang chạy:
 
 ## 5. Android
 
-Mỗi lần đẩy code, GitHub tự build APK thử: mở tab **Actions**, chọn lần chạy mới nhất, tải `hanoi-android-debug`.
-Muốn gắn sẵn địa chỉ máy chủ: **Run workflow**, điền `backend_url` (cần file workflow có trên nhánh `main`).
+Ứng dụng mang sẵn bản đồ, tìm kiếm, đường đi và cảnh báo. Không có máy chủ, không xin quyền mạng.
 
-Thử với máy tính ở nhà: cho điện thoại và máy tính dùng chung Wi-Fi, chạy `scripts\SHOW_LAN_IP.bat` và
-`scripts\ALLOW_NAV_API_LAN.bat`, rồi nhập `http://IP-MÁY-TÍNH:8088` vào ô địa chỉ trong ứng dụng.
+1. Mở tab **Actions** trên GitHub, chọn lần chạy mới nhất, tải `hanoi-android-debug`. Máy từ khoảng 2017 dùng tệp `arm64-v8a`.
+2. Chép vào điện thoại, mở tệp, cho phép cài từ nguồn này. Cần Android 8 trở lên và khoảng 300 MB trống.
+3. Lần mở đầu chép dữ liệu mất một lúc. Cho phép quyền vị trí chính xác.
+4. Giọng nói dùng giọng tiếng Việt của máy. Thiếu thì ứng dụng kêu bíp; cài trong Cài đặt, mục chuyển văn bản thành giọng nói.
 
-- Bản debug cho phép HTTP. Bản release chỉ chấp nhận HTTPS.
-- Chữ trên bản đồ Android cần tệp phông glyph đặt tại `data/fonts/Noto Sans Regular/0-255.pbf`, `256-511.pbf`, `7680-7935.pbf`, v.v.
-  Chưa có thì ứng dụng vẽ bản đồ không có tên đường. Web không cần.
-- Dẫn đường chỉ chạy khi ứng dụng đang mở trên màn hình.
+- **Bắt đầu**: dẫn đường theo GPS. **Chạy thử**: xem trước ở nhà. **Cảnh báo khi lái**: không cần điểm đến.
+- Chỉ chạy khi ứng dụng đang mở trên màn hình.
+- Thời gian đi là ước lượng, chưa tính tắc đường.
+- Ô tô chỉ đi qua phà khi bản đồ ghi rõ phà chở ô tô.
 - Lên Google Play cần khóa ký riêng, bản AAB, và chính sách quyền riêng tư vì có dùng vị trí.
+
+Kiểm tra bộ dẫn đường trên máy tính (cần Valhalla đang chạy):
+
+```powershell
+.venv\Scripts\python.exe scripts\test_nav_core.py
+```
 
 ## 6. Đưa lên máy chủ
 

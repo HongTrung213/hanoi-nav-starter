@@ -1,11 +1,12 @@
 # Bản đồ và dẫn đường Hà Nội
 
-Bản đồ 3D, tìm kiếm và dẫn đường cho Hà Nội trên web và Android, tự chạy từ dữ liệu OpenStreetMap.
+Bản đồ 3D, tìm kiếm, dẫn đường theo làn và cảnh báo camera, biển báo cho Hà Nội.
+Web chạy với máy chủ của dự án. Android chạy ngay trên điện thoại, không cần mạng.
 
 - Chạy: `scripts\RUN_NAV_API.bat`, rồi mở http://127.0.0.1:8088/ui
 - Dữ liệu, Android, triển khai: [docs/DATA_AND_DEPLOY.md](docs/DATA_AND_DEPLOY.md)
 - API dẫn đường: [docs/NAVIGATION_API_V07.md](docs/NAVIGATION_API_V07.md)
 
-Lần đầu sau khi cập nhật lên v0.12, chạy `scripts\RUN_BASEMAP.bat` một lần để tạo bản đồ nền.
+Lần đầu, chạy `scripts\RUN_BASEMAP.bat` rồi `.venv\Scripts\python.exe scripts\build_offline_pack.py`.
 
 Dữ liệu bản đồ © OpenStreetMap contributors, ODbL.
