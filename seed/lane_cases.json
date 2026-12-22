@@ -1,0 +1,15 @@
+[
+  {"tags": {"oneway": "yes", "turn:lanes": "left|through|through;right"}, "forward": true, "moto": false, "kind": "right", "pick": "001", "source": "mapped"},
+  {"tags": {"oneway": "yes", "turn:lanes": "left|through|through;right"}, "forward": true, "moto": true, "kind": "through", "pick": "011", "source": "mapped"},
+  {"tags": {"oneway": "yes", "turn:lanes": "left;reverse|left|through"}, "forward": true, "moto": false, "kind": "uturn", "pick": "100", "source": "mapped"},
+  {"tags": {"oneway": "yes", "turn:lanes": "left|through|through"}, "forward": true, "moto": false, "kind": "uturn", "pick": "100", "source": "mapped"},
+  {"tags": {"oneway": "yes", "turn:lanes": "through|through|through", "motorcycle:lanes": "no|yes|designated"}, "forward": true, "moto": true, "kind": "through", "pick": "011", "source": "mapped"},
+  {"tags": {"oneway": "yes", "lanes": "4"}, "forward": true, "moto": true, "kind": "through", "pick": "0011", "source": "rule"},
+  {"tags": {"oneway": "yes", "lanes": "4"}, "forward": true, "moto": false, "kind": "through", "pick": "1111", "source": "rule"},
+  {"tags": {"oneway": "yes", "lanes": "4"}, "forward": true, "moto": true, "kind": "right", "pick": "0001", "source": "rule"},
+  {"tags": {"lanes": "4"}, "forward": false, "moto": false, "kind": "left", "pick": "10", "source": "rule"},
+  {"tags": {"lanes": "4", "turn:lanes:backward": "left|through;right"}, "forward": false, "moto": false, "kind": "right", "pick": "01", "source": "mapped"},
+  {"tags": {"oneway": "yes", "lanes": "3", "motorcycle:lanes": "no|no|yes"}, "forward": true, "moto": true, "kind": "left", "pick": "001", "source": "rule"},
+  {"tags": {"lanes": "3"}, "forward": true, "moto": false, "kind": "left", "pick": null, "source": null},
+  {"tags": {"oneway": "yes", "lanes": "2"}, "forward": false, "moto": false, "kind": "left", "pick": null, "source": null}
+]

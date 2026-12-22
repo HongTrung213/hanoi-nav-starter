@@ -19,15 +19,17 @@ CREATE TABLE basemap.search_place (
   class text,
   name text NOT NULL,
   detail text,
+  info jsonb,
   norm text NOT NULL,
   weight real NOT NULL,
   geom geometry(Point,4326) NOT NULL
 );
 
-INSERT INTO basemap.search_place(kind,class,name,detail,norm,weight,geom)
+INSERT INTO basemap.search_place(kind,class,name,detail,info,norm,weight,geom)
 SELECT kind, class,
        COALESCE(name, housenumber || ' ' || street),
        NULLIF(concat_ws(', ', CASE WHEN name IS NOT NULL THEN NULLIF(concat_ws(' ', housenumber, street), '') END, district), ''),
+       info,
        basemap.norm(concat_ws(' ', name, housenumber, street, alt)),
        CASE WHEN kind = 'place' THEN 0.2 WHEN class IN ('lake','attraction','museum','hospital','university','station','aerodrome') THEN 0.25
             WHEN kind = 'poi' THEN 0.1 ELSE 0 END,
@@ -53,6 +55,7 @@ FROM transit_stop WHERE COALESCE(name,'') <> '';
 DELETE FROM basemap.search_place WHERE norm = '';
 CREATE INDEX ON basemap.search_place USING gin (norm gin_trgm_ops);
 CREATE INDEX ON basemap.search_place USING gist (geom);
+CREATE INDEX ON basemap.search_place (class);
 ANALYZE basemap.search_place;
 
 CREATE INDEX IF NOT EXISTS idx_road_highway ON road_segment(highway);

@@ -37,6 +37,7 @@ local poi = osm2pgsql.define_table({ name = 'poi', schema = S,
         { column = 'housenumber', type = 'text' },
         { column = 'street', type = 'text' },
         { column = 'district', type = 'text' },
+        { column = 'info', type = 'jsonb' },
         { column = 'geom', type = 'point', projection = G, not_null = true },
     } })
 
@@ -51,12 +52,17 @@ end
 
 local function vi_name(t) return t['name:vi'] or t.name end
 
+local INFO = { opening_hours = 'hours', phone = 'phone', ['contact:phone'] = 'phone', website = 'web',
+    ['contact:website'] = 'web', cuisine = 'cuisine', ['building:levels'] = 'levels', brand = 'brand', fee = 'fee' }
+
 local function add_poi(t, geom)
+    local info = {}
+    for k, v in pairs(INFO) do if t[k] then info[v] = t[k] end end
     local row = { name = vi_name(t),
         alt = table.concat({ t.alt_name or '', t.old_name or '', t['name:en'] or '' }, ' '),
         housenumber = t['addr:housenumber'],
         street = t['addr:street'], district = t['addr:district'] or t['addr:subdistrict'],
-        geom = geom }
+        info = next(info) and info or nil, geom = geom }
     if t.place and row.name then
         row.kind, row.class = 'place', t.place
     elseif row.name then
