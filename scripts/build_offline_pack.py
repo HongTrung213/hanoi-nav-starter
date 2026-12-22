@@ -8,6 +8,7 @@ Also stores the warnings in PostGIS (table nav_hazard) for the web app.
 from __future__ import annotations
 
 import gzip
+import csv
 import json
 import math
 import os
@@ -123,6 +124,9 @@ def hazards(conn) -> list[tuple]:
             elif sign not in ("maxspeed", "maxheight", "Junction") and "conditional" not in sign:
                 out.append((lat, lon, SIGN, 0, SIGN_VI.get(text.lower(), "")))
     out = [h for h in out if h[2] != SIGN or h[4]]
+    with open(ROOT / "seed" / "cameras_gps.csv", encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            out.append((float(r["lat"]), float(r["lon"]), SPEED_CAMERA, 0, ""))
     return out + camera_points(conn)
 
 
