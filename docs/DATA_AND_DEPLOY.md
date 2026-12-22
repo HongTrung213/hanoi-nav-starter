@@ -108,7 +108,7 @@ Mở http://127.0.0.1:8088/ui. Kiểm tra tự động, khi API đang chạy:
 
 Ứng dụng mang sẵn bản đồ, tìm kiếm, đường đi và cảnh báo. Không có máy chủ, không xin quyền mạng.
 
-1. Mở tab **Actions** trên GitHub, chọn lần chạy mới nhất, tải `hanoi-android-debug`. Máy từ khoảng 2017 dùng tệp `arm64-v8a`.
+1. Mở tab **Actions** trên GitHub, chọn lần chạy mới nhất, tải `hanoi-android-debug`. Tệp `universal` cài được trên mọi máy.
 2. Chép vào điện thoại, mở tệp, cho phép cài từ nguồn này. Cần Android 8 trở lên và khoảng 300 MB trống.
 3. Lần mở đầu chép dữ liệu mất một lúc. Cho phép quyền vị trí chính xác.
 4. Giọng nói dùng giọng tiếng Việt của máy. Thiếu thì ứng dụng kêu bíp; cài trong Cài đặt, mục chuyển văn bản thành giọng nói.

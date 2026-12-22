@@ -10,17 +10,20 @@ android {
         applicationId = "com.hanoiselfnav.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "0.13.0"
+        versionCode = 14
+        versionName = "0.13.1"
     }
 
-    // One APK per processor type keeps the download small. Phones since about 2017 use arm64-v8a.
+    // Compressed native code: the universal APK stays under GitHub's 100 MB file limit.
+    packaging { jniLibs { useLegacyPackaging = true } }
+
+    // The universal APK installs on any phone. The others are for one processor type each.
     splits {
         abi {
             isEnable = true
             reset()
             include("arm64-v8a", "armeabi-v7a", "x86_64")
-            isUniversalApk = false
+            isUniversalApk = true
         }
     }
 
