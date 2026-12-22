@@ -59,6 +59,15 @@
     <button id="stopBtn" class="danger">Dừng</button>
   </section>
 
+  <button id="layersBtn" class="card toggle layers-btn" aria-label="Lớp bản đồ" title="Lớp bản đồ">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z" fill="currentColor"/><path d="M4 12.5l8 4.5 8-4.5M4 16.5l8 4.5 8-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <section id="layerPanel" class="card layer-panel" aria-label="Lớp bản đồ" hidden>
+    <header><b>Lớp bản đồ</b><button id="layerClose" aria-label="Đóng">✕</button></header>
+    <div id="layerThemes"><button data-theme="light">☀️ Bản đồ sáng</button><button data-theme="dark">🌙 Bản đồ tối</button></div>
+    <div id="layerGrid"></div>
+    <p>Giới hạn tốc độ chỉ hiện ở đường đã có dữ liệu biển báo. Chưa có tình trạng kẹt xe trực tiếp.</p>
+  </section>
   <button id="view3d" class="card toggle" aria-pressed="true">3D</button>
   <button id="followBtn" class="card toggle follow" hidden>Về vị trí</button>
   <div id="toast" class="toast" role="status" hidden></div>

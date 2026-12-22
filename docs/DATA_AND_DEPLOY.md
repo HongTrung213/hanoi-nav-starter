@@ -1,6 +1,6 @@
 # Dữ liệu thật và cách triển khai
 
-Kiểm tra lần cuối: 22/12/2026.
+Kiểm tra lần cuối: 23/12/2026.
 
 ## 1. Hệ thống gồm những gì
 
@@ -34,6 +34,10 @@ nên không hợp để phát hành ứng dụng.
 | Mục tìm kiếm | 85.455 | Địa điểm, đường, địa chỉ, trạm |
 | Điểm bắn tốc độ | 16 | 8 từ OSM, 8 là nơi từng ghi nhận vi phạm, chưa kiểm chứng |
 | Nút có camera phạt nguội | 311 | Danh sách Công an Hà Nội công bố, xem mục 2.1 |
+| Số nhà | 33.046 | Chỉ một phần nhỏ số nhà trong thành phố |
+| Cây | 33.221 | 15.195 cây được vẽ riêng, còn lại rải đều theo hàng cây. Kích thước tán là ước lượng |
+| Vạch sang đường | 19.013 | |
+| Bãi đỗ xe | 839 | Không biết còn chỗ hay không |
 | Cọc biển báo | 422 | 377 cọc không ghi là biển gì nên không dùng được |
 | Trạm / tuyến xe buýt | 5.489 / 164 | Thu từ Timbus |
 
@@ -52,6 +56,13 @@ nên không hợp để phát hành ứng dụng.
 - Người lái thêm điểm bằng nút **＋📷**. Điểm lưu trên máy đó. Giữ nút để xem và xóa.
 
 Quy tắc nằm ở `app/roads.py` (web) và `LaneAdvisor.java` (Android), cùng chạy bộ mẫu `seed/lane_cases.json`.
+
+### 2.2 Kiểu bản đồ và lớp bản đồ
+
+- `app/basemap.py` tạo hai kiểu **sáng** và **tối** (`/style.json?theme=dark`), dùng chung cho web và Android.
+- Danh sách lớp trong bảng "Lớp bản đồ" là `LAYER_GROUPS` trong cùng tệp. Thêm lớp ở đó thì cả hai nơi đều có.
+- Loại địa điểm, màu và biểu tượng nằm ở `app/poi_groups.py`. Sửa xong chạy `scripts/build_sprites.py`. Hình lấy từ [Maki](https://github.com/mapbox/maki) (CC0).
+- Lớp tốc độ chỉ tô đường có biển trên bản đồ. Không có lớp kẹt xe, vì chưa có nguồn dữ liệu.
 
 ## 3. Lấy thêm dữ liệu ở đâu
 
@@ -108,10 +119,17 @@ Mở http://127.0.0.1:8088/ui. Kiểm tra tự động, khi API đang chạy:
 
 Ứng dụng mang sẵn bản đồ, tìm kiếm, đường đi và cảnh báo. Không có máy chủ, không xin quyền mạng.
 
-1. Mở tab **Actions** trên GitHub, chọn lần chạy mới nhất, tải `hanoi-android-debug`. Tệp `universal` cài được trên mọi máy.
-2. Chép vào điện thoại, mở tệp, cho phép cài từ nguồn này. Cần Android 8 trở lên và khoảng 300 MB trống.
+1. Mở mục [Releases](https://github.com/HongTrung213/hanoi-nav-starter/releases) trên GitHub, tải `HanoiNav-….apk`. Tệp `may-cu` chỉ dành cho máy 32-bit đời cũ.
+2. Chép vào điện thoại, mở tệp, cho phép cài từ nguồn này. Cần Android 8 trở lên và khoảng 400 MB trống.
 3. Lần mở đầu chép dữ liệu mất một lúc. Cho phép quyền vị trí chính xác.
-4. Giọng nói dùng giọng tiếng Việt của máy. Thiếu thì ứng dụng kêu bíp; cài trong Cài đặt, mục chuyển văn bản thành giọng nói.
+4. Giọng đọc tiếng Việt có sẵn trong ứng dụng, không cần cài gì thêm. Âm lượng theo nút âm lượng đa phương tiện.
+
+Giọng đọc: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0) và giọng Piper huấn luyện từ bộ VAIS-1000 (CC BY 4.0, phải ghi nguồn).
+`scripts/get_voice.py` tải hai tệp này khi build. `nav/Speech.java` đổi số, mã đường ra chữ; `assets/voice/syllables.txt` ghi cách phát âm.
+Khi bản đồ có tên đường mới, chạy lại `scripts/build_syllables.py`.
+
+Phát hành bản mới: tăng `versionCode` và `versionName`, rồi đẩy thẻ, ví dụ `git tag v0.14.0` và `git push origin v0.14.0`.
+Actions build, chạy thử trên máy ảo, rồi mới đăng APK lên Releases.
 
 - **Bắt đầu**: dẫn đường theo GPS. **Chạy thử**: xem trước ở nhà. **Cảnh báo khi lái**: không cần điểm đến.
 - **Gọi xe**: mở Green SM, Grab hoặc be. Grab nhận sẵn điểm đến qua một đường dẫn không có trong tài liệu của Grab, nên có thể ngừng chạy.

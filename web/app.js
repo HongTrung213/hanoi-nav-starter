@@ -9,14 +9,18 @@ const state = {
   watchId: null, simTimer: null, sending: false, markers: {}, lastPos: null, active: 'to', found: [],
 };
 
+const dark = () => localStorage.dark === '1';
+function styleUrl() { return `/style.json?platform=web&theme=${dark() ? 'dark' : 'light'}`; }
+
 const map = new maplibregl.Map({
-  container: 'map', style: '/style.json?platform=web', maxBounds: BOUNDS, maxPitch: 75, minZoom: 9,
+  container: 'map', style: styleUrl(), maxBounds: BOUNDS, maxPitch: 75, minZoom: 9,
   hash: true, attributionControl: { compact: false },
 });
 map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
 
-map.on('load', () => {
-  map.setSky({ 'sky-color': '#8fc3ea', 'horizon-color': '#e6f0f7', 'fog-color': '#eef1f2',
+// Runs again after a switch between the light and the dark map, which removes everything drawn on top.
+map.on('style.load', () => {
+  map.setSky({ ...(dark() ? { 'sky-color': '#0f1520', 'horizon-color': '#263041', 'fog-color': '#1b212b' } : { 'sky-color': '#8fc3ea', 'horizon-color': '#e6f0f7', 'fog-color': '#eef1f2' }),
     'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.75 });
   map.addSource('route', { type: 'geojson', data: line([]) });
   const layout = { 'line-cap': 'round', 'line-join': 'round' };
@@ -38,6 +42,8 @@ map.on('load', () => {
     'icon-size': ['interpolate', ['linear'], ['zoom'], 12, 0.6, 16, 1.1] } });
   map.addSource('found', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addLayer({ id: 'found', type: 'circle', source: 'found', paint: { 'circle-radius': 8, 'circle-color': '#1ba94c', 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 } });
+  showFound(state.found);
+  showLayers();
 });
 map.on('click', (e) => {
   if (state.sessionId) return;
@@ -372,7 +378,30 @@ $('followBtn').onclick = () => { state.follow = true; $('followBtn').hidden = tr
 $('view3d').onclick = () => {
   const on = $('view3d').ariaPressed !== 'true';
   $('view3d').ariaPressed = String(on);
-  map.setLayoutProperty('building-3d', 'visibility', on ? 'visible' : 'none');
-  map.setLayoutProperty('building-flat', 'visibility', on ? 'none' : 'visible');
   map.easeTo({ pitch: on ? 60 : 0 });
 };
+
+// ---- "Lớp bản đồ": light or dark map, and what is drawn on it. The list comes with the map style. ----
+const layerOn = (g) => (localStorage[`layer_${g.id}`] ?? (g.on ? '1' : '0')) === '1';
+function showLayers() {
+  const groups = map.getStyle().metadata.groups.filter((g) => g.id !== 'signs');  // the web draws no signs on the map
+  const show = (id, on) => { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'); };
+  const apply = (g) => {
+    for (const id of g.id === 'cameras' ? ['cameras'] : g.layers) show(id, layerOn(g));
+    if (g.id === 'buildings') show('building-flat', !layerOn(g));
+  };
+  groups.forEach(apply);
+  $('layerGrid').replaceChildren(...groups.map((g) => {
+    const b = document.createElement('button');
+    b.append(Object.assign(document.createElement('i'), { textContent: g.icon }), g.name);
+    b.ariaPressed = String(layerOn(g));
+    b.onclick = () => { localStorage[`layer_${g.id}`] = layerOn(g) ? '0' : '1'; b.ariaPressed = String(layerOn(g)); apply(g); };
+    return b;
+  }));
+  for (const b of document.querySelectorAll('#layerThemes button')) b.ariaPressed = String((b.dataset.theme === 'dark') === dark());
+}
+$('layersBtn').onclick = () => { $('layerPanel').hidden = !$('layerPanel').hidden; };
+$('layerClose').onclick = () => { $('layerPanel').hidden = true; };
+for (const b of document.querySelectorAll('#layerThemes button')) {
+  b.onclick = () => { localStorage.dark = b.dataset.theme === 'dark' ? '1' : '0'; map.setStyle(styleUrl(), { diff: false }); };
+}

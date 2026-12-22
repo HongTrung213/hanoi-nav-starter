@@ -1388,7 +1388,7 @@
   ],
   "events": [
     {
-      "id": 28408,
+      "id": 35786,
       "kind": "SIGNAL",
       "icon": "🚦",
       "title": "Đèn giao thông",
@@ -1400,7 +1400,7 @@
       "distance_from_start_m": 2923.9
     },
     {
-      "id": 28412,
+      "id": 35790,
       "kind": "SIGNAL",
       "icon": "🚦",
       "title": "Đèn giao thông",
@@ -1412,7 +1412,7 @@
       "distance_from_start_m": 3357.4
     },
     {
-      "id": 28288,
+      "id": 35666,
       "kind": "BUMP",
       "icon": "⚠️",
       "title": "Gờ giảm tốc",
@@ -1424,7 +1424,7 @@
       "distance_from_start_m": 4888.5
     },
     {
-      "id": 30866,
+      "id": 38244,
       "kind": "BUMP",
       "icon": "⚠️",
       "title": "Gờ giảm tốc",
@@ -1436,7 +1436,7 @@
       "distance_from_start_m": 7038.0
     },
     {
-      "id": 30867,
+      "id": 38245,
       "kind": "BUMP",
       "icon": "⚠️",
       "title": "Gờ giảm tốc",
@@ -1448,7 +1448,7 @@
       "distance_from_start_m": 7332.9
     },
     {
-      "id": 28262,
+      "id": 35640,
       "kind": "SIGNAL",
       "icon": "🚦",
       "title": "Đèn giao thông",
@@ -1460,7 +1460,7 @@
       "distance_from_start_m": 7452.2
     },
     {
-      "id": 28007,
+      "id": 35385,
       "kind": "SIGNAL",
       "icon": "🚦",
       "title": "Đèn giao thông",
@@ -1472,7 +1472,7 @@
       "distance_from_start_m": 7830.9
     },
     {
-      "id": 28269,
+      "id": 35647,
       "kind": "SIGNAL",
       "icon": "🚦",
       "title": "Đèn giao thông",
@@ -1484,19 +1484,19 @@
       "distance_from_start_m": 7983.2
     },
     {
-      "id": 34840,
+      "id": 42218,
       "kind": "CAMERA",
       "icon": "📷",
       "title": "Camera phạt nguội",
       "note": "Lạc Long Quân - Âu Cơ",
       "lon": 105.8180211541294,
-      "lat": 21.081158315450974,
+      "lat": 21.08115831545097,
       "sure": true,
       "route_offset_m": 1.9,
       "distance_from_start_m": 7995.7
     },
     {
-      "id": 27794,
+      "id": 35172,
       "kind": "BUMP",
       "icon": "⚠️",
       "title": "Gờ giảm tốc",
@@ -1508,7 +1508,7 @@
       "distance_from_start_m": 8252.7
     },
     {
-      "id": 30933,
+      "id": 38311,
       "kind": "SIGNAL",
       "icon": "🚦",
       "title": "Đèn giao thông",
@@ -1520,7 +1520,7 @@
       "distance_from_start_m": 10626.8
     },
     {
-      "id": 27813,
+      "id": 35191,
       "kind": "SIGNAL",
       "icon": "🚦",
       "title": "Đèn giao thông",
@@ -1532,19 +1532,19 @@
       "distance_from_start_m": 10831.1
     },
     {
-      "id": 34991,
+      "id": 42369,
       "kind": "CAMERA",
       "icon": "📷",
       "title": "Có thể có camera",
       "note": "Âu Cơ - Xuân Diệu",
-      "lon": 105.83285371094958,
-      "lat": 21.061004593979195,
+      "lon": 105.83285371094954,
+      "lat": 21.061004593979206,
       "sure": false,
       "route_offset_m": 8.8,
       "distance_from_start_m": 10851.2
     },
     {
-      "id": 34776,
+      "id": 42154,
       "kind": "CAMERA",
       "icon": "📷",
       "title": "Camera phạt nguội",
@@ -1556,7 +1556,7 @@
       "distance_from_start_m": 11111.5
     },
     {
-      "id": 28271,
+      "id": 35649,
       "kind": "SIGNAL",
       "icon": "🚦",
       "title": "Đèn giao thông",
@@ -1568,19 +1568,19 @@
       "distance_from_start_m": 12259.5
     },
     {
-      "id": 34777,
+      "id": 42155,
       "kind": "CAMERA",
       "icon": "📷",
       "title": "Camera phạt nguội",
       "note": "Thanh Niên - Yên Phụ",
-      "lon": 105.83992951817908,
+      "lon": 105.83992951817906,
       "lat": 21.050588350398396,
       "sure": true,
       "route_offset_m": 14.7,
       "distance_from_start_m": 12283.8
     },
     {
-      "id": 28264,
+      "id": 35642,
       "kind": "SIGNAL",
       "icon": "🚦",
       "title": "Đèn giao thông",
@@ -1592,31 +1592,31 @@
       "distance_from_start_m": 12855.4
     },
     {
-      "id": 34778,
+      "id": 42156,
       "kind": "CAMERA",
       "icon": "📷",
       "title": "Camera phạt nguội",
       "note": "Yên Phụ - Cửa Bắc",
       "lon": 105.84374111895357,
-      "lat": 21.046669115328065,
+      "lat": 21.04666911532807,
       "sure": true,
       "route_offset_m": 7.3,
       "distance_from_start_m": 12872.9
     },
     {
-      "id": 34779,
+      "id": 42157,
       "kind": "CAMERA",
       "icon": "📷",
       "title": "Camera phạt nguội",
       "note": "Yên Phụ - Hàng Than",
-      "lon": 105.84732886712814,
-      "lat": 21.04371482669707,
+      "lon": 105.84732886712811,
+      "lat": 21.043714826697077,
       "sure": true,
       "route_offset_m": 13.7,
       "distance_from_start_m": 13377.1
     },
     {
-      "id": 34451,
+      "id": 41829,
       "kind": "SIGNAL",
       "icon": "🚦",
       "title": "Đèn giao thông",
@@ -1628,7 +1628,7 @@
       "distance_from_start_m": 13786.5
     },
     {
-      "id": 34751,
+      "id": 42129,
       "kind": "CAMERA",
       "icon": "📷",
       "title": "Camera phạt nguội",
@@ -1640,19 +1640,19 @@
       "distance_from_start_m": 13808.3
     },
     {
-      "id": 34941,
+      "id": 42319,
       "kind": "CAMERA",
       "icon": "📷",
       "title": "Có thể có camera",
       "note": "Trần Nhật Duật - Hàng Muối",
       "lon": 105.85470500153848,
-      "lat": 21.03509872308602,
+      "lat": 21.035098723086016,
       "sure": false,
       "route_offset_m": 18.1,
       "distance_from_start_m": 14612.6
     },
     {
-      "id": 28354,
+      "id": 35732,
       "kind": "SIGNAL",
       "icon": "🚦",
       "title": "Đèn giao thông",
@@ -1664,7 +1664,7 @@
       "distance_from_start_m": 14613.3
     },
     {
-      "id": 34942,
+      "id": 42320,
       "kind": "CAMERA",
       "icon": "📷",
       "title": "Có thể có camera",
@@ -1676,31 +1676,31 @@
       "distance_from_start_m": 15057.2
     },
     {
-      "id": 34780,
+      "id": 42158,
       "kind": "CAMERA",
       "icon": "📷",
       "title": "Camera phạt nguội",
       "note": "Hàm Tử Quan - Trần Quang Khải",
-      "lon": 105.85680190000001,
+      "lon": 105.8568019,
       "lat": 21.0313981,
       "sure": true,
       "route_offset_m": 30.1,
       "distance_from_start_m": 15066.6
     },
     {
-      "id": 34781,
+      "id": 42159,
       "kind": "CAMERA",
       "icon": "📷",
       "title": "Camera phạt nguội",
       "note": "Trần Quang Khải - Chương Dương Độ",
-      "lon": 105.85767417707203,
-      "lat": 21.029145856101177,
+      "lon": 105.85767417707201,
+      "lat": 21.02914585610118,
       "sure": true,
       "route_offset_m": 14.3,
       "distance_from_start_m": 15321.0
     },
     {
-      "id": 28632,
+      "id": 36010,
       "kind": "SIGNAL",
       "icon": "🚦",
       "title": "Đèn giao thông",
@@ -1712,12 +1712,12 @@
       "distance_from_start_m": 15535.0
     },
     {
-      "id": 34935,
+      "id": 42313,
       "kind": "CAMERA",
       "icon": "📷",
       "title": "Có thể có camera",
       "note": "Trần Nguyên Hãn - Lý Thái Tổ",
-      "lon": 105.85541152016759,
+      "lon": 105.85541152016758,
       "lat": 21.028947945292266,
       "sure": false,
       "route_offset_m": 2.8,

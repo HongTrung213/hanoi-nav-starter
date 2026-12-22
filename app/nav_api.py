@@ -29,7 +29,7 @@ DATABASE_URL = os.getenv(
     "DATABASE_URL", "postgresql://nav:navpass@127.0.0.1:5432/hanoi_nav"
 )
 
-APP_VERSION = "0.13.0"
+APP_VERSION = "0.14.0"
 BASE_DIR = Path(__file__).resolve().parent.parent
 WEB_DIR = BASE_DIR / "web"
 

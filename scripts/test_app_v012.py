@@ -42,7 +42,7 @@ def check_api() -> None:
     check("every stretch has a limit", all(z["maxspeed_kmh"] or z["default_kmh"] for z in trip["speed_profile"]), f"posted on {trip['coverage']['speed_limit_percent']}%")
     native = requests.get(f"{BASE}/style.json?platform=android", timeout=10).json()
     check("android style never has text without glyphs",
-          "glyphs" in native or all(x["type"] != "symbol" for x in native["layers"]))
+          "glyphs" in native or all("text-field" not in x.get("layout", {}) for x in native["layers"]))
 
 
 def check_ui(kind: str, viewport: dict) -> list[str]:
@@ -96,6 +96,16 @@ def check_ui(kind: str, viewport: dict) -> list[str]:
         page.click("#stopBtn")
         page.wait_for_selector("#planner:not([hidden])")
         page.click("#view3d")
+        page.click("#layersBtn")
+        for name in ("Giới hạn tốc độ", "Xe buýt, metro", "Bãi đỗ xe"):
+            page.click(f"#layerGrid button:has-text('{name}')")
+        shot("5-layers")
+        page.click("#layerThemes [data-theme=dark]")
+        page.wait_for_selector("#layerThemes [data-theme=dark][aria-pressed=true]")
+        page.wait_for_selector("#layerGrid button:has-text('Giới hạn tốc độ')[aria-pressed=true]")
+        page.click("#layerClose")
+        page.wait_for_timeout(3000)
+        shot("6-dark")
         browser.close()
     if errors:
         raise RuntimeError(f"{kind}: {errors[:3]}")
