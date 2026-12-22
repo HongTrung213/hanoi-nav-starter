@@ -5,6 +5,7 @@ IMAGE="system-images;android-34;google_apis;x86_64"
 export ANDROID_AVD_HOME="$HOME/.android/avd"
 mkdir -p "$ANDROID_AVD_HOME"
 TOOLS="$ANDROID_HOME/cmdline-tools/latest/bin"
+export PATH="$ANDROID_HOME/platform-tools:$PATH"
 "$TOOLS/sdkmanager" "$IMAGE" emulator platform-tools < /dev/null | tr "\r" "\n" | tail -1
 echo no | "$TOOLS/avdmanager" create avd --force -n phone -k "$IMAGE" -d pixel_6
 C="$ANDROID_AVD_HOME/phone.avd/config.ini"

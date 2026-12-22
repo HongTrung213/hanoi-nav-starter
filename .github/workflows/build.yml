@@ -39,6 +39,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Try the app on an emulator with the network off
         run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
           bash scripts/ci_emulator.sh
           python3 scripts/android_smoke.py android/app/build/outputs/apk/debug/app-x86_64-debug.apk smoke
       - uses: actions/upload-artifact@v4
