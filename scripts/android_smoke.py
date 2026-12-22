@@ -1,0 +1,136 @@
+"""Drive the installed Android app on an emulator with the network off, the way a rider would.
+
+Usage: python scripts/android_smoke.py path/to/app.apk out_dir     (needs adb and one running device)
+"""
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+APK, OUT = sys.argv[1], Path(sys.argv[2])
+APP = "com.hanoiselfnav.app"
+OUT.mkdir(parents=True, exist_ok=True)
+
+
+def adb(*args: str, check: bool = True) -> str:
+    r = subprocess.run(["adb", *args], capture_output=True, timeout=240)
+    if check and r.returncode:
+        raise SystemExit(f"adb {args}: {r.stderr.decode(errors='replace')}{r.stdout.decode(errors='replace')}")
+    return r.stdout.decode("utf-8", "replace")
+
+
+def shot(name: str) -> None:
+    (OUT / f"{name}.png").write_bytes(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=60).stdout)
+
+
+def log() -> str:
+    return adb("logcat", "-d", "-v", "raw", "-s", "HanoiNav:*")
+
+
+def wait_log(pattern: str, seconds: int, since: int = 0) -> str:
+    for _ in range(seconds * 2):
+        text = log()[since:]
+        if m := re.search(pattern, text):
+            return m[0]
+        time.sleep(0.5)
+    shot("failed")
+    (OUT / "logcat.txt").write_text(adb("logcat", "-d"), encoding="utf-8")
+    raise SystemExit(f"never logged: {pattern}\n{log()[-1500:]}")
+
+
+def nodes():
+    for _ in range(6):
+        adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", check=False)
+        raw = adb("shell", "cat", "/sdcard/ui.xml", check=False)
+        if raw.startswith("<?xml"):
+            return list(ET.fromstring(raw).iter("node"))
+        time.sleep(1)
+    raise SystemExit("no UI dump")
+
+
+def find(text: str = "", rid: str = ""):
+    for n in nodes():
+        if (text and text in n.get("text", "")) or (rid and n.get("resource-id", "").endswith("/" + rid)):
+            return n
+    shot("failed")
+    raise SystemExit(f"not on screen: {text or rid}")
+
+
+def tap(**kw: str) -> None:
+    x0, y0, x1, y1 = map(int, re.findall(r"\d+", find(**kw).get("bounds")))
+    adb("shell", "input", "tap", str((x0 + x1) // 2), str((y0 + y1) // 2))
+    time.sleep(1.5)
+
+
+def fix(lat: float, lon: float, knots: float = 0) -> None:
+    adb("emu", "geo", "fix", str(lon), str(lat), "10", "9", str(knots))
+
+
+adb("install", "-r", "-g", APK)
+adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
+fix(21.0287, 105.8522)
+adb("logcat", "-c")
+adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
+wait_log("map ready", 120)
+for _ in range(6):
+    fix(21.0287, 105.8522)
+    time.sleep(1)
+time.sleep(6)
+shot("1_map")
+
+tap(text="Xăng")
+time.sleep(4)
+shot("2_fuel")
+tap(rid="searchText")
+adb("shell", "input", "text", "xuan%sthuy")
+time.sleep(4)
+shot("3_search")
+tap(text="Xuân Thủy")
+time.sleep(3)
+shot("4_place")
+start = len(log())
+tap(text="Chỉ đường")
+print(wait_log(r"route \d+ m in \d+ ms", 60, start))
+time.sleep(4)
+shot("5_route")
+
+tap(text="Chạy thử")
+time.sleep(7)
+shot("6_drive")
+for i in range(4):
+    time.sleep(8)
+    shot(f"7_drive_{i}")
+said = [x[4:] for x in log().splitlines() if x.startswith("say ")]
+print("\n".join(said))
+assert any("camera" in s for s in said), "no camera warning was spoken"
+assert any("rẽ" in s or "nhánh" in s for s in said), "no turn was spoken"
+
+tap(text="Dừng")
+time.sleep(4)
+tap(text="Bắt đầu")
+time.sleep(4)
+start = len(log())
+for _ in range(8):  # a wrong turn: the app must find a new way by itself
+    fix(21.0245, 105.8570, 15)
+    time.sleep(1.2)
+shot("8_reroute")
+print("reroute:", wait_log(r"rerouted \d+ m", 20, start))
+tap(text="Dừng")
+time.sleep(3)
+adb("shell", "input", "keyevent", "BACK")
+adb("shell", "input", "keyevent", "BACK")
+adb("shell", "input", "keyevent", "BACK")
+time.sleep(2)
+tap(text="Cảnh báo khi lái")
+for i in range(8):  # west along Tràng Thi
+    fix(21.0282, 105.8500 - i * 0.00012, 15)
+    time.sleep(1.1)
+shot("9_free")
+crash = adb("logcat", "-d", "-b", "crash")
+(OUT / "logcat.txt").write_text(log(), encoding="utf-8")
+assert APP not in crash, crash[:3000]
+print("[OK] Android app works offline")

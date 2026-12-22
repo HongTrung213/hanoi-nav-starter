@@ -1,155 +1,362 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:maplibre="http://maplibre.org/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
     <org.maplibre.android.maps.MapView
         android:id="@+id/mapView"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        maplibre:maplibre_uiAttribution="true"
-        maplibre:maplibre_uiLogo="true" />
+        android:layout_height="match_parent" />
 
-    <LinearLayout
+    <FrameLayout
+        android:id="@+id/overlay"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="top"
-        android:fitsSystemWindows="true"
-        android:orientation="vertical"
-        android:padding="10dp">
+        android:layout_height="match_parent">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/nav_panel"
-            android:elevation="6dp"
+            android:layout_gravity="top"
             android:orientation="vertical"
             android:padding="10dp">
 
             <LinearLayout
-                android:id="@+id/searchPanel"
+                android:id="@+id/navPanel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:background="@drawable/card_nav"
+                android:elevation="6dp"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:visibility="gone">
 
-            <EditText
-                android:id="@+id/backendUrl"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Địa chỉ máy chủ"
-                android:inputType="textUri"
-                android:singleLine="true"
-                android:importantForAutofill="no" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.hanoiselfnav.app.LaneView
+                        android:id="@+id/turnIcon"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/turnDistance"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textColor="#FFFFFF"
+                            android:textSize="28sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/turnText"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="2"
+                            android:textColor="#FFFFFF"
+                            android:textSize="17sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <com.hanoiselfnav.app.LaneView
+                    android:id="@+id/laneView"
+                    android:layout_width="wrap_content"
+                    android:layout_height="58dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="8dp"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/laneText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:visibility="gone" />
+            </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/warnings"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="vertical" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:clipChildren="false"
+            android:orientation="vertical">
+
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:clipChildren="false"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp">
 
-                <EditText
-                    android:id="@+id/searchText"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:hint="Tìm điểm đến"
-                    android:imeOptions="actionSearch"
-                    android:inputType="text"
-                    android:singleLine="true" />
-
-                <Button
-                    android:id="@+id/searchButton"
+                <LinearLayout
+                    android:id="@+id/speedBox"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Tìm" />
-            </LinearLayout>
+                    android:layout_gravity="bottom|start"
+                    android:layout_marginBottom="10dp"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
 
-            <Spinner
-                android:id="@+id/modeSpinner"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:contentDescription="Phương tiện" />
-            </LinearLayout>
+                    <TextView
+                        android:id="@+id/speedText"
+                        android:layout_width="68dp"
+                        android:layout_height="68dp"
+                        android:background="@drawable/round"
+                        android:elevation="4dp"
+                        android:gravity="center"
+                        android:lineSpacingMultiplier="0.8"
+                        android:textColor="@color/ink"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <com.hanoiselfnav.app.LimitView
+                        android:id="@+id/limitView"
+                        android:layout_width="60dp"
+                        android:layout_height="60dp"
+                        android:layout_marginStart="8dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|end"
+                    android:clipChildren="false"
+                    android:orientation="vertical">
+
+                    <TextView android:id="@+id/reportButton" style="@style/Round" android:text="＋📷" android:textSize="13sp" android:contentDescription="Báo camera hoặc biển báo ở đây" />
+                    <TextView android:id="@+id/tiltButton" style="@style/Round" android:text="3D" android:contentDescription="Đổi góc nhìn 2D hoặc 3D" />
+                    <TextView android:id="@+id/zoomIn" style="@style/Round" android:text="+" android:contentDescription="Phóng to" />
+                    <TextView android:id="@+id/zoomOut" style="@style/Round" android:text="−" android:contentDescription="Thu nhỏ" />
+                    <TextView android:id="@+id/locateButton" style="@style/Round" android:text="◎" android:textColor="@color/nav_blue" android:textSize="24sp" android:contentDescription="Vị trí của tôi" />
+                </LinearLayout>
+            </FrameLayout>
 
             <LinearLayout
+                android:id="@+id/sheet"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:background="@drawable/sheet"
+                android:clickable="true"
+                android:elevation="10dp"
+                android:focusable="false"
+                android:orientation="vertical"
+                android:padding="14dp">
 
-                <Button
-                    android:id="@+id/startGps"
-                    android:layout_width="0dp"
+                <LinearLayout
+                    android:id="@+id/browsePanel"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="GPS" />
+                    android:orientation="vertical">
 
-                <Button
-                    android:id="@+id/startNav"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Bắt đầu" />
+                    <EditText
+                        android:id="@+id/searchText"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:background="@drawable/field"
+                        android:hint="Tìm đường, địa điểm ở Hà Nội"
+                        android:imeOptions="actionSearch"
+                        android:importantForAutofill="no"
+                        android:inputType="text"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:singleLine="true"
+                        android:textSize="17sp" />
 
-                <Button
-                    android:id="@+id/stopNav"
-                    android:layout_width="0dp"
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:scrollbars="none">
+
+                        <LinearLayout
+                            android:id="@+id/categories"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal" />
+                    </HorizontalScrollView>
+
+                    <ListView
+                        android:id="@+id/results"
+                        android:layout_width="match_parent"
+                        android:layout_height="260dp"
+                        android:layout_marginTop="6dp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/placePanel"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Dừng" />
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/placeName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/ink"
+                        android:textSize="21sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/placeDetail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:lineSpacingExtra="3dp"
+                        android:textColor="@color/muted"
+                        android:textSize="15sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <Button android:id="@+id/directions" style="@style/Action" android:text="Chỉ đường" />
+                        <Space android:layout_width="8dp" android:layout_height="1dp" />
+                        <Button android:id="@+id/callPlace" style="@style/ActionSoft" android:text="Gọi" />
+                        <Space android:layout_width="8dp" android:layout_height="1dp" />
+                        <Button android:id="@+id/closePlace" style="@style/ActionSoft" android:text="Đóng" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/routePanel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:id="@+id/modes"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+
+                    <TextView
+                        android:id="@+id/routeSummary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:textColor="@color/ink"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/routeDetail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:lineSpacingExtra="3dp"
+                        android:textColor="@color/muted"
+                        android:textSize="15sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <Button android:id="@+id/startNav" style="@style/Action" android:text="Bắt đầu" />
+                        <Space android:layout_width="8dp" android:layout_height="1dp" />
+                        <Button android:id="@+id/startDemo" style="@style/ActionSoft" android:text="Chạy thử" />
+                        <Space android:layout_width="8dp" android:layout_height="1dp" />
+                        <Button android:id="@+id/closeRoute" style="@style/ActionSoft" android:text="Đóng" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/drivePanel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/driveMain"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/ink"
+                            android:textSize="21sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/driveSub"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="2"
+                            android:textColor="@color/muted"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <TextView android:id="@+id/muteButton" style="@style/Round" android:layout_marginBottom="0dp" android:layout_marginEnd="8dp" android:text="🔊" android:contentDescription="Tắt hoặc bật giọng nói" />
+                    <Button
+                        android:id="@+id/stopDrive"
+                        style="@style/Action"
+                        android:layout_width="wrap_content"
+                        android:layout_weight="0"
+                        android:text="Dừng"
+                        android:backgroundTint="@color/danger" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
+    </FrameLayout>
 
-        <LinearLayout
+    <LinearLayout
+        android:id="@+id/loading"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#FFFFFF"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="32dp">
+
+        <TextView
+            android:id="@+id/loadingText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="Đang chuẩn bị bản đồ Hà Nội…"
+            android:textColor="@color/ink"
+            android:textSize="18sp" />
+
+        <ProgressBar
+            android:id="@+id/loadingBar"
+            style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="@color/nav_panel"
-            android:elevation="6dp"
-            android:orientation="vertical"
-            android:padding="10dp">
-
-            <TextView
-                android:id="@+id/maneuverText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Chưa bắt đầu dẫn đường"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/roadText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Road: -" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/speedText"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Speed: -" />
-
-                <TextView
-                    android:id="@+id/etaText"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="end"
-                    android:text="ETA: -" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/statusText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Đang chờ GPS..."
-                android:textSize="12sp" />
-        </LinearLayout>
+            android:layout_marginTop="16dp" />
     </LinearLayout>
-
 </FrameLayout>

@@ -78,6 +78,9 @@ print(f"average km/h: phone {st.mean(float(m[1]) / float(m[2]) * 3.6 for _, m, _
 times = sorted(float(m[3]) for _, m, _ in ok)
 print(f"search ms: median {st.median(times):.0f}, max {times[-1]:.0f}")
 print(f"lanes on {sum(int(m[5]) for _, m, _ in ok)} of {sum(int(m[4]) for _, m, _ in ok)} maneuvers; warnings per trip {st.mean(int(m[6]) for _, m, _ in ok):.0f}; spoken per km {sum(int(m[10]) for _, m, _ in ok) / sum(float(m[1]) / 1000 for _, m, _ in ok):.1f}")
+cams, seen = (sum(int(m[k]) for _, m, _ in ok) for k in (11, 12))
+print(f"no destination set: {seen} of {cams} cameras on the way still shown, spoken per km {sum(int(m[13]) for _, m, _ in ok) / sum(float(m[1]) / 1000 for _, m, _ in ok):.1f}")
+assert seen > cams * 0.85, "free driving misses cameras"
 bad = [(t, m) for t, m, _ in ok if m[7] != "0" or m[8] != "true" or m[9] != "false"]
 print(f"simulated drives with a false reroute, no arrival or a jump back: {len(bad)}")
 for t, m in bad[:5]:

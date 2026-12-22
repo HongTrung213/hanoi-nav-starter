@@ -10,23 +10,18 @@ android {
         applicationId = "com.hanoiselfnav.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "0.12.0"
-        // Override with: gradlew assembleDebug -PbackendUrl=https://map.example.vn
-        val backendUrl = providers.gradleProperty("backendUrl").getOrElse("http://10.0.2.2:8088")
-        buildConfigField("String", "BACKEND_URL", "\"$backendUrl\"")
-        manifestPlaceholders["cleartext"] = "false"
+        versionCode = 13
+        versionName = "0.13.0"
     }
 
-    buildTypes {
-        debug {
-            // Plain HTTP is only for testing against a PC on the same Wi-Fi.
-            manifestPlaceholders["cleartext"] = "true"
+    // One APK per processor type keeps the download small. Phones since about 2017 use arm64-v8a.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = false
         }
-    }
-
-    buildFeatures {
-        buildConfig = true
     }
 
     compileOptions {
@@ -40,4 +35,5 @@ dependencies {
     implementation("androidx.core:core-ktx:1.17.0")
     implementation("com.google.android.material:material:1.13.0")
     implementation("org.maplibre.gl:android-sdk-opengl:13.3.1")
+    testImplementation("junit:junit:4.13.2")
 }

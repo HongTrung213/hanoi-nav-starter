@@ -153,7 +153,7 @@ public final class Navigator {
 
     private static String lower(String t) { return t.isEmpty() ? t : t.substring(0, 1).toLowerCase(Locale.ROOT) + t.substring(1); }
 
-    static String spokenDistance(double m) {
+    public static String spokenDistance(double m) {
         if (m >= 950) return String.format(Locale.ROOT, "%.1f", Math.round(m / 100) / 10.0).replace(".0", "").replace('.', ',') + " ki lô mét";
         int step = m > 250 ? 50 : 10;
         return Math.max(10, Math.round(m / step) * step) + " mét";

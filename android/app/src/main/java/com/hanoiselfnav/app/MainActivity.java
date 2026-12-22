@@ -1,33 +1,53 @@
 package com.hanoiselfnav.app;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.graphics.Color;
+import android.graphics.PointF;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.util.Log;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.Spinner;
+import android.widget.LinearLayout;
+import android.widget.ListView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.EditText;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
+import com.hanoiselfnav.nav.FreeDrive;
+import com.hanoiselfnav.nav.Geo;
+import com.hanoiselfnav.nav.Hazard;
+import com.hanoiselfnav.nav.Navigator;
+import com.hanoiselfnav.nav.RoadGraph;
+import com.hanoiselfnav.nav.Route;
+import com.hanoiselfnav.nav.Router;
+
 import org.maplibre.android.MapLibre;
 import org.maplibre.android.camera.CameraPosition;
 import org.maplibre.android.camera.CameraUpdateFactory;
@@ -36,459 +56,781 @@ import org.maplibre.android.geometry.LatLngBounds;
 import org.maplibre.android.maps.MapLibreMap;
 import org.maplibre.android.maps.MapView;
 import org.maplibre.android.maps.Style;
-import org.maplibre.android.style.layers.CircleLayer;
-import org.maplibre.android.style.layers.LineLayer;
-import org.maplibre.android.style.layers.Property;
-import org.maplibre.android.style.sources.GeoJsonSource;
 import org.maplibre.geojson.Feature;
-import org.maplibre.geojson.FeatureCollection;
-import org.maplibre.geojson.LineString;
-import org.maplibre.geojson.Point;
 
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
-import static org.maplibre.android.style.layers.PropertyFactory.circleColor;
-import static org.maplibre.android.style.layers.PropertyFactory.circleRadius;
-import static org.maplibre.android.style.layers.PropertyFactory.circleStrokeColor;
-import static org.maplibre.android.style.layers.PropertyFactory.circleStrokeWidth;
-import static org.maplibre.android.style.layers.PropertyFactory.lineCap;
-import static org.maplibre.android.style.layers.PropertyFactory.lineColor;
-import static org.maplibre.android.style.layers.PropertyFactory.lineJoin;
-import static org.maplibre.android.style.layers.PropertyFactory.lineOpacity;
-import static org.maplibre.android.style.layers.PropertyFactory.lineWidth;
-
+/** Map, search, routing and warnings. Everything runs on the phone: no server and no internet needed. */
 public class MainActivity extends AppCompatActivity implements LocationListener {
-    private static final String ROUTE_SOURCE = "nav-route-source";
-    private static final String ROUTE_LAYER = "nav-route-layer";
-    private static final String GPS_SOURCE = "nav-gps-source";
-    private static final String GPS_LAYER = "nav-gps-layer";
-    private static final String SNAP_SOURCE = "nav-snap-source";
-    private static final String SNAP_LAYER = "nav-snap-layer";
-    private static final String PREFS = "hanoi_selfnav";
+    private static final String TAG = "HanoiNav";
+    private static final int[] MODES = {RoadGraph.MOTO, RoadGraph.CAR, RoadGraph.BIKE, RoadGraph.FOOT};
+    private static final String[] MODE_NAMES = {"🛵 Xe máy", "🚗 Ô tô", "🚲 Xe đạp", "🚶 Đi bộ"};
+    private static final LatLng CENTER = new LatLng(21.0287, 105.8522);
+    private static final int DEMO_STEP_MS = 400;
 
-    private static final String[] MODES = {"motorcycle", "car", "bicycle", "walk"};
-    private static final String[] MODE_NAMES = {"Xe máy", "Ô tô", "Xe đạp", "Đi bộ"};
+    private enum Screen { BROWSE, PLACE, ROUTE, DRIVE }
 
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private MapView mapView;
     private MapLibreMap map;
-    private LocationManager locationManager;
-    private Location latestLocation;
-    private String sessionId;
-    private long lastBackendUpdateMs = 0L;
-    private boolean gpsStarted = false;
-    private boolean cameraOnUser = false;
+    private MapLayers layers;
+    private Pack pack;
+    private Router router;
+    private Reports reports;
+    private Voice voice;
+    private boolean vietnamese = true;
+    private LocationManager locations;
+    private ActivityResultLauncher<String[]> permission;
+    private Runnable afterPermission;
 
-    private EditText backendUrl;
+    private Screen screen = Screen.BROWSE;
+    private Location here;
+    private boolean gpsOn, follow, centred, tilted = true;
+    private int mode;
+    private int searchTicket, routeTicket;
+    private List<Places.Place> found = new ArrayList<>();
+    private Places.Place place;
+    private Route route;
+    private Navigator navigator;
+    private FreeDrive freeDrive;
+    private boolean rerouting, demo;
+    private double demoAt;
+
     private EditText searchText;
-    private Spinner modeSpinner;
-    private View searchPanel;
-    private JSONObject destination;
-    private String loadedStyleUrl;
-    private TextView maneuverText;
-    private TextView roadText;
-    private TextView speedText;
-    private TextView etaText;
-    private TextView statusText;
-
-    private final NavApiClient api = new NavApiClient();
-    private ActivityResultLauncher<String[]> permissionLauncher;
+    private ListView results;
+    private LaneView turnIcon, laneView;
+    private LimitView limitView;
+    private LinearLayout warnings, categories, modes;
+    private TextView turnDistance, turnText, laneText, speedText, driveMain, driveSub, muteButton;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         MapLibre.getInstance(this);
         setContentView(R.layout.activity_main);
-
         mapView = findViewById(R.id.mapView);
-        mapView.onCreate(savedInstanceState);
-        backendUrl = findViewById(R.id.backendUrl);
+        mapView.onCreate(state);
         searchText = findViewById(R.id.searchText);
-        modeSpinner = findViewById(R.id.modeSpinner);
-        searchPanel = findViewById(R.id.searchPanel);
-        modeSpinner.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, MODE_NAMES));
-        maneuverText = findViewById(R.id.maneuverText);
-        roadText = findViewById(R.id.roadText);
+        results = findViewById(R.id.results);
+        turnIcon = findViewById(R.id.turnIcon);
+        laneView = findViewById(R.id.laneView);
+        laneText = findViewById(R.id.laneText);
+        limitView = findViewById(R.id.limitView);
+        warnings = findViewById(R.id.warnings);
+        categories = findViewById(R.id.categories);
+        modes = findViewById(R.id.modes);
+        turnDistance = findViewById(R.id.turnDistance);
+        turnText = findViewById(R.id.turnText);
         speedText = findViewById(R.id.speedText);
-        etaText = findViewById(R.id.etaText);
-        statusText = findViewById(R.id.statusText);
-        Button startGps = findViewById(R.id.startGps);
-        Button startNav = findViewById(R.id.startNav);
-        Button stopNav = findViewById(R.id.stopNav);
-
-        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-        backendUrl.setText(prefs.getString("backend_url", BuildConfig.BACKEND_URL));
-
-        permissionLauncher = registerForActivityResult(
-                new ActivityResultContracts.RequestMultiplePermissions(),
-                result -> {
-                    Boolean fine = result.get(Manifest.permission.ACCESS_FINE_LOCATION);
-                    Boolean coarse = result.get(Manifest.permission.ACCESS_COARSE_LOCATION);
-                    if (Boolean.TRUE.equals(fine) || Boolean.TRUE.equals(coarse)) startGpsUpdates();
-                    else setStatus("Không có quyền vị trí.");
+        driveMain = findViewById(R.id.driveMain);
+        driveSub = findViewById(R.id.driveSub);
+        muteButton = findViewById(R.id.muteButton);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.overlay), (v, in) -> {
+            androidx.core.graphics.Insets i = in.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
+            v.setPadding(i.left, i.top, i.right, i.bottom);
+            return in;
+        });
+        locations = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+        reports = new Reports(this);
+        voice = new Voice(this, ok -> vietnamese = ok);
+        SharedPreferences prefs = getPreferences(MODE_PRIVATE);
+        mode = Math.min(prefs.getInt("mode", 0), MODES.length - 1);
+        voice.muted = prefs.getBoolean("muted", false);
+        muteButton.setText(voice.muted ? "🔇" : "🔊");
+        permission = registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), r -> {
+            if (allowed()) {
+                startGps();
+                if (afterPermission != null) afterPermission.run();
+            } else {
+                toast("Chưa có quyền vị trí. Bạn vẫn tìm được địa điểm và chạy thử tuyến đường.");
+            }
+            afterPermission = null;
+        });
+        bindControls();
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() { back(); }
+        });
+        mapView.getMapAsync(m -> {
+            map = m;
+            map.setCameraPosition(new CameraPosition.Builder().target(CENTER).zoom(15.4).tilt(50).bearing(-15).build());
+            map.setMinZoomPreference(9);
+            map.setMaxZoomPreference(19);
+            map.getUiSettings().setLogoEnabled(false);
+            map.getUiSettings().setAttributionGravity(android.view.Gravity.TOP | android.view.Gravity.START);
+            map.getUiSettings().setAttributionMargins(dp(8), dp(44), 0, 0);
+            map.getUiSettings().setCompassMargins(0, dp(48), dp(12), 0);
+            map.addOnMapClickListener(this::tapped);
+            map.addOnMapLongClickListener(p -> {
+                dropPin(p);
+                return true;
+            });
+            map.addOnCameraMoveStartedListener(reason -> {
+                if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) follow = false;
+            });
+            showMap();
+        });
+        ProgressBar bar = findViewById(R.id.loadingBar);
+        worker.execute(() -> {
+            try {
+                Pack p = Pack.open(getApplicationContext(), percent -> ui.post(() -> bar.setProgress(percent)));
+                Router r = new Router(p.graph);
+                r.setReports(reports.items);
+                ui.post(() -> {
+                    pack = p;
+                    router = r;
+                    showMap();
                 });
-
-        mapView.getMapAsync(maplibreMap -> {
-            map = maplibreMap;
-            map.setCameraPosition(new CameraPosition.Builder()
-                    .target(new LatLng(21.0287, 105.8522))
-                    .zoom(15.2)
-                    .tilt(50)
-                    .build());
-            loadStyle();
-        });
-
-        locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
-
-        startGps.setOnClickListener(v -> ensureLocationPermissionAndStart());
-        startNav.setOnClickListener(v -> startNavigation());
-        stopNav.setOnClickListener(v -> stopNavigation());
-
-        searchText.setOnEditorActionListener((v, action, event) -> {
-            searchDestination();
-            return true;
-        });
-        findViewById(R.id.searchButton).setOnClickListener(v -> searchDestination());
-        backendUrl.setOnFocusChangeListener((v, focused) -> {
-            if (!focused) loadStyle();
-        });
-
-        api.health(currentBaseUrl(), new UiCallback() {
-            @Override public void success(JSONObject json) {
-                setStatus("Backend OK v" + json.optString("version", "?"));
-            }
-        });
-    }
-
-    /** The map comes from the same server as the routes: own tiles, 3D buildings, no public tile server. */
-    private void loadStyle() {
-        if (map == null) return;
-        String url = NavApiClient.normalize(currentBaseUrl()) + "/style.json?platform=android";
-        if (url.equals(loadedStyleUrl)) return;
-        loadedStyleUrl = url;
-        saveBackendUrl();
-        map.setStyle(new Style.Builder().fromUri(url), this::initNavigationLayers);
-    }
-
-    private void saveBackendUrl() {
-        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("backend_url", currentBaseUrl()).apply();
-    }
-
-    private void searchDestination() {
-        String query = searchText.getText().toString().trim();
-        if (query.length() < 2) return;
-        loadStyle();
-        double lat = latestLocation == null ? 21.0287 : latestLocation.getLatitude();
-        double lon = latestLocation == null ? 105.8522 : latestLocation.getLongitude();
-        api.search(currentBaseUrl(), query, lat, lon, new UiCallback() {
-            @Override public void success(JSONObject json) {
-                JSONArray found = json.optJSONArray("results");
-                if (found == null || found.length() == 0) {
-                    Toast.makeText(MainActivity.this, "Không tìm thấy địa điểm", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                String[] rows = new String[found.length()];
-                for (int i = 0; i < rows.length; i++) {
-                    JSONObject p = found.optJSONObject(i);
-                    String detail = p.isNull("detail") ? "" : p.optString("detail") + ", ";
-                    rows[i] = p.optString("name") + "\n" + detail + humanDistance(p.optDouble("distance_m", 0));
-                }
-                new AlertDialog.Builder(MainActivity.this)
-                        .setTitle("Chọn điểm đến")
-                        .setItems(rows, (dialog, which) -> chooseDestination(found.optJSONObject(which)))
-                        .show();
-            }
-        });
-    }
-
-    private void chooseDestination(JSONObject place) {
-        destination = place;
-        searchText.setText(place.optString("name"));
-        searchText.clearFocus();
-        setStatus("Điểm đến: " + place.optString("name"));
-        if (map != null) {
-            map.animateCamera(CameraUpdateFactory.newLatLngZoom(
-                    new LatLng(place.optDouble("lat"), place.optDouble("lon")), 16.0), 900);
-        }
-    }
-
-    private void initNavigationLayers(@NonNull Style style) {
-        GeoJsonSource routeSource = new GeoJsonSource(ROUTE_SOURCE, FeatureCollection.fromFeatures(new Feature[]{}));
-        GeoJsonSource gpsSource = new GeoJsonSource(GPS_SOURCE, FeatureCollection.fromFeatures(new Feature[]{}));
-        GeoJsonSource snapSource = new GeoJsonSource(SNAP_SOURCE, FeatureCollection.fromFeatures(new Feature[]{}));
-        style.addSource(routeSource);
-        style.addSource(gpsSource);
-        style.addSource(snapSource);
-
-        style.addLayer(new LineLayer(ROUTE_LAYER, ROUTE_SOURCE).withProperties(
-                lineColor(Color.rgb(21, 101, 192)),
-                lineWidth(7f),
-                lineOpacity(0.92f),
-                lineCap(Property.LINE_CAP_ROUND),
-                lineJoin(Property.LINE_JOIN_ROUND)
-        ));
-        style.addLayer(new CircleLayer(SNAP_LAYER, SNAP_SOURCE).withProperties(
-                circleRadius(6f),
-                circleColor(Color.rgb(0, 170, 255)),
-                circleStrokeWidth(2f),
-                circleStrokeColor(Color.WHITE)
-        ));
-        style.addLayer(new CircleLayer(GPS_LAYER, GPS_SOURCE).withProperties(
-                circleRadius(8f),
-                circleColor(Color.rgb(32, 178, 99)),
-                circleStrokeWidth(3f),
-                circleStrokeColor(Color.WHITE)
-        ));
-    }
-
-    private void ensureLocationPermissionAndStart() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-                ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-            startGpsUpdates();
-        } else {
-            permissionLauncher.launch(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION});
-        }
-    }
-
-    private void startGpsUpdates() {
-        if (gpsStarted) return;
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
-                ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) return;
-        gpsStarted = true;
-        try {
-            if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 2f, this, Looper.getMainLooper());
-            }
-            if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-                locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 1500L, 5f, this, Looper.getMainLooper());
-            }
-            setStatus("GPS đang chạy. Chờ vị trí...");
-        } catch (SecurityException e) {
-            setStatus("Không thể bật GPS: " + e.getMessage());
-        }
-    }
-
-    private void startNavigation() {
-        ensureLocationPermissionAndStart();
-        if (latestLocation == null) {
-            Toast.makeText(this, "Chưa có vị trí GPS. Chờ vài giây rồi bấm lại.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        if (destination == null) {
-            Toast.makeText(this, "Hãy tìm và chọn điểm đến trước", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        saveBackendUrl();
-        setStatus("Đang tính route...");
-        api.startSession(currentBaseUrl(), latestLocation.getLatitude(), latestLocation.getLongitude(),
-                destination.optDouble("lat"), destination.optDouble("lon"), MODES[modeSpinner.getSelectedItemPosition()],
-                new UiCallback() {
-                    @Override public void success(JSONObject json) {
-                        sessionId = json.optString("session_id", null);
-                        JSONObject route = json.optJSONObject("route");
-                        drawRouteFromRouteObject(route, true);
-                        maneuverText.setText("Đã bắt đầu dẫn đường");
-                        searchPanel.setVisibility(View.GONE);
-                        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                        setStatus("Session " + shortSession(sessionId) + " đang chạy");
-                        sendLocationToBackend(latestLocation, true);
-                    }
+            } catch (Exception e) {
+                Log.e(TAG, "pack", e);
+                ui.post(() -> {
+                    bar.setVisibility(View.GONE);
+                    this.<TextView>findViewById(R.id.loadingText).setText("Không mở được dữ liệu bản đồ. Kiểm tra máy còn ít nhất 300 MB trống rồi mở lại.\n\n" + e.getMessage());
                 });
+            }
+        });
     }
 
-    private void stopNavigation() {
-        String old = sessionId;
-        sessionId = null;
-        searchPanel.setVisibility(View.VISIBLE);
-        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        if (old != null) {
-            api.stopSession(currentBaseUrl(), old, new UiCallback() {
-                @Override public void success(JSONObject json) {
-                    setStatus("Đã dừng navigation session.");
-                }
+    private void showMap() {
+        if (map == null || pack == null || layers != null) return;
+        map.setStyle(new Style.Builder().fromJson(pack.style), style -> {
+            layers = new MapLayers(style, getResources().getDisplayMetrics().density);
+            drawHazards();
+            findViewById(R.id.loading).setVisibility(View.GONE);
+            Log.i(TAG, "map ready");
+            if (allowed()) startGps(); else permission.launch(locationPermissions());
+        });
+    }
+
+    private void drawHazards() {
+        List<Hazard> all = pack.graph.hazards();
+        all.addAll(reports.items);
+        layers.hazards(all);
+    }
+
+    // ---- Buttons and screens -----------------------------------------------
+
+    private void bindControls() {
+        chip(categories, "🛡️ Cảnh báo khi lái", v -> withLocation(this::startFreeDrive));
+        for (String[] c : Places.CATEGORIES) chip(categories, c[0], v -> showCategory(c));
+        for (int i = 0; i < MODES.length; i++) {
+            int k = i;
+            chip(modes, MODE_NAMES[i], v -> {
+                mode = k;
+                getPreferences(MODE_PRIVATE).edit().putInt("mode", k).apply();
+                planRoute();
             });
         }
-        maneuverText.setText("Chưa bắt đầu dẫn đường");
-        roadText.setText("Road: -");
-        speedText.setText("Speed: -");
-        etaText.setText("ETA: -");
-        clearRoute();
+        searchText.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void afterTextChanged(Editable e) { search(e.toString()); }
+        });
+        searchText.setOnEditorActionListener((v, action, event) -> {
+            hideKeyboard();
+            if (!found.isEmpty()) showPlace(found.get(0));
+            return true;
+        });
+        results.setOnItemClickListener((list, v, i, id) -> {
+            if (i < found.size()) showPlace(found.get(i));
+        });
+        findViewById(R.id.directions).setOnClickListener(v -> planRoute());
+        findViewById(R.id.closePlace).setOnClickListener(v -> back());
+        findViewById(R.id.closeRoute).setOnClickListener(v -> back());
+        findViewById(R.id.callPlace).setOnClickListener(v -> {
+            String phone = place == null ? "" : place.info.optString("phone").split(";")[0].trim();
+            try {
+                startActivity(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", phone, null)));
+            } catch (android.content.ActivityNotFoundException e) {
+                toast(phone);
+            }
+        });
+        findViewById(R.id.startNav).setOnClickListener(v -> withLocation(() -> {
+            if (here == null) toast("Đang chờ GPS, bạn thử lại sau vài giây");
+            else planRoute(() -> startDrive(false));
+        }));
+        findViewById(R.id.startDemo).setOnClickListener(v -> startDrive(true));
+        findViewById(R.id.stopDrive).setOnClickListener(v -> back());
+        findViewById(R.id.zoomIn).setOnClickListener(v -> { if (map != null) map.animateCamera(CameraUpdateFactory.zoomIn()); });
+        findViewById(R.id.zoomOut).setOnClickListener(v -> { if (map != null) map.animateCamera(CameraUpdateFactory.zoomOut()); });
+        findViewById(R.id.tiltButton).setOnClickListener(v -> {
+            tilted = !tilted;
+            ((TextView) v).setText(tilted ? "3D" : "2D");
+            if (map != null) map.animateCamera(CameraUpdateFactory.tiltTo(tilted ? 55 : 0));
+        });
+        findViewById(R.id.locateButton).setOnClickListener(v -> withLocation(() -> {
+            follow = true;
+            if (here == null) toast("Đang chờ GPS…");
+            else if (map != null) map.animateCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(here.getLatitude(), here.getLongitude()), 16.5));
+        }));
+        findViewById(R.id.reportButton).setOnClickListener(v -> report());
+        findViewById(R.id.reportButton).setOnLongClickListener(v -> {
+            manageReports();
+            return true;
+        });
+        muteButton.setOnClickListener(v -> {
+            voice.muted = !voice.muted;
+            if (voice.muted) voice.quiet();
+            muteButton.setText(voice.muted ? "🔇" : "🔊");
+            getPreferences(MODE_PRIVATE).edit().putBoolean("muted", voice.muted).apply();
+        });
+    }
+
+    private void chip(LinearLayout row, String text, View.OnClickListener click) {
+        TextView t = new TextView(this);
+        t.setText(text);
+        t.setTextSize(15);
+        t.setTextColor(androidx.core.content.ContextCompat.getColorStateList(this, R.color.chip_text));
+        t.setBackgroundResource(R.drawable.chip);
+        t.setPadding(dp(13), 0, dp(13), 0);
+        t.setGravity(android.view.Gravity.CENTER);
+        t.setOnClickListener(click);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42));
+        p.setMarginEnd(dp(8));
+        row.addView(t, p);
+    }
+
+    private void show(Screen s) {
+        screen = s;
+        findViewById(R.id.browsePanel).setVisibility(s == Screen.BROWSE ? View.VISIBLE : View.GONE);
+        findViewById(R.id.placePanel).setVisibility(s == Screen.PLACE ? View.VISIBLE : View.GONE);
+        findViewById(R.id.routePanel).setVisibility(s == Screen.ROUTE ? View.VISIBLE : View.GONE);
+        findViewById(R.id.drivePanel).setVisibility(s == Screen.DRIVE ? View.VISIBLE : View.GONE);
+        findViewById(R.id.navPanel).setVisibility(s == Screen.DRIVE && navigator != null ? View.VISIBLE : View.GONE);
+        findViewById(R.id.speedBox).setVisibility(s == Screen.DRIVE ? View.VISIBLE : View.GONE);
+        findViewById(R.id.zoomIn).setVisibility(s == Screen.DRIVE ? View.GONE : View.VISIBLE);
+        findViewById(R.id.zoomOut).setVisibility(s == Screen.DRIVE ? View.GONE : View.VISIBLE);
+        warnings.removeAllViews();
+        if (s == Screen.DRIVE) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        Log.i(TAG, "screen " + s);
+    }
+
+    private void back() {
+        switch (screen) {
+            case DRIVE:
+                boolean hadRoute = navigator != null;
+                stopDrive();
+                if (hadRoute) planRoute(); else show(Screen.BROWSE);
+                break;
+            case ROUTE:
+                routeTicket++;
+                route = null;
+                if (layers != null) layers.route(null);
+                if (place != null) show(Screen.PLACE); else show(Screen.BROWSE);
+                break;
+            case PLACE:
+                place = null;
+                if (layers != null) layers.pins(found);
+                show(Screen.BROWSE);
+                break;
+            default:
+                if (searchText.length() > 0 || results.getVisibility() == View.VISIBLE) {
+                    searchText.setText("");
+                    showResults(new ArrayList<>());
+                } else {
+                    finish();
+                }
+        }
+    }
+
+    // ---- Search --------------------------------------------------------------
+
+    private double[] near() {
+        if (here != null) return new double[]{here.getLatitude(), here.getLongitude()};
+        LatLng c = map == null || map.getCameraPosition().target == null ? CENTER : map.getCameraPosition().target;
+        return new double[]{c.getLatitude(), c.getLongitude()};
+    }
+
+    private void search(String text) {
+        int ticket = ++searchTicket;
+        if (pack == null) return;
+        if (text.trim().length() < 2) {
+            showResults(new ArrayList<>());
+            return;
+        }
+        double[] at = near();
+        ui.postDelayed(() -> {
+            if (ticket != searchTicket) return;
+            worker.execute(() -> {
+                List<Places.Place> list = pack.places.search(text, at[0], at[1], 20);
+                ui.post(() -> {
+                    if (ticket == searchTicket) showResults(list);
+                });
+            });
+        }, 150);
+    }
+
+    private void showCategory(String[] category) {
+        if (pack == null) return;
+        int ticket = ++searchTicket;
+        double[] at = near();
+        worker.execute(() -> {
+            List<Places.Place> list = pack.places.category(category, at[0], at[1], 40);
+            ui.post(() -> {
+                if (ticket != searchTicket) return;
+                hideKeyboard();
+                showResults(list);
+                if (!list.isEmpty() && map != null) {
+                    LatLngBounds.Builder b = new LatLngBounds.Builder().include(new LatLng(at[0], at[1]));
+                    for (Places.Place p : list.subList(0, Math.min(8, list.size()))) b.include(new LatLng(p.lat, p.lon));
+                    follow = false;
+                    map.animateCamera(CameraUpdateFactory.newLatLngBounds(b.build(), dp(40), dp(90), dp(70), dp(420)));
+                }
+            });
+        });
+    }
+
+    private void showResults(List<Places.Place> list) {
+        found = list;
+        boolean asked = searchText.getText().toString().trim().length() >= 2 || !list.isEmpty();
+        results.setVisibility(asked ? View.VISIBLE : View.GONE);
+        List<String> rows = new ArrayList<>();
+        for (Places.Place p : list) rows.add(p.name);
+        if (list.isEmpty()) rows.add("Không tìm thấy. Thử viết ngắn hơn, có dấu hay không đều được.");
+        results.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_list_item_2, android.R.id.text1, rows) {
+            @NonNull @Override public View getView(int i, View old, @NonNull ViewGroup parent) {
+                View v = super.getView(i, old, parent);
+                TextView sub = v.findViewById(android.R.id.text2);
+                if (i >= list.size()) {
+                    sub.setText("");
+                } else {
+                    Places.Place p = list.get(i);
+                    sub.setText(String.join(" · ", p.typeName(), distance(p.metres)) + (p.detail.isEmpty() ? "" : " · " + p.detail));
+                }
+                return v;
+            }
+        });
+        if (layers != null) layers.pins(list);
+    }
+
+    private void showPlace(Places.Place p) {
+        hideKeyboard();
+        place = p;
+        ((TextView) findViewById(R.id.placeName)).setText(p.name);
+        StringBuilder s = new StringBuilder(p.typeName());
+        double[] at = near();
+        s.append(" · ").append(distance(Geo.distance(at[0], at[1], p.lat, p.lon)));
+        if (!p.detail.isEmpty()) s.append("\n📍 ").append(p.detail);
+        String hours = p.info.optString("hours"), phone = p.info.optString("phone"), web = p.info.optString("web"), levels = p.info.optString("levels");
+        if (!hours.isEmpty()) s.append("\n🕒 ").append(hours.replace("24/7", "Mở cả ngày"));
+        if (!phone.isEmpty()) s.append("\n📞 ").append(phone);
+        if (!web.isEmpty()) s.append("\n🌐 ").append(web);
+        if (!levels.isEmpty()) s.append("\n🏢 ").append(levels).append(" tầng");
+        ((TextView) findViewById(R.id.placeDetail)).setText(s);
+        findViewById(R.id.callPlace).setVisibility(phone.isEmpty() ? View.GONE : View.VISIBLE);
+        if (layers != null) layers.pins(Collections.singletonList(p));
+        follow = false;
+        if (map != null) map.animateCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(p.lat, p.lon), Math.max(16.3, map.getCameraPosition().zoom)));
+        show(Screen.PLACE);
+    }
+
+    private boolean tapped(LatLng at) {
+        if (pack == null || layers == null || screen == Screen.DRIVE || screen == Screen.ROUTE) return false;
+        PointF p = map.getProjection().toScreenLocation(at);
+        android.graphics.RectF box = new android.graphics.RectF(p.x - dp(14), p.y - dp(14), p.x + dp(14), p.y + dp(14));
+        for (Feature f : map.queryRenderedFeatures(box, "cameras", "other-hazards")) {
+            toast(f.getStringProperty("title"));
+            return true;
+        }
+        for (Feature f : map.queryRenderedFeatures(box, "pins", "poi-label")) {
+            if (!f.hasProperty("name")) continue;
+            Places.Place x = pack.places.near(at.getLatitude(), at.getLongitude(), f.getStringProperty("name"), 250);
+            if (x != null) {
+                showPlace(x);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void dropPin(LatLng at) {
+        if (pack == null || screen == Screen.DRIVE) return;
+        Places.Place close = pack.places.near(at.getLatitude(), at.getLongitude(), null, 25), p = new Places.Place();
+        String road = pack.graph.roadAt(at.getLatitude(), at.getLongitude());
+        p.name = close != null ? "Gần " + close.name : road.isEmpty() ? "Điểm đã chọn" : "Trên " + road;
+        p.detail = close != null ? road : "";
+        p.lat = at.getLatitude();
+        p.lon = at.getLongitude();
+        if (screen == Screen.ROUTE && layers != null) layers.route(null);
+        showPlace(p);
+    }
+
+    // ---- Routes and driving --------------------------------------------------
+
+    private void planRoute() { planRoute(null); }
+
+    private void planRoute(Runnable then) {
+        if (place == null || router == null) return;
+        int ticket = ++routeTicket;
+        for (int i = 0; i < modes.getChildCount(); i++) modes.getChildAt(i).setSelected(i == mode);
+        double[] from = here != null ? near() : new double[]{CENTER.getLatitude(), CENTER.getLongitude()};
+        double lat = place.lat, lon = place.lon;
+        int m = MODES[mode];
+        route = null;
+        findViewById(R.id.startNav).setEnabled(false);
+        findViewById(R.id.startDemo).setEnabled(false);
+        ((TextView) findViewById(R.id.routeSummary)).setText("Đang tìm đường…");
+        ((TextView) findViewById(R.id.routeDetail)).setText("");
+        show(Screen.ROUTE);
+        worker.execute(() -> {
+            long t = SystemClock.elapsedRealtime();
+            Route r = router.route(from[0], from[1], Double.NaN, lat, lon, m);
+            Log.i(TAG, "route " + (r == null ? "none" : Math.round(r.length) + " m") + " in " + (SystemClock.elapsedRealtime() - t) + " ms");
+            ui.post(() -> {
+                if (ticket != routeTicket) return;
+                showRoute(r);
+                if (r != null && then != null) then.run();
+            });
+        });
+    }
+
+    private void showRoute(Route r) {
+        route = r;
+        layers.route(r);
+        TextView main = findViewById(R.id.routeSummary), sub = findViewById(R.id.routeDetail);
+        findViewById(R.id.startNav).setEnabled(r != null);
+        findViewById(R.id.startDemo).setEnabled(r != null);
+        if (r == null) {
+            main.setText("Không tìm được đường");
+            sub.setText("Thử chọn phương tiện khác hoặc một điểm gần đường hơn. Bản đồ chỉ có khu vực Hà Nội.");
+            return;
+        }
+        int cameras = 0, lights = 0, signs = 0;
+        for (Hazard h : r.hazards) {
+            if ((h.kind == Hazard.CAMERA && h.value > 0) || h.kind == Hazard.SPEED_CAMERA) cameras++;
+            else if (h.kind == Hazard.SIGNAL) lights++;
+            else if (h.kind == Hazard.SIGN) signs++;
+        }
+        main.setText(duration(r.seconds) + " · " + distance(r.length));
+        sub.setText((here == null ? "Tính từ Hồ Gươm vì chưa có GPS\n" : "") + "📷 " + cameras + " điểm camera   🚦 " + lights + " đèn   ⛔ " + signs + " biển cấm rẽ");
+        LatLngBounds.Builder b = new LatLngBounds.Builder();
+        for (int i = 0; i < r.lat.length; i++) b.include(new LatLng(r.lat[i], r.lon[i]));
+        b.include(new LatLng(r.lat[0] + 0.0005, r.lon[0] + 0.0005));
+        follow = false;
+        CameraPosition flat = map.getCameraForLatLngBounds(b.build(), new int[]{dp(40), dp(90), dp(70), dp(260)}, 0, 0);
+        if (flat != null) map.animateCamera(CameraUpdateFactory.newCameraPosition(flat));
+    }
+
+    private void startDrive(boolean asDemo) {
+        if (route == null) return;
+        if (!vietnamese && !voice.muted) toast("Máy chưa có giọng đọc tiếng Việt nên chỉ kêu bíp. Cài trong Cài đặt > Chuyển văn bản thành giọng nói.");
+        navigator = new Navigator(route);
+        freeDrive = null;
+        demo = asDemo;
+        demoAt = 0;
+        follow = true;
+        rerouting = false;
+        show(Screen.DRIVE);
+        voice.say(Collections.singletonList(route.maneuvers.get(0).text));
+        if (demo) ui.post(demoStep);
+        else if (here != null) drive(here.getLatitude(), here.getLongitude(), here.getAccuracy(), speed(here), course(here));
+    }
+
+    private void startFreeDrive() {
+        if (pack == null) return;
+        if (!vietnamese && !voice.muted) toast("Máy chưa có giọng đọc tiếng Việt nên chỉ kêu bíp. Cài trong Cài đặt > Chuyển văn bản thành giọng nói.");
+        hideKeyboard();
+        showResults(new ArrayList<>());
+        navigator = null;
+        route = null;
+        demo = false;
+        freeDrive = new FreeDrive(pack.graph, reports.items, MODES[mode] == RoadGraph.CAR ? RoadGraph.CAR : RoadGraph.MOTO);
+        follow = true;
+        show(Screen.DRIVE);
+        driveMain.setText("Cảnh báo khi lái");
+        driveSub.setText(here == null ? "Đang chờ GPS…" : "Không cần chọn điểm đến");
+        speedText.setText("–");
+        if (here != null) drive(here.getLatitude(), here.getLongitude(), here.getAccuracy(), speed(here), course(here));
+    }
+
+    private void stopDrive() {
+        ui.removeCallbacks(demoStep);
+        navigator = null;
+        freeDrive = null;
+        demo = false;
+        voice.quiet();
+        if (map != null) map.animateCamera(CameraUpdateFactory.tiltTo(tilted ? 45 : 0));
+    }
+
+    /** Drives the planned route at 40 km/h, shown three times faster, so it can be tried at home. */
+    private final Runnable demoStep = new Runnable() {
+        @Override public void run() {
+            if (!demo || navigator == null) return;
+            double[] p = navigator.route().pointAt(demoAt);
+            demoAt += 40 / 3.6 * DEMO_STEP_MS / 1000.0 * 3;
+            drive(p[0], p[1], 5, 40, p[2]);
+            if (demo) ui.postDelayed(this, DEMO_STEP_MS);
+        }
+    };
+
+    private long demoTime() { return demo ? (long) (demoAt / (40 / 3.6) * 1000) : SystemClock.elapsedRealtime(); }
+
+    private void drive(double lat, double lon, double accuracy, double kmh, double course) {
+        speedText.setText(String.format(Locale.ROOT, "%d\nkm/h", Math.round(kmh)));
+        if (navigator == null) {
+            if (freeDrive == null) return;
+            FreeDrive.State s = freeDrive.update(lat, lon, course, kmh, SystemClock.elapsedRealtime());
+            limitView.show(s.limit, s.limitPosted, s.overspeed);
+            driveSub.setText(s.road.isEmpty() ? "Đường chưa có tên" : s.road);
+            List<String> rows = new ArrayList<>();
+            for (Hazard h : s.ahead) warn(rows, h, h.at);
+            showWarnings(rows);
+            voice.say(s.say);
+            moveCamera(lat, lon, course);
+            layers.me(lat, lon, Double.isNaN(course) ? 0 : course);
+            return;
+        }
+        Navigator.State s = navigator.update(lat, lon, accuracy, kmh, demoTime());
+        turnIcon.show(s.next.turn);
+        turnDistance.setText(s.arrived ? "Đã tới" : distance(s.nextIn));
+        turnText.setText(s.next.text);
+        laneView.show(s.lanes);
+        laneText.setVisibility(s.lanes == null ? View.GONE : View.VISIBLE);
+        if (s.lanes != null) laneText.setText(sentence(s.lanes.text()) + (s.lanes.mapped ? "" : " (ước đoán, hãy nhìn vạch kẻ)"));
+        limitView.show(s.limit, s.limitPosted, s.overspeed);
+        speedText.setTextColor(androidx.core.content.ContextCompat.getColor(this, s.overspeed ? R.color.danger : R.color.ink));
+        driveMain.setText(duration(s.secondsLeft) + " · " + distance(s.remaining));
+        String eta = android.text.format.DateFormat.getTimeFormat(this).format(new java.util.Date(System.currentTimeMillis() + (long) (s.secondsLeft * 1000)));
+        driveSub.setText((demo ? "Chạy thử · " : "") + "Đến lúc " + eta + (s.road.isEmpty() ? "" : " · " + s.road));
+        List<String> rows = new ArrayList<>();
+        for (Hazard h : s.ahead) warn(rows, h, h.at - s.progress);
+        showWarnings(rows);
+        voice.say(s.say);
+        for (String line : s.say) Log.i(TAG, "say " + line);
+        if (s.beep) voice.beep();
+        layers.me(s.lat, s.lon, s.bearing);
+        moveCamera(s.lat, s.lon, s.bearing);
+        if (s.arrived) {
+            ui.removeCallbacks(demoStep);
+            demo = false;
+        } else if (s.needsReroute && !rerouting && !demo) {
+            reroute(lat, lon, kmh > 5 ? course : Double.NaN);
+        }
+    }
+
+    private void reroute(double lat, double lon, double course) {
+        rerouting = true;
+        Navigator from = navigator;
+        double[] end = {place.lat, place.lon};
+        int m = MODES[mode];
+        voice.say(Collections.singletonList("Đang tìm lại đường"));
+        worker.execute(() -> {
+            Route r = router.route(lat, lon, course, end[0], end[1], m);
+            ui.post(() -> {
+                // Wait a little before another try, so a rider in a car park is not spammed.
+                ui.postDelayed(() -> rerouting = false, 8000);
+                if (navigator != from || r == null) return;
+                route = r;
+                navigator = new Navigator(r);
+                layers.route(r);
+                Log.i(TAG, "rerouted " + Math.round(r.length) + " m");
+            });
+        });
+    }
+
+    private void warn(List<String> rows, Hazard h, double metres) {
+        if (rows.size() >= 3 || metres < 0 || (h.kind == Hazard.CAMERA && h.value == 0)) return;
+        rows.add(h.icon() + "  " + h.title() + " · " + distance(metres));
+    }
+
+    private void showWarnings(List<String> rows) {
+        while (warnings.getChildCount() > rows.size()) warnings.removeViewAt(warnings.getChildCount() - 1);
+        while (warnings.getChildCount() < rows.size()) {
+            TextView t = new TextView(this);
+            t.setTextSize(16);
+            t.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.ink));
+            t.setBackgroundResource(R.drawable.card);
+            t.setElevation(dp(3));
+            t.setPadding(dp(12), dp(7), dp(14), dp(7));
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            p.bottomMargin = dp(6);
+            warnings.addView(t, p);
+        }
+        for (int i = 0; i < rows.size(); i++) ((TextView) warnings.getChildAt(i)).setText(rows.get(i));
+    }
+
+    private void moveCamera(double lat, double lon, double bearing) {
+        if (map == null || !follow) return;
+        CameraPosition.Builder c = new CameraPosition.Builder(map.getCameraPosition()).target(new LatLng(lat, lon)).zoom(17.3).tilt(tilted ? 55 : 0);
+        if (!Double.isNaN(bearing)) c.bearing(bearing);
+        // Keep the vehicle in the lower part, so more of the road ahead is visible.
+        c.padding(0, mapView.getHeight() * 0.35, 0, 0);
+        map.easeCamera(CameraUpdateFactory.newCameraPosition(c.build()), demo ? DEMO_STEP_MS : 900, false);
+    }
+
+    // ---- The rider's own points ------------------------------------------------
+
+    private void report() {
+        if (pack == null) return;
+        boolean driving = screen == Screen.DRIVE && here != null && !demo;
+        LatLng c = map == null || map.getCameraPosition().target == null ? CENTER : map.getCameraPosition().target;
+        double lat = driving ? here.getLatitude() : c.getLatitude(), lon = driving ? here.getLongitude() : c.getLongitude();
+        String[] names = new String[Reports.TYPES.length];
+        for (int i = 0; i < names.length; i++) names[i] = (String) Reports.TYPES[i][0];
+        new AlertDialog.Builder(this)
+                .setTitle(driving ? "Báo tại vị trí của bạn" : "Thêm vào giữa bản đồ")
+                .setItems(names, (d, i) -> {
+                    try {
+                        reports.add(i, lat, lon);
+                        reportsChanged();
+                        toast("Đã lưu trên máy này. Giữ nút để xem hoặc xóa.");
+                    } catch (IOException e) {
+                        toast("Không lưu được: " + e.getMessage());
+                    }
+                })
+                .setNegativeButton("Hủy", null)
+                .show();
+    }
+
+    private void manageReports() {
+        if (reports.items.isEmpty()) {
+            toast("Bạn chưa thêm điểm nào");
+            return;
+        }
+        String[] rows = new String[reports.items.size()];
+        for (int i = 0; i < rows.length; i++) {
+            Hazard h = reports.items.get(i);
+            rows[i] = h.icon() + " " + h.title() + "\n" + pack.graph.roadAt(h.lat, h.lon);
+        }
+        new AlertDialog.Builder(this).setTitle("Chọn điểm để xóa").setItems(rows, (d, i) -> new AlertDialog.Builder(this)
+                .setMessage("Xóa " + rows[i] + "?")
+                .setPositiveButton("Xóa", (d2, w) -> {
+                    try {
+                        reports.remove(i);
+                        reportsChanged();
+                    } catch (IOException e) {
+                        toast("Không xóa được: " + e.getMessage());
+                    }
+                }).setNegativeButton("Hủy", null).show()).setNegativeButton("Đóng", null).show();
+    }
+
+    private void reportsChanged() {
+        List<Hazard> copy = new ArrayList<>(reports.items);
+        worker.execute(() -> router.setReports(copy));
+        if (freeDrive != null) freeDrive = new FreeDrive(pack.graph, copy, MODES[mode] == RoadGraph.CAR ? RoadGraph.CAR : RoadGraph.MOTO);
+        drawHazards();
+    }
+
+    // ---- Location --------------------------------------------------------------
+
+    private static String[] locationPermissions() {
+        return new String[]{Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION};
+    }
+
+    private boolean allowed() {
+        for (String p : locationPermissions()) if (checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED) return true;
+        return false;
+    }
+
+    private void withLocation(Runnable action) {
+        if (allowed()) {
+            startGps();
+            action.run();
+        } else {
+            afterPermission = action;
+            permission.launch(locationPermissions());
+        }
+    }
+
+    @SuppressLint("MissingPermission")  // allowed() is checked by every caller
+    private void startGps() {
+        if (gpsOn || !allowed()) return;
+        boolean any = false;
+        for (String p : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER}) {
+            try {
+                if (!locations.getAllProviders().contains(p)) continue;
+                Location last = locations.getLastKnownLocation(p);
+                if (last != null && here == null && System.currentTimeMillis() - last.getTime() < 120_000) onLocationChanged(last);
+                locations.requestLocationUpdates(p, 1000, 0, this, Looper.getMainLooper());
+                any = true;
+            } catch (SecurityException | IllegalArgumentException e) {
+                Log.w(TAG, p, e);  // approximate location only: the network source still works
+            }
+        }
+        gpsOn = any;
     }
 
     @Override
-    public void onLocationChanged(@NonNull Location location) {
-        latestLocation = location;
-        updateGpsMarker(location.getLongitude(), location.getLatitude());
-        if (map != null) {
-            boolean first = !cameraOnUser;
-            if (sessionId != null || first) {
-                cameraOnUser = true;
-                CameraPosition.Builder camera = new CameraPosition.Builder(map.getCameraPosition())
-                        .target(new LatLng(location.getLatitude(), location.getLongitude()))
-                        .zoom(sessionId != null ? 17.2 : 16.0)
-                        .tilt(sessionId != null ? 60 : 45);
-                if (sessionId != null && location.hasBearing()) camera.bearing(location.getBearing());
-                map.animateCamera(CameraUpdateFactory.newCameraPosition(camera.build()), 700);
-            }
+    public void onLocationChanged(@NonNull Location l) {
+        // A coarse network fix must not replace a recent GPS fix.
+        if (here != null && LocationManager.NETWORK_PROVIDER.equals(l.getProvider()) && LocationManager.GPS_PROVIDER.equals(here.getProvider())
+                && l.getElapsedRealtimeNanos() - here.getElapsedRealtimeNanos() < 10_000_000_000L) return;
+        here = l;
+        if (layers == null || demo) return;
+        if (screen == Screen.DRIVE) {
+            drive(l.getLatitude(), l.getLongitude(), l.getAccuracy(), speed(l), course(l));
+            return;
         }
-        if (sessionId != null) sendLocationToBackend(location, false);
-        else setStatus(String.format(Locale.US, "GPS %.6f, %.6f ±%.0fm", location.getLatitude(), location.getLongitude(), location.getAccuracy()));
-    }
-
-    private void sendLocationToBackend(Location location, boolean force) {
-        long now = System.currentTimeMillis();
-        if (!force && now - lastBackendUpdateMs < 900L) return;
-        if (sessionId == null) return;
-        lastBackendUpdateMs = now;
-        double speedKmh = location.hasSpeed() ? location.getSpeed() * 3.6 : 0.0;
-        double bearing = location.hasBearing() ? location.getBearing() : 0.0;
-        api.updateLocation(currentBaseUrl(), sessionId,
-                location.getLatitude(), location.getLongitude(), speedKmh, bearing,
-                location.hasAccuracy() ? location.getAccuracy() : 8.0, location.getTime(),
-                new UiCallback() {
-                    @Override public void success(JSONObject json) {
-                        renderNavigationUpdate(json);
-                    }
-                });
-    }
-
-    private void renderNavigationUpdate(JSONObject json) {
-        JSONObject progress = json.optJSONObject("progress");
-        JSONObject speed = json.optJSONObject("speed");
-        JSONObject maneuver = json.optJSONObject("next_maneuver");
-        JSONObject snap = json.optJSONObject("snap");
-
-        if (maneuver != null) {
-            String instruction = maneuver.optString("instruction", "Tiếp tục");
-            double distance = maneuver.optDouble("distance_m", -1);
-            maneuverText.setText(distance >= 0 ? instruction + " • " + humanDistance(distance) : instruction);
-        }
-
-        if (progress != null) {
-            double remaining = progress.optDouble("distance_remaining_m", 0);
-            double eta = progress.optDouble("eta_remaining_s", 0);
-            double percent = progress.optDouble("percent", 0);
-            etaText.setText(String.format(Locale.US, "%.1f km • %d phút", remaining / 1000.0, Math.max(0, Math.round((float) eta / 60f))));
-            if (progress.optBoolean("arrived", false)) maneuverText.setText("Bạn đã tới nơi.");
-            setStatus(String.format(Locale.US, "%.1f%% hành trình%s", percent, json.optBoolean("rerouted", false) ? " • ĐÃ REROUTE" : ""));
-        }
-
-        if (speed != null) {
-            double current = speed.optDouble("current_kmh", 0);
-            if (speed.isNull("limit_kmh")) {
-                speedText.setText(String.format(Locale.US, "%.0f km/h • limit ?", current));
-            } else {
-                int limit = speed.optInt("limit_kmh", 0);
-                boolean over = speed.optBoolean("overspeed", false);
-                speedText.setText(String.format(Locale.US, "%.0f / %d km/h%s", current, limit, over ? " ⚠" : ""));
-                speedText.setTextColor(over ? Color.RED : Color.DKGRAY);
-            }
-        }
-
-        if (snap != null) {
-            double lat = snap.optDouble("lat", Double.NaN);
-            double lon = snap.optDouble("lon", Double.NaN);
-            if (!Double.isNaN(lat) && !Double.isNaN(lon)) updateSnapMarker(lon, lat);
-            JSONObject edge = snap.optJSONObject("current_route_edge");
-            if (edge != null) {
-                String name = edge.optString("road_name", "");
-                String way = edge.isNull("osm_way_id") ? "?" : String.valueOf(edge.optLong("osm_way_id"));
-                roadText.setText((name.isEmpty() ? "Đường chưa có tên" : name) + " • OSM " + way);
-            }
-        }
-
-        if (json.optBoolean("rerouted", false)) {
-            JSONObject newRoute = json.optJSONObject("route");
-            drawRouteFromRouteObject(newRoute, false);
+        layers.me(l.getLatitude(), l.getLongitude(), l.hasBearing() ? l.getBearing() : 0);
+        if (!centred || follow) {
+            // Outside the map area the camera stays on Hanoi.
+            boolean inside = Geo.distance(l.getLatitude(), l.getLongitude(), CENTER.getLatitude(), CENTER.getLongitude()) < 60000;
+            if (inside && screen == Screen.BROWSE) map.easeCamera(CameraUpdateFactory.newLatLng(new LatLng(l.getLatitude(), l.getLongitude())), 600);
+            centred = true;
         }
     }
 
-    private void drawRouteFromRouteObject(JSONObject route, boolean fit) {
-        if (route == null) return;
-        JSONObject shape = route.optJSONObject("shape");
-        if (shape == null) return;
-        String encoded = shape.optString("encoded", "");
-        List<Point> points = Polyline6.decode(encoded);
-        if (points.size() < 2) return;
-        updateGeoJsonSource(ROUTE_SOURCE, Feature.fromGeometry(LineString.fromLngLats(points)));
-        if (fit && map != null) {
-            LatLngBounds.Builder bounds = new LatLngBounds.Builder();
-            for (Point p : points) bounds.include(new LatLng(p.latitude(), p.longitude()));
-            try {
-                map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds.build(), 90), 900);
-            } catch (Exception ignored) {}
-        }
+    @Override public void onProviderEnabled(@NonNull String provider) { }
+    @Override public void onProviderDisabled(@NonNull String provider) { }
+
+    private static double speed(Location l) { return l.hasSpeed() ? l.getSpeed() * 3.6 : 0; }
+    private static double course(Location l) { return l.hasBearing() ? l.getBearing() : Double.NaN; }
+
+    // ---- Small helpers -----------------------------------------------------------
+
+    private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
+    private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_LONG).show(); }
+
+    private void hideKeyboard() {
+        searchText.clearFocus();
+        ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(searchText.getWindowToken(), 0);
     }
 
-    private void updateGpsMarker(double lon, double lat) {
-        updateGeoJsonSource(GPS_SOURCE, Feature.fromGeometry(Point.fromLngLat(lon, lat)));
+    private static String sentence(String s) { return s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1); }
+
+    private static String distance(double m) {
+        if (m >= 1000) return String.format(Locale.ROOT, "%.1f km", m / 1000).replace('.', ',');
+        return (m < 20 ? Math.round(m) : Math.round(m / 10) * 10) + " m";
     }
 
-    private void updateSnapMarker(double lon, double lat) {
-        updateGeoJsonSource(SNAP_SOURCE, Feature.fromGeometry(Point.fromLngLat(lon, lat)));
+    private static String duration(double seconds) {
+        long min = Math.max(1, Math.round(seconds / 60));
+        return min < 60 ? min + " phút" : min / 60 + " giờ " + min % 60 + " phút";
     }
 
-    private void updateGeoJsonSource(String id, Feature feature) {
-        if (map == null || map.getStyle() == null) return;
-        GeoJsonSource source = (GeoJsonSource) map.getStyle().getSource(id);
-        if (source != null) source.setGeoJson(feature);
-    }
-
-    private void clearRoute() {
-        if (map == null || map.getStyle() == null) return;
-        GeoJsonSource source = (GeoJsonSource) map.getStyle().getSource(ROUTE_SOURCE);
-        if (source != null) source.setGeoJson(FeatureCollection.fromFeatures(new Feature[]{}));
-    }
-
-    private String currentBaseUrl() {
-        return backendUrl.getText().toString().trim();
-    }
-
-    private void setStatus(String text) {
-        statusText.setText(text);
-    }
-
-    private static String shortSession(String s) {
-        if (s == null) return "?";
-        return s.length() <= 8 ? s : s.substring(0, 8);
-    }
-
-    private static String humanDistance(double m) {
-        if (m < 1000) return String.format(Locale.US, "%.0f m", m);
-        return String.format(Locale.US, "%.1f km", m / 1000.0);
-    }
-
-    private abstract class UiCallback implements NavApiClient.Callback {
-        @Override public final void onSuccess(JSONObject json) {
-            runOnUiThread(() -> success(json));
-        }
-        @Override public final void onError(String message) {
-            runOnUiThread(() -> {
-                setStatus("API lỗi: " + message);
-                Toast.makeText(MainActivity.this, message, Toast.LENGTH_LONG).show();
-            });
-        }
-        public void success(JSONObject json) {}
-    }
-
-    @Override protected void onStart() { super.onStart(); mapView.onStart(); }
+    @Override protected void onStart() { super.onStart(); mapView.onStart(); if (layers != null && allowed()) startGps(); }
     @Override protected void onResume() { super.onResume(); mapView.onResume(); }
     @Override protected void onPause() { mapView.onPause(); super.onPause(); }
-    @Override protected void onStop() { mapView.onStop(); super.onStop(); }
     @Override public void onLowMemory() { super.onLowMemory(); mapView.onLowMemory(); }
 
     @Override
-    protected void onDestroy() {
-        try {
-            if (locationManager != null && gpsStarted) locationManager.removeUpdates(this);
-        } catch (SecurityException ignored) {}
-        mapView.onDestroy();
-        super.onDestroy();
+    protected void onStop() {
+        mapView.onStop();
+        locations.removeUpdates(this);
+        gpsOn = false;
+        super.onStop();
     }
 
-    @Override protected void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        mapView.onSaveInstanceState(outState);
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle out) {
+        super.onSaveInstanceState(out);
+        mapView.onSaveInstanceState(out);
+    }
+
+    @Override
+    protected void onDestroy() {
+        ui.removeCallbacksAndMessages(null);
+        worker.shutdown();
+        voice.close();
+        mapView.onDestroy();
+        super.onDestroy();
     }
 }

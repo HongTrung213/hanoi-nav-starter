@@ -20,7 +20,8 @@ public final class NavCheck {
             }
             return;
         }
-        Router router = new Router(new RoadGraph(new File(a[0])));
+        RoadGraph graph = new RoadGraph(new File(a[0]));
+        Router router = new Router(graph);
         boolean verbose = a.length > 1;
         while (in.hasNext()) {
             int mode = in.nextInt();
@@ -41,11 +42,22 @@ public final class NavCheck {
                 lastP = s.progress; arrived |= s.arrived;
                 for (String x : s.say) { says++; if (verbose) out.printf(Locale.ROOT, "  %6.0f m  %s%n", s.progress, x); }
             }
-            StringBuilder shape = new StringBuilder();
+            // The same drive without a route: how many of its camera points are still announced?
+            FreeDrive free = new FreeDrive(graph, new ArrayList<>(), mode);
+            Set<String> heard = new HashSet<>();
+            int freeSays = 0;
+            for (double d = 0; d <= r.length; d += 8.33) {
+                double[] p = r.pointAt(d);
+                FreeDrive.State s = free.update(p[0] + rnd.nextGaussian() * 4e-5, p[1] + rnd.nextGaussian() * 4e-5, p[2] + rnd.nextGaussian() * 5, 30, (long) (d / 8.33 * 1000));
+                freeSays += s.say.size();
+                for (Hazard h : s.ahead) if (h.kind == Hazard.CAMERA && h.at < 200) heard.add(h.lat + " " + h.lon);
+            }
+            int cams = 0, seen = 0;
+            for (Hazard h : r.hazards) if (h.kind == Hazard.CAMERA && h.at > 200) { cams++; if (heard.contains(h.lat + " " + h.lon)) seen++; }
             for (Route.Maneuver m : r.maneuvers) if (verbose) out.printf(Locale.ROOT, "  > %6.0f %s %s %s%n", m.at, m.turn, m.text, m.lanes == null ? "" : "[" + m.lanes.text() + "]");
             if (verbose) for (Hazard h : r.hazards) out.printf(Locale.ROOT, "  ! %6.0f %s %s%n", h.at, h.title(), h.kind == Hazard.CAMERA ? h.note : "");
             int lanes = 0; for (Route.Maneuver m : r.maneuvers) if (m.lanes != null) lanes++;
-            out.printf(Locale.ROOT, "R\t%.0f\t%.0f\t%.1f\t%d\t%d\t%d\t%d\t%b\t%b\t%d%n", r.length, r.seconds, ms, r.maneuvers.size(), lanes, r.hazards.size(), reroutes, arrived, back, says);
+            out.printf(Locale.ROOT, "R\t%.0f\t%.0f\t%.1f\t%d\t%d\t%d\t%d\t%b\t%b\t%d\t%d\t%d\t%d%n", r.length, r.seconds, ms, r.maneuvers.size(), lanes, r.hazards.size(), reroutes, arrived, back, says, cams, seen, freeSays);
         }
     }
 }

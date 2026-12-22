@@ -13,6 +13,8 @@ __pycache__/
 
 # Map data and routing tiles (hundreds of MB, over GitHub's 100 MB file limit)
 /data/
+# Offline pack, copied in by CI from the data-pack branch
+/android/app/src/main/assets/pack/
 
 # Android / Gradle
 .gradle/

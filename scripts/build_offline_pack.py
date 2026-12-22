@@ -416,6 +416,10 @@ def main() -> int:
             info["places"] = build_places(conn, tmp / "places.db")
             info["tiles"] = tiles.result()
     info["build"] = basemap.build_id()
+    style = basemap.build_style("", labels=True, glyph_url="asset://fonts/NotoSans/{range}.pbf")
+    # MapLibre on Android reads the tiles straight from the file. The app fills in the folder.
+    style["sources"]["hanoi"] = {"type": "vector", "url": "mbtiles://{pack}/hanoi.mbtiles", "attribution": basemap.ATTRIBUTION}
+    (tmp / "style.json").write_text(json.dumps(style, ensure_ascii=False), encoding="utf-8")
     (tmp / "pack.json").write_text(json.dumps(info), encoding="utf-8")
     if PACK.exists():
         shutil.rmtree(PACK)

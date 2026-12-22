@@ -9,6 +9,8 @@ import java.nio.IntBuffer;
 import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Read-only road network of the offline pack (written by scripts/build_offline_pack.py).
@@ -129,6 +131,19 @@ public final class RoadGraph {
     int hazardKind(int i) { return hazards.get(i * 5 + 2); }
     int hazardValue(int i) { return hazards.get(i * 5 + 3); }
     String hazardNote(int i) { return string(hazards.get(i * 5 + 4)); }
+
+    /** Every mapped warning point, for drawing on the map. */
+    public List<Hazard> hazards() {
+        List<Hazard> out = new ArrayList<>(hazardCount);
+        for (int i = 0; i < hazardCount; i++) out.add(new Hazard(hazardKind(i), hazardValue(i), hazardNote(i), hazardLat(i), hazardLon(i)));
+        return out;
+    }
+
+    /** Name of the closest road within 150 m, or "". */
+    public String roadAt(double lat, double lon) {
+        Snap s = snap(lat, lon, Double.NaN, FOOT);
+        return s == null || s.distance > 150 ? "" : name(s.seg * 2);
+    }
 
     /** A position on a segment. {@code t} is metres from the segment's first point. */
     static final class Snap {

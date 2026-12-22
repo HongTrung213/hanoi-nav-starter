@@ -1,0 +1,170 @@
+package com.hanoiselfnav.app;
+
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Path;
+
+import com.google.gson.JsonObject;
+import com.hanoiselfnav.nav.Hazard;
+import com.hanoiselfnav.nav.Route;
+
+import org.maplibre.android.maps.Style;
+import org.maplibre.android.style.expressions.Expression;
+import org.maplibre.android.style.layers.CircleLayer;
+import org.maplibre.android.style.layers.LineLayer;
+import org.maplibre.android.style.layers.Property;
+import org.maplibre.android.style.layers.SymbolLayer;
+import org.maplibre.android.style.sources.GeoJsonSource;
+import org.maplibre.geojson.Feature;
+import org.maplibre.geojson.FeatureCollection;
+import org.maplibre.geojson.LineString;
+import org.maplibre.geojson.Point;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.maplibre.android.style.layers.PropertyFactory.*;
+
+/** Everything drawn on top of the base map: route, warnings, search results, own position. */
+final class MapLayers {
+    private final GeoJsonSource route = new GeoJsonSource("route"), hazards = new GeoJsonSource("hazards"),
+            pins = new GeoJsonSource("pins"), me = new GeoJsonSource("me");
+
+    MapLayers(Style style, float density) {
+        for (GeoJsonSource s : new GeoJsonSource[]{route, hazards, pins, me}) style.addSource(s);
+        for (int kind = Hazard.SIGNAL; kind <= Hazard.SIGN; kind++) {
+            Hazard h = new Hazard(kind, 2, "Cấm", 0, 0);
+            style.addImage("hz" + kind, badge(h.icon(), kind == Hazard.CAMERA || kind == Hazard.SPEED_CAMERA ? 0xFFD92D20 : 0xFFE09B00, density));
+        }
+        style.addImage("maybe", badge("📷", 0xFF9AA3AF, density));
+        style.addImage("pin", pin(density));
+        style.addImage("arrow", vehicle(density));
+
+        Expression width = Expression.interpolate(Expression.exponential(1.5f), Expression.zoom(),
+                Expression.stop(10, 4f), Expression.stop(15, 8f), Expression.stop(18, 18f));
+        Expression casing = Expression.interpolate(Expression.exponential(1.5f), Expression.zoom(),
+                Expression.stop(10, 6f), Expression.stop(15, 12f), Expression.stop(18, 24f));
+        LineLayer under = new LineLayer("route-casing", "route").withProperties(lineColor(0xFF0B4FC0), lineWidth(casing),
+                lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND));
+        LineLayer over = new LineLayer("route", "route").withProperties(lineColor(0xFF3B8BFF), lineWidth(width),
+                lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND));
+        // Below the buildings, so the 3D city stays readable.
+        if (style.getLayer("building-3d") != null) {
+            style.addLayerBelow(under, "building-3d");
+            style.addLayerBelow(over, "building-3d");
+        } else {
+            style.addLayer(under);
+            style.addLayer(over);
+        }
+        SymbolLayer cameras = new SymbolLayer("cameras", "hazards").withProperties(iconImage(Expression.get("icon")),
+                iconSize(Expression.interpolate(Expression.linear(), Expression.zoom(), Expression.stop(12, 0.5f), Expression.stop(16, 1f))),
+                iconAllowOverlap(true));
+        cameras.setMinZoom(12.5f);
+        cameras.setFilter(Expression.eq(Expression.get("camera"), Expression.literal(true)));
+        SymbolLayer others = new SymbolLayer("other-hazards", "hazards").withProperties(iconImage(Expression.get("icon")), iconSize(0.7f), iconAllowOverlap(false));
+        others.setMinZoom(15.5f);
+        others.setFilter(Expression.eq(Expression.get("camera"), Expression.literal(false)));
+        style.addLayer(others);
+        style.addLayer(cameras);
+        style.addLayer(new SymbolLayer("pins", "pins").withProperties(iconImage("pin"), iconAnchor(Property.ICON_ANCHOR_BOTTOM), iconAllowOverlap(true)));
+        style.addLayer(new CircleLayer("me-halo", "me").withProperties(circleRadius(20f), circleColor(0xFF1B6EF3), circleOpacity(0.18f)));
+        style.addLayer(new SymbolLayer("me", "me").withProperties(iconImage("arrow"), iconRotate(Expression.get("bearing")),
+                iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP), iconPitchAlignment(Property.ICON_PITCH_ALIGNMENT_MAP), iconAllowOverlap(true)));
+    }
+
+    void route(Route r) {
+        if (r == null) {
+            route.setGeoJson(FeatureCollection.fromFeatures(new ArrayList<>()));
+            return;
+        }
+        List<Point> line = new ArrayList<>();
+        for (int i = 0; i < r.lat.length; i++) line.add(Point.fromLngLat(r.lon[i], r.lat[i]));
+        route.setGeoJson(Feature.fromGeometry(LineString.fromLngLats(line)));
+    }
+
+    void hazards(List<Hazard> list) {
+        List<Feature> out = new ArrayList<>();
+        for (Hazard h : list) {
+            boolean camera = h.kind == Hazard.CAMERA || h.kind == Hazard.SPEED_CAMERA;
+            JsonObject p = new JsonObject();
+            p.addProperty("icon", h.kind == Hazard.CAMERA && h.value < 2 ? "maybe" : "hz" + h.kind);
+            p.addProperty("camera", camera);
+            p.addProperty("title", h.title() + (h.note.isEmpty() || h.kind == Hazard.SIGN ? "" : ": " + h.note));
+            out.add(Feature.fromGeometry(Point.fromLngLat(h.lon, h.lat), p));
+        }
+        hazards.setGeoJson(FeatureCollection.fromFeatures(out));
+    }
+
+    void pins(List<Places.Place> places) {
+        List<Feature> out = new ArrayList<>();
+        for (Places.Place p : places) {
+            JsonObject o = new JsonObject();
+            o.addProperty("name", p.name);
+            out.add(Feature.fromGeometry(Point.fromLngLat(p.lon, p.lat), o));
+        }
+        pins.setGeoJson(FeatureCollection.fromFeatures(out));
+    }
+
+    void me(double lat, double lon, double bearing) {
+        JsonObject o = new JsonObject();
+        o.addProperty("bearing", bearing);
+        me.setGeoJson(Feature.fromGeometry(Point.fromLngLat(lon, lat), o));
+    }
+
+    private static Bitmap badge(String symbol, int ring, float d) {
+        int s = Math.round(34 * d);
+        Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(ring);
+        c.drawCircle(s / 2f, s / 2f, s / 2f, p);
+        p.setColor(Color.WHITE);
+        c.drawCircle(s / 2f, s / 2f, s * 0.41f, p);
+        p.setColor(Color.BLACK);
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setTextSize(s * 0.46f);
+        c.drawText(symbol, s / 2f, s * 0.66f, p);
+        return b;
+    }
+
+    private static Bitmap pin(float d) {
+        int w = Math.round(30 * d), h = Math.round(40 * d);
+        Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(0xFF1BA94C);
+        Path tip = new Path();
+        tip.moveTo(w * 0.12f, h * 0.5f);
+        tip.lineTo(w / 2f, h);
+        tip.lineTo(w * 0.88f, h * 0.5f);
+        tip.close();
+        c.drawPath(tip, p);
+        c.drawCircle(w / 2f, w / 2f, w / 2f, p);
+        p.setColor(Color.WHITE);
+        c.drawCircle(w / 2f, w / 2f, w * 0.2f, p);
+        return b;
+    }
+
+    private static Bitmap vehicle(float d) {
+        int s = Math.round(40 * d);
+        Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Path a = new Path();
+        a.moveTo(s * 0.5f, s * 0.08f);
+        a.lineTo(s * 0.84f, s * 0.88f);
+        a.lineTo(s * 0.5f, s * 0.7f);
+        a.lineTo(s * 0.16f, s * 0.88f);
+        a.close();
+        p.setColor(0xFF1B6EF3);
+        c.drawPath(a, p);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(s * 0.07f);
+        p.setStrokeJoin(Paint.Join.ROUND);
+        p.setColor(Color.WHITE);
+        c.drawPath(a, p);
+        return b;
+    }
+}

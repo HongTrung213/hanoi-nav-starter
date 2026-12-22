@@ -23,12 +23,12 @@ public final class Hazard {
     double reach() { return kind == CAMERA ? 40 : kind == SPEED_CAMERA ? 25 : kind == TOLL ? 15 : kind == BUMP || kind == HEIGHT ? 6 : 11; }
 
     /** Warn this many metres ahead at the given speed. */
-    double lead(double kmh) {
+    public double lead(double kmh) {
         double base = kind == CAMERA || kind == SPEED_CAMERA ? 200 : kind == BUMP ? 60 : kind == TOLL ? 400 : 120;
         return Math.max(base, kmh / 3.6 * (kind == BUMP ? 6 : 10));
     }
 
-    boolean spoken() { return kind != SIGNAL && kind != SIGN_SPEED && !(kind == CAMERA && value == 0); }
+    public boolean spoken() { return kind != SIGNAL && kind != SIGN_SPEED && !(kind == CAMERA && value == 0); }
 
     public String title() {
         switch (kind) {
@@ -44,7 +44,22 @@ public final class Hazard {
         }
     }
 
-    String speech(double metres) {
+    /** Symbol for the map and the warning strip. */
+    public String icon() {
+        switch (kind) {
+            case SIGNAL: return "🚦";
+            case BUMP: return "⚠️";
+            case RAIL: return "🚆";
+            case TOLL: return "🎫";
+            case HEIGHT: return "🚧";
+            case CAMERA: return "📷";
+            case SPEED_CAMERA: return "📸";
+            case SIGN_SPEED: return "⏱️";
+            default: return note.startsWith("Cấm") ? "⛔" : "⚠️";
+        }
+    }
+
+    public String speech(double metres) {
         String where = "Phía trước " + Navigator.spokenDistance(metres) + ", ";
         switch (kind) {
             case CAMERA: return where + (value >= 2 ? "có camera phạt nguội" : "có thể có camera phạt nguội");
