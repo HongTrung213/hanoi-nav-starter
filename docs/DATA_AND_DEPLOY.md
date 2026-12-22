@@ -18,23 +18,23 @@ nên không hợp để phát hành ứng dụng.
 
 ## 2. Dữ liệu hiện có
 
-Đếm từ bản OSM tháng 9/2026 đang nằm trong `data/osm`:
+Đếm từ bản OSM ngày 21/12/2026 đang nằm trong `data/osm`:
 
 | Loại | Số lượng | Nhận xét |
 |---|---:|---|
-| Đoạn đường | 347.369 | Đủ để dẫn đường |
-| Có tốc độ tối đa | 6.164 | Khoảng 2%, thiếu nhiều |
-| Có số làn | 11.859 | Khoảng 3% |
-| Có mũi tên rẽ theo làn | 650 | Rất ít. Chỗ khác ứng dụng ước đoán và nói rõ |
-| Quy định rẽ | 1.154 | Android áp dụng 674, có loại trừ xe máy. Số còn lại là loại nhiều đoạn đường hoặc nằm ngoài vùng |
-| Đèn giao thông | 1.983 | Khá tốt ở nội thành |
-| Gờ giảm tốc | 3.863 | |
-| Tòa nhà | 255.906 | Khu trung tâm khá dày |
-| Tòa nhà có chiều cao hoặc số tầng thật | 14.419 | Khoảng 6%. Số còn lại đang được vẽ cao 7 m, chỉ là ước lượng |
-| Mục tìm kiếm | 81.683 | Địa điểm, đường, địa chỉ, trạm |
-| Camera bắn tốc độ (OSM) | 8 | |
-| Nút có camera phạt nguội | 263 | Từ danh sách đăng lại trên mạng, xem mục 2.1 |
-| Cọc biển báo | 408 | 365 cọc không ghi là biển gì nên không dùng được |
+| Đoạn đường | 359.686 | Đủ để dẫn đường |
+| Có tốc độ tối đa | 15.340 | Khoảng 4%, nhưng dày ở đường lớn. Bản tháng 9 có 6.164 |
+| Có số làn | 17.288 | Khoảng 5% |
+| Có mũi tên rẽ theo làn | 1.005 | Vẫn ít. Chỗ khác ứng dụng ước đoán và nói rõ |
+| Lượt cấm rẽ Android áp dụng | 1.074 | Có loại trừ xe máy. Loại đi qua nhiều đoạn đường chưa áp dụng |
+| Đèn giao thông | 2.034 | Khá tốt ở nội thành |
+| Gờ giảm tốc | 4.292 | |
+| Tòa nhà | 268.023 | Khu trung tâm khá dày |
+| Tòa nhà có chiều cao hoặc số tầng thật | 15.031 | Khoảng 6%. Số còn lại đang được vẽ cao 7 m, chỉ là ước lượng |
+| Mục tìm kiếm | 85.455 | Địa điểm, đường, địa chỉ, trạm |
+| Điểm bắn tốc độ | 16 | 8 từ OSM, 8 là nơi từng ghi nhận vi phạm, chưa kiểm chứng |
+| Nút có camera phạt nguội | 311 | Danh sách Công an Hà Nội công bố, xem mục 2.1 |
+| Cọc biển báo | 422 | 377 cọc không ghi là biển gì nên không dùng được |
 | Trạm / tuyến xe buýt | 5.489 / 164 | Thu từ Timbus |
 
 ### 2.1 Làn, tốc độ, camera: ứng dụng biết được gì
@@ -42,9 +42,12 @@ nên không hợp để phát hành ứng dụng.
 - **Làn.** Có mũi tên trên bản đồ thì nói "đi làn…". Chỉ có số làn thì nói "nên…", vẽ khung nét đứt. Không có gì thì im lặng.
 - **Tốc độ.** Vòng đỏ là biển đã có trên bản đồ. Vòng xám là mức theo Điều 6 Thông tư 38/2024/TT-BGTVT cho khu đông dân cư,
   dùng cả ở ngoài khu đông dân cư cho an toàn. Chỉ vòng đỏ mới được đọc thành tiếng khi chạy quá.
-- **Camera.** `seed/cameras_hanoi.txt` gom 281 ngã tư từ ba trang đăng lại danh sách của Công an TP Hà Nội, đặt được 263 lên bản đồ.
-  Không trang nào kèm văn bản gốc. Từ hai trang trở lên: báo "có camera". Một trang: "có thể có camera". Dự kiến: chỉ vẽ mờ.
-  Báo chí nói thành phố có khoảng 1.837 camera ở 195 nút và 25 tuyến, nên danh sách này còn thiếu.
+- **Camera.** `seed/cameras_hanoi.txt` gồm 436 ngã tư, đặt được 311 lên bản đồ. Nguồn chính là danh sách Công an TP Hà Nội
+  đăng trên [báo Tiền Phong 02/04/2026](https://tienphong.vn/cong-bo-vi-tri-1837-camera-ai-tai-ha-noi-va-cac-diem-du-kien-lap-them-post1832350.tpo),
+  lấy từ bản chép tay trong [muoi-data](https://github.com/XuanNguyen03513/muoi-data) (ODbL). Chưa đối chiếu từng dòng với bài báo gốc.
+  Đợt 1 (đang chạy): báo "có camera". Đợt 2 (dự kiến từ 7/2026) và nguồn đơn lẻ: "có thể có camera".
+  Chưa đặt được: điểm ghi theo số km, tên tòa nhà hoặc đường chưa có trên bản đồ, xem `data/work/cameras_not_found.txt`.
+  Vị trí là tâm ngã tư, không phải đúng chỗ gắn camera. So 259 ngã tư với muoi-data: lệch trung vị 3 m.
 - **Biển báo.** Cấm rẽ lấy từ quy định cấm rẽ trong OSM và chỉ hiện trên hình. Biển cấm giờ, cấm tải, cấm đỗ gần như chưa có dữ liệu.
 - Người lái thêm điểm bằng nút **＋📷**. Điểm lưu trên máy đó. Giữ nút để xem và xóa.
 
