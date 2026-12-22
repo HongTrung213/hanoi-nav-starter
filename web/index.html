@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f5132" />
+  <meta name="theme-color" content="#1ba94c" />
   <title>Bản đồ Hà Nội</title>
   <link rel="manifest" href="/ui-assets/manifest.webmanifest" />
   <link rel="icon" href="/ui-assets/icon.svg" type="image/svg+xml" />
@@ -25,6 +25,8 @@
       </div>
     </form>
     <ul id="results" class="results" hidden></ul>
+    <div id="cats" class="cats" aria-label="Nhóm địa điểm"></div>
+    <div id="place" class="place" hidden></div>
     <div class="modes" role="radiogroup" aria-label="Phương tiện">
       <button data-mode="motorcycle" class="on">Xe máy</button>
       <button data-mode="car">Ô tô</button>
@@ -43,14 +45,17 @@
 
   <section id="navCard" class="card nav-card" hidden>
     <span id="maneuverIcon" class="maneuver">↑</span>
-    <div class="nav-text"><b id="nextInstruction"></b><span id="maneuverDistance"></span><span id="laneInfo"></span></div>
+    <div class="nav-text"><b id="nextInstruction"></b><span id="maneuverDistance"></span></div>
     <div id="speedBadge" class="speed" hidden></div>
+    <div id="laneBox" class="lanes" hidden><div id="lanes" aria-hidden="true"></div><p id="laneInfo"></p></div>
   </section>
+  <ul id="warnings" class="warnings" aria-label="Cảnh báo phía trước" hidden></ul>
 
   <section id="stats" class="card stats" hidden>
     <div><b id="eta">--</b><span>phút</span></div>
     <div><b id="remaining">--</b><span>km còn lại</span></div>
-    <div class="road"><b id="roadName">--</b><span id="eventInfo"></span></div>
+    <div class="road"><b id="roadName">--</b><span id="limitInfo"></span></div>
+    <button id="muteBtn" aria-label="Tắt hoặc bật giọng nói">🔊</button>
     <button id="stopBtn" class="danger">Dừng</button>
   </section>
 

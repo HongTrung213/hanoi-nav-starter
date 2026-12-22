@@ -1,7 +1,7 @@
 {
   "health": {
     "ok": true,
-    "version": "0.10.0",
+    "version": "0.13.0",
     "valhalla": {
       "version": "3.8.3",
       "tileset_last_modified": 1788434100,
@@ -30,7 +30,7 @@
     "duration_s": 1103.4
   },
   "location": {
-    "session_id": "5e3cae57-d1be-4f50-9fbf-cf7228f97878",
+    "session_id": "f3ad6349-444c-4e67-b28b-c87ea49b58e0",
     "matched": true,
     "gps": {
       "lat": 21.072,
@@ -76,10 +76,10 @@
     },
     "speed": {
       "current_kmh": 25.0,
-      "limit_kmh": null,
+      "limit_kmh": 50,
       "overspeed": false,
       "tolerance_kmh": 3.0,
-      "source": null
+      "source": "legal_default"
     },
     "next_maneuver": {
       "maneuver_index": 0,

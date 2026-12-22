@@ -31,6 +31,15 @@ def check_api() -> None:
         check(f"search '{q}'", bool(got) and got[0]["name"] == want, got[0]["name"] if got else None)
     for tile, code in {"15/26020/14428": 200, "9/406/225": 200, "3/1/1": 404}.items():
         check(f"tile {tile}", requests.get(f"{BASE}/tiles/{tile}.pbf", timeout=30).status_code == code)
+    near = requests.get(f"{BASE}/api/category", params={"types": "fuel", "lat": 21.03, "lon": 105.85}, timeout=10).json()["results"]
+    check("category fuel, closest first", len(near) > 5 and near[0]["distance_m"] <= near[-1]["distance_m"], near[0]["distance_m"])
+    check("camera points", len(requests.get(f"{BASE}/api/cameras.geojson", timeout=10).json()["features"]) > 200)
+    trip = requests.post(f"{BASE}/api/navigation/route", timeout=40, json={
+        "origin": {"lat": 21.0287, "lon": 105.8522}, "destination": {"lat": 21.0368, "lon": 105.7823}, "mode": "car"}).json()
+    kinds = {e["kind"] for e in trip["events"]}
+    check("route has cameras, signals and lanes", {"CAMERA", "SIGNAL"} <= kinds and bool(trip["lane_guidance"]),
+          f"{sorted(kinds)}, {len(trip['lane_guidance'])} lane advices: {sorted({g['text'] for g in trip['lane_guidance']})}")
+    check("every stretch has a limit", all(z["maxspeed_kmh"] or z["default_kmh"] for z in trip["speed_profile"]), f"posted on {trip['coverage']['speed_limit_percent']}%")
     native = requests.get(f"{BASE}/style.json?platform=android", timeout=10).json()
     check("android style never has text without glyphs",
           "glyphs" in native or all(x["type"] != "symbol" for x in native["layers"]))
@@ -49,10 +58,17 @@ def check_ui(kind: str, viewport: dict) -> list[str]:
             if SHOTS:
                 page.screenshot(path=SHOTS / f"{kind}-{name}.png")
 
+        # A fake Vietnamese voice that writes down what it is asked to say.
+        page.add_init_script("window.spoken = []; window.SpeechSynthesisUtterance = function (t) { this.text = t; };"
+                             "Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [{ lang: 'vi-VN' }], speak: (u) => spoken.push(u.text), cancel() {} } });")
         page.goto(f"{BASE}/ui")
         page.wait_for_load_state("networkidle")
         page.wait_for_timeout(2500)
         shot("1-map")
+        page.click("#cats button >> nth=2")
+        page.wait_for_selector("#results button")
+        page.wait_for_timeout(2000)
+        shot("1b-cafes")
         page.fill("#fromInput", "ho guom")
         page.click("#results button >> nth=0")
         page.fill("#toInput", "van mieu")
@@ -67,7 +83,12 @@ def check_ui(kind: str, viewport: dict) -> list[str]:
         page.wait_for_function("document.querySelector('#remaining').textContent !== '--'")
         first = float(page.inner_text("#remaining"))
         page.wait_for_function(f"parseFloat(document.querySelector('#remaining').textContent) < {first}", timeout=25000)
-        page.wait_for_timeout(1500)
+        page.wait_for_selector("#warnings li", timeout=30000)
+        page.wait_for_selector("#laneBox:not([hidden])", timeout=45000)
+        page.wait_for_timeout(700)
+        out.append(f"lanes: {page.inner_text('#laneInfo')}; warnings: {page.inner_text('#warnings')!r}")
+        out.append(f"spoken: {page.evaluate('spoken')}")
+        assert page.evaluate("spoken.length") > 0
         shot("4-navigate")
         out.append(f"next: {page.inner_text('#nextInstruction')}")
         page.click("#stopBtn")

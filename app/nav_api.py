@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 from psycopg.rows import dict_row
 from shapely.geometry import LineString
 
+from app import roads
 from app.basemap import router as basemap_router
 from app.polyline6 import decode_polyline6
 
@@ -27,10 +28,8 @@ VALHALLA_URL = os.getenv("VALHALLA_URL", "http://127.0.0.1:8002").rstrip("/")
 DATABASE_URL = os.getenv(
     "DATABASE_URL", "postgresql://nav:navpass@127.0.0.1:5432/hanoi_nav"
 )
-EVENT_CORRIDOR_M = float(os.getenv("EVENT_CORRIDOR_M", "45"))
-LANE_LOOKBACK_EDGES = int(os.getenv("LANE_LOOKBACK_EDGES", "10"))
 
-APP_VERSION = "0.12.0"
+APP_VERSION = "0.13.0"
 BASE_DIR = Path(__file__).resolve().parent.parent
 WEB_DIR = BASE_DIR / "web"
 
@@ -227,6 +226,17 @@ def _first_name(edge: dict[str, Any]) -> str | None:
     return None
 
 
+def _add_limits(edges: list[dict[str, Any]], tags: dict[int, dict[str, str]], mode: str) -> None:
+    """Posted limit from the map, and the legal default where no sign is mapped."""
+    for e in edges:
+        t = tags.get(int(e.get("way_id") or 0))
+        if t is None:
+            continue
+        value, source = roads.speed_limit(t, bool(e.get("forward", True)), mode != "car")
+        e["speed_limit"] = value if source == "posted" else None
+        e["default_limit"] = value
+
+
 def _speed_profile(edges: list[dict[str, Any]], route_length_m: float) -> tuple[list[dict[str, Any]], list[dict[str, Any]], float]:
     """Build contiguous posted-speed zones from exact Valhalla route edges."""
     if not edges:
@@ -243,7 +253,7 @@ def _speed_profile(edges: list[dict[str, Any]], route_length_m: float) -> tuple[
         if speed is not None:
             known_m += max(0.0, end - start)
 
-        if current is not None and current["maxspeed_kmh"] == speed:
+        if current is not None and current["maxspeed_kmh"] == speed and current["default_kmh"] == e.get("default_limit"):
             current["to_m"] = round(end, 1)
             current["way_ids"].append(e.get("way_id"))
             continue
@@ -256,6 +266,7 @@ def _speed_profile(edges: list[dict[str, Any]], route_length_m: float) -> tuple[
             "from_m": round(start, 1),
             "to_m": round(end, 1),
             "maxspeed_kmh": speed,
+            "default_kmh": e.get("default_limit"),
             "road_name": _first_name(e),
             "road_class": e.get("road_class"),
             "way_ids": [e.get("way_id")],
@@ -287,156 +298,107 @@ def _speed_profile(edges: list[dict[str, Any]], route_length_m: float) -> tuple[
     return zones, changes, round(coverage, 1)
 
 
-def _lane_tag_map(way_ids: list[int]) -> dict[int, dict[str, Any]]:
-    ids = sorted(set(int(x) for x in way_ids if x is not None))
-    if not ids:
-        return {}
-    sql = """
-    SELECT DISTINCT ON (osm_way_id)
-      osm_way_id, name AS road_name, lanes AS lane_count,
-      tags->>'turn:lanes' AS turn_lanes,
-      tags->>'change:lanes' AS change_lanes,
-      tags->>'destination:lanes' AS destination_lanes
-    FROM road_segment
-    WHERE osm_way_id = ANY(%s::bigint[])
-      AND (tags ? 'turn:lanes' OR tags ? 'change:lanes' OR tags ? 'destination:lanes')
-    ORDER BY osm_way_id,
-      (tags ? 'turn:lanes') DESC,
-      (tags ? 'destination:lanes') DESC,
-      (tags ? 'change:lanes') DESC
-    """
-    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
-        with conn.cursor() as cur:
-            cur.execute(sql, (ids,))
-            rows = cur.fetchall()
-    return {int(r["osm_way_id"]): dict(r) for r in rows}
+def _way_tags(way_ids: list[int]) -> dict[int, dict[str, str]]:
+    with psycopg.connect(DATABASE_URL) as conn:
+        rows = conn.execute("SELECT DISTINCT ON (osm_way_id) osm_way_id, tags FROM road_segment "
+                            "WHERE osm_way_id = ANY(%s::bigint[]) ORDER BY osm_way_id", (sorted(set(way_ids)),)).fetchall()
+    return {int(i): t for i, t in rows}
 
 
-def _parse_turn_lanes(raw: str | None, maneuver_type: int | None) -> list[dict[str, Any]]:
-    if not raw:
+# Valhalla maneuver types. A fork is judged by side, but its main branch may carry straight-on arrows.
+LANE_KIND = {8: "through", 17: "through", 22: "through", 10: "right", 11: "right", 14: "left", 15: "left",
+             12: "uturn", 13: "uturn"}
+FORK_KIND = {9: "right", 16: "left", 18: "right", 19: "left", 20: "right", 21: "left", 23: "right", 24: "left"}
+
+
+def _lane_guidance_for_maneuvers(edges: list[dict[str, Any]], maneuvers: list[dict[str, Any]],
+                                 tags: dict[int, dict[str, str]], mode: str) -> list[dict[str, Any]]:
+    """Lanes to use before each turn: from mapped arrows, else a rule of thumb (source says which)."""
+    if mode not in ("car", "motorcycle", "scooter"):
         return []
-    lane_tokens = raw.split("|")
-    wanted: set[str] | None = None
-    # Use recommendation only for unambiguous normal left/right turns.
-    if maneuver_type == 10:
-        wanted = {"right", "slight_right", "sharp_right"}
-    elif maneuver_type == 15:
-        wanted = {"left", "slight_left", "sharp_left"}
-
-    out = []
-    for i, token in enumerate(lane_tokens, start=1):
-        turns = [t.strip() for t in token.split(";") if t.strip()]
-        recommended = bool(wanted and any(t in wanted for t in turns))
-        out.append({"index": i, "turns": turns, "recommended": recommended})
+    moto, out, previous = mode != "car", [], 0
+    for mi, m in enumerate(maneuvers):
+        begin, kind = m.get("begin_shape_index"), LANE_KIND.get(m.get("type")) or FORK_KIND.get(m.get("type"))
+        if not isinstance(begin, int):
+            continue
+        before = [e for e in edges if isinstance(e.get("end_shape_index"), int) and previous < e["end_shape_index"] <= begin]
+        previous = begin
+        if not kind or not before:
+            continue
+        at, best = float(before[-1]["to_m"]), None
+        for e in reversed(before):
+            if at - float(e["to_m"]) > 150:
+                break
+            info = roads.lanes(tags.get(int(e.get("way_id") or 0), {}), bool(e.get("forward", True)))
+            if not info:
+                continue
+            if info["count"] < 2:
+                break
+            pick, source = roads.recommend(info, kind, moto)
+            if source == "rule" and m.get("type") in FORK_KIND:
+                ahead = roads.recommend(info, "through", moto)
+                if ahead[1] == "mapped":
+                    pick, source = ahead
+            if best is None or source == "mapped":
+                best = (e, info, pick, source)
+            if source == "mapped":
+                break
+        if best is None or all(best[2]):
+            continue
+        e, info, pick, source = best
+        out.append({
+            "maneuver_index": mi, "maneuver_type": m.get("type"), "instruction": m.get("instruction"),
+            "distance_from_start_m": at, "osm_way_id": e.get("way_id"), "road_name": _first_name(e),
+            "lane_count": info["count"], "source": source, "text": roads.lane_text(pick, source, kind), "kind": kind,
+            "lanes": [{"index": i + 1, "turns": [t for t in (info["turns"][i] if info["turns"] else "").split(";") if t],
+                       "recommended": use} for i, use in enumerate(pick)],
+        })
     return out
 
 
-def _lane_guidance_for_maneuvers(
-    edges: list[dict[str, Any]], maneuvers: list[dict[str, Any]]
-) -> list[dict[str, Any]]:
-    way_ids = [e.get("way_id") for e in edges if e.get("way_id") is not None]
-    tag_map = _lane_tag_map(way_ids)
-    if not tag_map:
-        return []
-
-    result: list[dict[str, Any]] = []
-    for mi, maneuver in enumerate(maneuvers):
-        begin_idx = maneuver.get("begin_shape_index")
-        if not isinstance(begin_idx, int):
-            continue
-
-        preceding = [
-            e for e in edges
-            if isinstance(e.get("end_shape_index"), int) and e["end_shape_index"] <= begin_idx
-        ]
-        preceding = preceding[-LANE_LOOKBACK_EDGES:]
-        chosen_edge = None
-        chosen_tags = None
-        for e in reversed(preceding):
-            wid = e.get("way_id")
-            if wid is None:
-                continue
-            tags = tag_map.get(int(wid))
-            if tags:
-                chosen_edge = e
-                chosen_tags = tags
-                break
-        if not chosen_edge or not chosen_tags:
-            continue
-
-        raw_turn = chosen_tags.get("turn_lanes")
-        result.append(
-            {
-                "maneuver_index": mi,
-                "maneuver_type": maneuver.get("type"),
-                "instruction": maneuver.get("instruction"),
-                "distance_from_start_m": chosen_edge.get("to_m"),
-                "osm_way_id": chosen_edge.get("way_id"),
-                "road_name": chosen_tags.get("road_name") or _first_name(chosen_edge),
-                "lane_count": chosen_edge.get("lane_count") or chosen_tags.get("lane_count"),
-                "turn_lanes": raw_turn,
-                "change_lanes": chosen_tags.get("change_lanes"),
-                "destination_lanes": chosen_tags.get("destination_lanes"),
-                "lanes": _parse_turn_lanes(raw_turn, maneuver.get("type")),
-            }
-        )
-    return result
+# kind number in nav_hazard: (name, icon, title, metres from the route line that still count)
+HAZARDS = {1: ("SIGNAL", "🚦", "Đèn giao thông", 11), 2: ("BUMP", "⚠️", "Gờ giảm tốc", 6), 3: ("RAIL", "🚆", "Giao đường sắt", 11),
+           4: ("TOLL", "🎫", "Trạm thu phí", 15), 5: ("HEIGHT", "🚧", "Giới hạn chiều cao", 6), 6: ("CAMERA", "📷", "Camera phạt nguội", 40),
+           7: ("CAMERA", "📸", "Camera bắn tốc độ", 25), 8: ("SIGN", "⏱️", "Biển tốc độ tối đa", 11), 9: ("SIGN", "⛔", "", 11)}
 
 
-def _event_rows(
-    route_wkt: str, route_length_m: float, route_way_ids: list[int]
-) -> list[dict[str, Any]]:
-    ids = sorted(set(int(x) for x in route_way_ids if x is not None))
-    if not ids:
-        return []
-    sql = """
-    WITH route AS (
-      SELECT ST_GeomFromText(%s, 4326) AS geom
-    ), hazards AS (
-      SELECT
-        s.id, 'SIGN'::text AS kind, s.sign_type AS subtype, s.sign_code AS code,
-        s.value_text, s.heading_deg, s.confidence, s.source_ref,
-        s.road_segment_id, s.geom
-      FROM traffic_sign s
-      UNION ALL
-      SELECT
-        c.id, 'CAMERA'::text AS kind, c.camera_type AS subtype, NULL::text AS code,
-        array_to_string(c.enforcement_types, ',') AS value_text,
-        c.heading_deg, c.confidence, c.source_ref,
-        c.road_segment_id, c.geom
-      FROM enforcement_camera c
-    )
-    SELECT
-      h.id, h.kind, h.subtype, h.code, h.value_text,
-      h.heading_deg, h.confidence, h.source_ref, h.road_segment_id,
-      rs.osm_way_id,
-      ST_X(h.geom) AS lon, ST_Y(h.geom) AS lat,
-      ST_Distance(h.geom::geography, ST_ClosestPoint(r.geom, h.geom)::geography) AS route_offset_m,
-      ST_LineLocatePoint(r.geom, ST_ClosestPoint(r.geom, h.geom)) AS route_fraction
-    FROM hazards h
-    JOIN road_segment rs ON rs.id = h.road_segment_id
-    CROSS JOIN route r
-    WHERE rs.osm_way_id = ANY(%s::bigint[])
-      AND ST_DWithin(h.geom::geography, r.geom::geography, %s)
-    ORDER BY route_fraction, kind, h.id
-    """
+def _hazard_title(kind: int, value: int, note: str) -> str:
+    if kind == 6:
+        return "Camera phạt nguội" if value >= 2 else "Có thể có camera"
+    if kind == 5:
+        return f"Giới hạn chiều cao {value / 10:g} m".replace(".", ",")
+    if kind == 8:
+        return f"Tốc độ tối đa {value}"
+    return note if kind == 9 else HAZARDS[kind][2]
+
+
+def _event_rows(route_wkt: str, route_length_m: float, mode: str) -> list[dict[str, Any]]:
+    """Cameras, signs, signals and other warnings along the route, from nav_hazard."""
+    clearance = 35 if mode == "car" else 22
     with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
-        with conn.cursor() as cur:
-            cur.execute(sql, (route_wkt, ids, EVENT_CORRIDOR_M))
-            rows = cur.fetchall()
-
-    output: list[dict[str, Any]] = []
-    for raw in rows:
-        row = dict(raw)
-        frac = float(row.pop("route_fraction") or 0.0)
-        row["distance_from_start_m"] = round(route_length_m * frac, 1)
-        row["route_offset_m"] = round(float(row["route_offset_m"] or 0.0), 1)
-        if row.get("heading_deg") is not None:
-            row["heading_deg"] = float(row["heading_deg"])
-        if row.get("confidence") is not None:
-            row["confidence"] = float(row["confidence"])
-        output.append(row)
-    return output
+        if conn.execute("SELECT to_regclass('nav_hazard') AS t").fetchone()["t"] is None:
+            return []  # scripts/build_offline_pack.py has not been run yet
+        rows = conn.execute(
+            """
+            WITH r AS (SELECT ST_GeomFromText(%s, 4326) AS geom)
+            SELECT h.id, h.kind, h.value, h.note, ST_X(h.geom) AS lon, ST_Y(h.geom) AS lat,
+                   ST_Distance(h.geom::geography, ST_ClosestPoint(r.geom, h.geom)::geography) AS off,
+                   ST_LineLocatePoint(r.geom, h.geom) AS f
+            FROM nav_hazard h, r
+            WHERE ST_DWithin(h.geom, r.geom, 0.0005) AND NOT (h.kind = 6 AND h.value = 0) ORDER BY f, h.id
+            """, (route_wkt,)).fetchall()
+    out: list[dict[str, Any]] = []
+    for r in rows:
+        name, icon, _, reach = HAZARDS[r["kind"]]
+        if r["off"] > reach or (r["kind"] == 5 and r["value"] > clearance):
+            continue
+        title, at = _hazard_title(r["kind"], r["value"], r["note"]), round(route_length_m * float(r["f"]), 1)
+        if any(p["title"] == title and at - p["distance_from_start_m"] < 60 for p in out[-6:]):
+            continue
+        out.append({"id": r["id"], "kind": name, "icon": icon, "title": title, "note": r["note"], "lon": r["lon"], "lat": r["lat"],
+                    "sure": not (r["kind"] == 6 and r["value"] < 2), "route_offset_m": round(float(r["off"]), 1),
+                    "distance_from_start_m": at})
+    return out
 
 
 @asynccontextmanager
@@ -512,9 +474,11 @@ def _build_navigation_route(req: RouteRequest) -> tuple[dict[str, Any], dict[str
     edges = _decorate_edges_with_distance(exact_edges, route_length_m)
     route_way_ids = [e.get("way_id") for e in edges if e.get("way_id") is not None]
 
+    tags = _way_tags([int(x) for x in route_way_ids])
+    _add_limits(edges, tags, req.mode)
     speed_profile, speed_changes, speed_coverage = _speed_profile(edges, route_length_m)
-    lanes = _lane_guidance_for_maneuvers(edges, maneuvers)
-    events = _event_rows(route_wkt, route_length_m, route_way_ids)
+    lanes = _lane_guidance_for_maneuvers(edges, maneuvers, tags, req.mode)
+    events = _event_rows(route_wkt, route_length_m, req.mode)
 
     response = {
         "mode": req.mode,
@@ -537,9 +501,9 @@ def _build_navigation_route(req: RouteRequest) -> tuple[dict[str, Any], dict[str
             "speed_limit_percent": speed_coverage,
             "lane_guidance_count": len(lanes),
             "event_count": len(events),
-            "lane_guidance": "Exact route OSM way IDs + own OSM turn/change/destination lane tags",
-            "traffic_signs": "Own PostGIS seed/verified data restricted to route OSM ways",
-            "cameras": "Own PostGIS seed/verified data restricted to route OSM ways",
+            "lane_guidance": "OSM turn:lanes per direction; source=rule where only the lane count is mapped",
+            "traffic_signs": "nav_hazard: OpenStreetMap plus seed/cameras_hanoi.txt",
+            "cameras": "nav_hazard: OpenStreetMap plus seed/cameras_hanoi.txt",
         },
     }
     internal = {
@@ -616,9 +580,10 @@ def navigation_events(encoded_polyline6: str, route_length_m: float, mode: Mode 
     attrs = _route_edge_attributes(encoded_polyline6, costing, options)
     edges = _decorate_edges_with_distance(attrs, route_length_m)
     way_ids = [e.get("way_id") for e in edges if e.get("way_id") is not None]
+    _add_limits(edges, _way_tags([int(x) for x in way_ids]), mode)
     speed_profile, speed_changes, speed_coverage = _speed_profile(edges, route_length_m)
     return {
-        "events": _event_rows(wkt, route_length_m, way_ids),
+        "events": _event_rows(wkt, route_length_m, mode),
         "speed_limits": speed_changes,
         "speed_profile": speed_profile,
         "speed_limit_coverage_percent": speed_coverage,
@@ -714,14 +679,15 @@ def _speed_state(profile: list[dict[str, Any]], progress_m: float, speed_kmh: fl
         if float(z.get("from_m") or 0.0) <= progress_m <= float(z.get("to_m") or 0.0) + 1.0:
             zone = z
             break
-    limit = None if not zone else zone.get("maxspeed_kmh")
+    posted = None if not zone else zone.get("maxspeed_kmh")
+    limit = posted if posted is not None or not zone else zone.get("default_kmh")
     overspeed = bool(speed_kmh is not None and limit is not None and speed_kmh > float(limit) + OVERSPEED_TOLERANCE_KMH)
     return {
         "current_kmh": None if speed_kmh is None else round(float(speed_kmh), 1),
         "limit_kmh": limit,
         "overspeed": overspeed,
         "tolerance_kmh": OVERSPEED_TOLERANCE_KMH,
-        "source": "route_speed_profile" if limit is not None else None,
+        "source": None if limit is None else "posted" if posted is not None else "legal_default",
     }
 
 
@@ -768,7 +734,7 @@ def _events_ahead(events: list[dict[str, Any]], progress_m: float) -> list[dict[
             item["distance_m"] = round(max(0.0, ahead), 1)
             out.append(item)
     out.sort(key=lambda x: x["distance_m"])
-    return out[:8]
+    return out[:12]
 
 
 def _current_route_edge(route_state: dict[str, Any], progress_m: float) -> dict[str, Any] | None:

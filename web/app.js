@@ -6,7 +6,7 @@ const KIND = { place: 'Khu vực', poi: 'Địa điểm', address: 'Địa chỉ
 
 const state = {
   from: null, to: null, mode: 'motorcycle', sessionId: null, coords: [], follow: true,
-  watchId: null, simTimer: null, sending: false, markers: {}, lastPos: null, active: 'to',
+  watchId: null, simTimer: null, sending: false, markers: {}, lastPos: null, active: 'to', found: [],
 };
 
 const map = new maplibregl.Map({
@@ -21,14 +21,45 @@ map.on('load', () => {
   map.addSource('route', { type: 'geojson', data: line([]) });
   const layout = { 'line-cap': 'round', 'line-join': 'round' };
   // Under the buildings, so towers hide the road behind them as they do in reality.
-  map.addLayer({ id: 'route-casing', type: 'line', source: 'route', layout, paint: { 'line-color': '#fff', 'line-width': 11 } }, 'building-flat');
-  map.addLayer({ id: 'route-line', type: 'line', source: 'route', layout, paint: { 'line-color': '#1668d8', 'line-width': 7 } }, 'building-flat');
+  map.addLayer({ id: 'route-casing', type: 'line', source: 'route', layout, paint: { 'line-color': '#0b4fc0', 'line-width': 11 } }, 'building-flat');
+  map.addLayer({ id: 'route-line', type: 'line', source: 'route', layout, paint: { 'line-color': '#3b8bff', 'line-width': 7 } }, 'building-flat');
   drawRoute();
+  const badge = (icon, ring) => {
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 56;
+    for (const [color, r] of [[ring, 28], ['#fff', 23]]) { g.fillStyle = color; g.beginPath(); g.arc(28, 28, r, 0, 7); g.fill(); }
+    g.font = '26px sans-serif'; g.textAlign = 'center'; g.fillStyle = '#000'; g.fillText(icon, 28, 37);
+    return g.getImageData(0, 0, 56, 56);
+  };
+  map.addImage('cam', badge('📷', '#d92d20'), { pixelRatio: 2 }); map.addImage('cam-maybe', badge('📷', '#9aa3af'), { pixelRatio: 2 });
+  map.addImage('cam-speed', badge('📸', '#d92d20'), { pixelRatio: 2 });
+  map.addSource('cameras', { type: 'geojson', data: '/api/cameras.geojson' });
+  map.addLayer({ id: 'cameras', type: 'symbol', source: 'cameras', minzoom: 12.5, layout: {
+    'icon-image': ['case', ['get', 'speed'], 'cam-speed', ['get', 'sure'], 'cam', 'cam-maybe'], 'icon-allow-overlap': true,
+    'icon-size': ['interpolate', ['linear'], ['zoom'], 12, 0.6, 16, 1.1] } });
+  map.addSource('found', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  map.addLayer({ id: 'found', type: 'circle', source: 'found', paint: { 'circle-radius': 8, 'circle-color': '#1ba94c', 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 } });
 });
-map.on('click', (e) => { if (!state.sessionId) pickPoint(e.lngLat); });
+map.on('click', (e) => {
+  if (state.sessionId) return;
+  const layers = ['cameras', 'found'].filter((l) => map.getLayer(l)), hit = map.queryRenderedFeatures(e.point, { layers })[0];
+  if (hit?.layer.id === 'cameras') toast(`${hit.properties.speed ? 'Camera bắn tốc độ' : hit.properties.sure ? 'Camera phạt nguội' : 'Có thể có camera'}${hit.properties.note ? `: ${hit.properties.note}` : ''}`);
+  else if (hit) setPlace('to', state.found[hit.properties.i]); else pickPoint(e.lngLat);
+});
 map.on('dragstart', () => { if (state.sessionId) { state.follow = false; $('followBtn').hidden = false; } });
 
 const line = (coordinates) => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates } });
+// ---- Voice: the browser's own Vietnamese voice, when the device has one ----
+const voice = { said: new Set(), muted: localStorage.muted === '1', lastOver: 0, posted: null };
+const viVoice = () => window.speechSynthesis?.getVoices().find((v) => v.lang.toLowerCase().startsWith('vi'));
+function say(text, key) {
+  if (key) { if (voice.said.has(key)) return; voice.said.add(key); }
+  if (voice.muted || !('speechSynthesis' in window) || !viVoice()) return;
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'vi-VN'; u.voice = viVoice(); u.rate = 1.1; speechSynthesis.speak(u);
+}
+const metres = (m) => (m < 1000 ? `${Math.max(10, Math.round(m / 10) * 10)} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
+const spoken = (m) => metres(m).replace(' km', ' ki lô mét').replace(' m', ' mét');
+const lower = (t) => t[0].toLowerCase() + t.slice(1);
+
 const drawRoute = () => map.getSource('route')?.setData(line(state.coords));
 
 async function api(path, method = 'GET', body) {
@@ -62,7 +93,8 @@ function setPlace(which, place) {
   $(`${which}Input`).value = place?.name || '';
   state.markers[which]?.remove(); delete state.markers[which];
   if (place) state.markers[which] = new maplibregl.Marker({ color: which === 'from' ? '#1d7fd6' : '#b3261e' }).setLngLat([place.lon, place.lat]).addTo(map);
-  $('results').hidden = true;
+  $('results').hidden = true; showFound([]);
+  if (which === 'to') showDetails(place);
   if (state.from && state.to) return planRoute();
   state.coords = []; drawRoute(); $('routeBox').hidden = true;
   if (place) { map.flyTo({ center: [place.lon, place.lat], zoom: 16.5 }); state.active = which === 'to' ? 'from' : 'to'; }
@@ -74,6 +106,36 @@ const pickPoint = guard(async ({ lat, lng }) => {
   await setPlace(which, { name: result?.name || `${lat.toFixed(5)}, ${lng.toFixed(5)}`, lat, lon: lng });
 });
 
+// ---- Categories and place details -----------------------------------------
+const CATS = [['⛽ Xăng', 'fuel'], ['🍜 Ăn uống', 'restaurant,fast_food,bbq,food_court'], ['☕ Cà phê', 'cafe'], ['🅿️ Gửi xe', 'parking,motorcycle_parking'],
+  ['🔧 Sửa xe', 'motorcycle_repair,car_repair,motorcycle'], ['🏧 ATM', 'atm,bank'], ['💊 Nhà thuốc', 'pharmacy'], ['🏥 Bệnh viện', 'hospital,clinic'],
+  ['🛒 Siêu thị', 'supermarket,convenience,mall,department_store'], ['⚡ Trạm sạc', 'charging_station'], ['🏨 Khách sạn', 'hotel,hostel,guest_house'], ['🏛️ Tham quan', 'attraction,museum,monument']];
+$('cats').append(...CATS.map(([label, types]) => {
+  const b = Object.assign(document.createElement('button'), { type: 'button', textContent: label });
+  b.onclick = guard(async () => {
+    const c = map.getCenter();
+    const { results } = await api(`/api/category?types=${types}&lat=${c.lat}&lon=${c.lng}`);
+    showResults('to', results);
+    if (results.length) map.fitBounds(results.slice(0, 8).reduce((x, r) => x.extend([r.lon, r.lat]), new maplibregl.LngLatBounds(c, c)),
+      { padding: innerWidth > 760 ? { top: 60, right: 70, bottom: 60, left: 430 } : { top: 420, right: 40, bottom: 40, left: 40 }, maxZoom: 16.5 });
+  });
+  return b;
+}));
+function showFound(list) {
+  state.found = list;
+  map.getSource('found')?.setData({ type: 'FeatureCollection', features: list.map((r, i) => ({ type: 'Feature', properties: { i }, geometry: { type: 'Point', coordinates: [r.lon, r.lat] } })) });
+}
+function showDetails(p) {
+  const i = p?.info || {}, rows = [[p?.detail, '📍'], [i.hours?.replace('24/7', 'Mở cả ngày'), '🕒'], [i.phone, '📞'], [i.web, '🌐'], [i.levels && `${i.levels} tầng`, '🏢']].filter(([v]) => v);
+  $('place').hidden = !p || !rows.length;
+  $('place').replaceChildren(...rows.map(([v, icon]) => {
+    const href = icon === '📞' ? `tel:${v.split(';')[0].replace(/[^+\d]/g, '')}` : icon === '🌐' && /^https?:\/\//.test(v) ? v : null;
+    const el = document.createElement(href ? 'a' : 'span'); el.textContent = `${icon} ${v}`;
+    if (href) { el.href = href; el.target = '_blank'; el.rel = 'noopener'; }
+    return el;
+  }));
+}
+
 let searchSeq = 0, searchTimer;
 async function runSearch(which) {
   const q = $(`${which}Input`).value.trim(), seq = ++searchSeq;
@@ -81,6 +143,11 @@ async function runSearch(which) {
   const c = map.getCenter();
   const { results } = await api(`/api/search?q=${encodeURIComponent(q)}&lat=${c.lat}&lon=${c.lng}`);
   if (seq !== searchSeq) return [];
+  showResults(which, results);
+  return results;
+}
+function showResults(which, results) {
+  showFound(which === 'to' ? results : []);
   $('results').replaceChildren(...(results.length ? results.map((r) => {
     const li = document.createElement('li'), b = document.createElement('button'), name = document.createElement('b'), info = document.createElement('span');
     name.textContent = r.name;
@@ -88,10 +155,13 @@ async function runSearch(which) {
     b.type = 'button'; b.append(name, info); b.onclick = guard(() => setPlace(which, r)); li.append(b); return li;
   }) : [Object.assign(document.createElement('p'), { textContent: 'Không tìm thấy. Thử tên khác hoặc chạm vào bản đồ.' })]));
   $('results').hidden = false;
-  return results;
 }
 for (const which of ['from', 'to']) {
-  $(`${which}Input`).addEventListener('focus', () => { state.active = which; });
+  $(`${which}Input`).addEventListener('focus', () => {
+    // A list opened for the other field must not fill this one.
+    if (state.active !== which || !$(`${which}Input`).value) $('results').hidden = true;
+    state.active = which;
+  });
   $(`${which}Input`).addEventListener('input', () => {
     clearTimeout(searchTimer);
     if (!$(`${which}Input`).value) return void setPlace(which, null);
@@ -136,7 +206,8 @@ async function planRoute() {
   if (seq !== planSeq) return;
   showRoute(route);
   $('routeTime').textContent = `${Math.max(1, Math.round(route.summary.duration_s / 60))} phút`;
-  $('routeDist').textContent = `${(route.summary.distance_m / 1000).toFixed(1)} km, chưa tính tắc đường`;
+  const count = (k) => route.events.filter((e) => e.kind === k).length;
+  $('routeDist').textContent = `${(route.summary.distance_m / 1000).toFixed(1)} km, chưa tính tắc đường · 📷 ${count('CAMERA')} camera · 🚦 ${count('SIGNAL')} đèn`;
   $('routeBox').hidden = false;
   const box = state.coords.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(state.coords[0], state.coords[0]));
   const wide = innerWidth > 760;
@@ -146,7 +217,8 @@ async function planRoute() {
 async function begin() {
   const data = await api('/api/navigation/session/start', 'POST', routeBody());
   state.sessionId = data.session_id; state.follow = true; state.lastPos = null;
-  showRoute(data.route);
+  showRoute(data.route); voice.said.clear(); voice.posted = null;
+  if ('speechSynthesis' in window && !viVoice() && !voice.muted) toast('Thiết bị chưa có giọng đọc tiếng Việt, cảnh báo chỉ hiện trên màn hình');
   document.body.classList.add('navigating');
   $('planner').hidden = true; $('navCard').hidden = false; $('stats').hidden = false;
   $('nextInstruction').textContent = data.route.maneuvers?.[0]?.instruction || 'Bắt đầu';
@@ -158,7 +230,8 @@ const stop = guard(async () => {
   clearInterval(state.simTimer); state.watchId = null; state.simTimer = null;
   state.markers.me?.remove(); delete state.markers.me;
   document.body.classList.remove('navigating');
-  for (const el of ['navCard', 'stats', 'followBtn']) $(el).hidden = true;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  for (const el of ['navCard', 'stats', 'followBtn', 'warnings']) $(el).hidden = true;
   $('planner').hidden = false;
   if (id) await api(`/api/navigation/session/${id}`, 'DELETE');
 });
@@ -172,6 +245,47 @@ function bearingTo(a, b) {
 
 const ICONS = { 9: '↗', 10: '→', 11: '↘', 12: '↶', 13: '↶', 14: '↙', 15: '←', 16: '↖', 4: '⚑', 5: '⚑', 6: '⚑', 26: '⟳', 27: '⟳' };
 
+const ARROWS = { left: '↰', slight_left: '↖', sharp_left: '↙', right: '↱', slight_right: '↗', sharp_right: '↘', through: '↑', reverse: '↶', uturn: '↶' };
+function showLanes(g) {
+  $('laneBox').hidden = !g;
+  if (!g) return;
+  $('lanes').className = g.source;
+  $('lanes').replaceChildren(...g.lanes.map((l) => {
+    const el = document.createElement('i');
+    el.className = l.recommended ? 'use' : '';
+    el.textContent = l.turns.map((t) => ARROWS[t] || '').join('') || (g.source === 'rule' && l.recommended ? ARROWS[g.kind] : '↑');
+    return el;
+  }));
+  $('laneInfo').textContent = g.text[0].toUpperCase() + g.text.slice(1) + (g.source === 'rule' ? ' (ước đoán, hãy nhìn vạch kẻ)' : '');
+}
+function showWarnings(events) {
+  const near = events.filter((e) => e.distance_m < 600).slice(0, 3);
+  $('warnings').hidden = !near.length;
+  $('warnings').replaceChildren(...near.map((e) => Object.assign(document.createElement('li'), { textContent: `${e.icon} ${e.title} · ${metres(e.distance_m)}` })));
+}
+function speakState(d, m, lane, speedKmh) {
+  if (d.progress.arrived) return say('Bạn đã tới nơi', 'arrived');
+  if (m?.instruction) {
+    const id = `${d.reroute_count}/${m.maneuver_index}`, near = Math.max(35, (speedKmh || 20) / 3.6 * 5);
+    if (m.distance_m <= near) say(m.instruction, `now ${id}`);
+    else if (m.distance_m <= 250 && m.distance_m > near * 1.5) say(`Sau ${spoken(m.distance_m)}, ${lower(m.instruction).replace(/\.$/, '')}${lane?.maneuver_index === m.maneuver_index ? `, ${lane.text}` : ''}`, `far ${id}`);
+  }
+  const cams = d.events_ahead.filter((e) => e.kind === 'CAMERA');
+  for (const e of d.events_ahead) {
+    if (e.kind === 'SIGNAL' || e.distance_m < 10 || e.distance_m > (e.kind === 'CAMERA' ? 200 : e.kind === 'BUMP' ? 60 : 120) || voice.said.has(e.id)) continue;
+    // Several cameras close together are announced once.
+    const run = e.kind === 'CAMERA' ? cams.filter((c, i) => c.distance_m >= e.distance_m && (i === 0 || c.distance_m - cams[i - 1].distance_m < 700)) : [e];
+    if (run.length > 2) {
+      for (const c of run) voice.said.add(c.id);
+      say(`Đoạn ${spoken(run.at(-1).distance_m - e.distance_m)} sắp tới có ${run.length} điểm camera`);
+    } else say(`Phía trước ${spoken(e.distance_m)}, ${lower(e.title)}`, e.id);
+  }
+  const posted = d.speed.source === 'posted' ? d.speed.limit_kmh : null;
+  if (posted && posted !== voice.posted) { if (voice.posted) say(`Tốc độ tối đa ${posted}`); voice.posted = posted; }
+  if (posted && d.speed.overspeed && Date.now() - voice.lastOver > 20000) { voice.lastOver = Date.now(); say(`Quá tốc độ, tối đa ${posted}`); }
+  return undefined;
+}
+
 async function sendLocation(lat, lon, speedKmh, heading, accuracy) {
   if (!state.sessionId || state.sending) return;
   state.sending = true;
@@ -179,7 +293,7 @@ async function sendLocation(lat, lon, speedKmh, heading, accuracy) {
     const d = await api(`/api/navigation/session/${state.sessionId}/location`, 'POST',
       { lat, lon, speed_kmh: speedKmh, bearing: heading, accuracy_m: Math.min(200, accuracy), timestamp_ms: Date.now() });
     if (!state.sessionId) return;
-    if (d.rerouted) { showRoute(d.route); toast('Đã tính lại đường đi'); }
+    if (d.rerouted) { showRoute(d.route); voice.said.clear(); toast('Đã tính lại đường đi'); }
     const at = d.off_route.candidate ? [lon, lat] : [d.snap.lon, d.snap.lat];
     if (!state.markers.me) state.markers.me = new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'me' }) }).setLngLat(at).addTo(map);
     state.markers.me.setLngLat(at);
@@ -191,13 +305,15 @@ async function sendLocation(lat, lon, speedKmh, heading, accuracy) {
     $('nextInstruction').textContent = d.progress.arrived ? 'Bạn đã tới nơi' : m?.instruction || 'Đi tiếp';
     $('maneuverDistance').textContent = m && !d.progress.arrived ? (m.distance_m < 1000 ? `${Math.round(m.distance_m)} m` : `${(m.distance_m / 1000).toFixed(1)} km`) : '';
     $('maneuverIcon').textContent = ICONS[m?.type] || '↑';
-    const lanes = (d.lane_guidance?.lanes || []).filter((l) => l.recommended).map((l) => l.index);
-    $('laneInfo').textContent = lanes.length ? `Đi làn ${lanes.join(', ')}` : '';
+    const lane = d.lane_guidance?.distance_m < 500 && !d.progress.arrived ? d.lane_guidance : null;
+    showLanes(lane);
+    showWarnings(d.events_ahead);
+    speakState(d, m, lane, speedKmh);
     $('eta').textContent = Math.round(d.progress.eta_remaining_s / 60);
     $('remaining').textContent = (d.progress.distance_remaining_m / 1000).toFixed(1);
     $('roadName').textContent = d.snap.current_route_edge?.road_name || 'Đường chưa có tên';
-    const cam = d.events_ahead.find((e) => e.kind === 'CAMERA');
-    $('eventInfo').textContent = cam ? `Camera sau ${Math.round(cam.distance_m)} m` : '';
+    $('limitInfo').textContent = d.speed.source === 'legal_default' ? 'Theo luật, chưa có biển' : d.speed.source ? 'Theo biển báo' : '';
+    $('speedBadge').classList.toggle('default', d.speed.source === 'legal_default');
     $('speedBadge').hidden = d.speed.limit_kmh == null;
     $('speedBadge').textContent = d.speed.limit_kmh ?? '';
     $('speedBadge').classList.toggle('over', d.speed.overspeed);
@@ -234,6 +350,9 @@ $('simulateBtn').onclick = guard(async () => {
 });
 
 $('stopBtn').onclick = stop;
+const showMute = () => { $('muteBtn').textContent = voice.muted ? '🔇' : '🔊'; };
+$('muteBtn').onclick = () => { voice.muted = !voice.muted; localStorage.muted = voice.muted ? '1' : '0'; if (voice.muted && 'speechSynthesis' in window) speechSynthesis.cancel(); showMute(); };
+showMute();
 $('clearBtn').onclick = () => { setPlace('from', null); setPlace('to', null); };
 $('followBtn').onclick = () => { state.follow = true; $('followBtn').hidden = true; };
 $('view3d').onclick = () => {

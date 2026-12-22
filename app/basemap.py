@@ -274,7 +274,7 @@ def search(q: str = Query(min_length=2, max_length=100), lat: float | None = Non
                   + s.weight - LEAST(ST_DistanceSphere(s.geom, q.p) / 60000, 0.4) AS score
               FROM basemap.search_place s, q
               WHERE q.t <> '' AND (q.t <%% s.norm OR s.norm LIKE '%%' || q.t || '%%'))
-            SELECT kind, class, name, detail, round(dist)::int AS distance_m,
+            SELECT kind, class, name, detail, info, round(dist)::int AS distance_m,
                    ST_Y(geom) AS lat, ST_X(geom) AS lon
             FROM (SELECT DISTINCT ON (name, kind, ST_SnapToGrid(geom, 0.003)) * FROM hit
                   ORDER BY name, kind, ST_SnapToGrid(geom, 0.003), score DESC) d
@@ -283,6 +283,33 @@ def search(q: str = Query(min_length=2, max_length=100), lat: float | None = Non
             {"q": q, "lat": lat, "lon": lon, "limit": limit},
         ).fetchall()
     return {"results": rows}
+
+
+@router.get("/api/category")
+def category(types: str = Query(max_length=200), lat: float = Query(ge=-90, le=90), lon: float = Query(ge=-180, le=180),
+             limit: int = Query(default=30, ge=1, le=60)) -> dict[str, Any]:
+    """Closest places of some OSM types, for example types=cafe or types=atm,bank."""
+    with _db() as conn:
+        rows = conn.execute(
+            """
+            SELECT kind, class, name, detail, info, round(ST_DistanceSphere(geom, p))::int AS distance_m,
+                   ST_Y(geom) AS lat, ST_X(geom) AS lon
+            FROM basemap.search_place, ST_SetSRID(ST_MakePoint(%(lon)s,%(lat)s),4326) p
+            WHERE kind = 'poi' AND class = ANY(%(types)s) ORDER BY ST_DistanceSphere(geom, p) LIMIT %(limit)s
+            """, {"lat": lat, "lon": lon, "types": types.split(","), "limit": limit}).fetchall()
+    return {"results": rows}
+
+
+@router.get("/api/cameras.geojson")
+def cameras() -> dict[str, Any]:
+    """Camera points for the map. "sure" is false where only one source, or a plan, names the junction."""
+    with _db() as conn:
+        if conn.execute("SELECT to_regclass('nav_hazard') AS t").fetchone()["t"] is None:
+            return {"type": "FeatureCollection", "features": []}
+        rows = conn.execute("SELECT kind, value, note, ST_X(geom) AS lon, ST_Y(geom) AS lat FROM nav_hazard WHERE kind IN (6, 7)").fetchall()
+    return {"type": "FeatureCollection", "features": [
+        {"type": "Feature", "geometry": {"type": "Point", "coordinates": [r["lon"], r["lat"]]},
+         "properties": {"note": r["note"], "speed": r["kind"] == 7, "sure": r["kind"] == 7 or r["value"] >= 2}} for r in rows]}
 
 
 @router.get("/api/reverse")
