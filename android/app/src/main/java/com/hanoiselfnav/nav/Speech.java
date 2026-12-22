@@ -13,6 +13,7 @@ import java.util.regex.Pattern;
 public final class Speech {
     private static final String[] DIGIT = {"không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"};
     private static final Pattern PART = Pattern.compile("(\\d+)[,.](\\d{1,2})(?!\\d)|\\d+|[\\p{L}\\p{M}]+|[,;:.?!()]|/");
+    private static final Pattern DATE = Pattern.compile("(?iu)(phố|đường|cầu) (0?[1-9]|[12]\\d|3[01])/(1[0-2]|[1-9]$|[1-9]\\D)");
     private static final Map<String, String> SHORT = new HashMap<>();
     static {
         String[] t = {"QL", "quốc lộ", "ĐT", "đường tỉnh", "TL", "tỉnh lộ", "ĐH", "đường huyện", "CT", "cao tốc", "ĐCT", "đường cao tốc",
@@ -41,7 +42,8 @@ public final class Speech {
                 add(out, p.length() > 6 || (c == '0' && p.length() > 1) ? digits(p) : number(Integer.parseInt(p)));
                 number = true;
             } else if (c == '/') {
-                if (number) out.add("trên");
+                // "Phố 8/3" is a date, "Ngõ 79/12" is an address.
+                if (number) out.add(DATE.matcher(text.substring(0, Math.min(text.length(), m.end() + 2))).find() ? "tháng" : "trên");
             } else if (!Character.isLetter(c)) {
                 boolean code = c == '.' && !out.isEmpty() && m.end() < text.length() && !Character.isWhitespace(text.charAt(m.end()));  // "QL.32"
                 if (!code && !out.isEmpty() && !out.get(out.size() - 1).equals(",")) out.add(",");

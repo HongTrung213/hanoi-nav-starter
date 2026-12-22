@@ -32,6 +32,8 @@ public class SpeechTest {
         assertEquals("quốc lộ ba mươi hai", say("QL.32"));
         assertEquals("đường tỉnh bốn trăm mười chín", say("ĐT.419"));
         assertEquals("ngõ bảy mươi chín trên mười hai phố chùa láng", say("Ngõ 79/12 Phố Chùa Láng"));
+        assertEquals("rẽ phải vào phố tám tháng ba", say("Rẽ phải vào Phố 8/3"));
+        assertEquals("đường mười chín tháng năm , đi thẳng", say("Đường 19/5, đi thẳng"));
         assertEquals("mười a", say("10A"));
         assertEquals("phía trước có ca mê ra", say("Phía trước có camera."));
     }
