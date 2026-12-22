@@ -1,0 +1,2134 @@
+﻿{
+    "mode":  "motorcycle",
+    "costing":  "motorcycle",
+    "summary":  {
+                    "distance_m":  15973.0,
+                    "duration_s":  1117.3
+                },
+    "shape":  {
+                  "format":  "polyline6",
+                  "encoded":  "myceg@ye{vhEvAMTzP`FAzFHvGq@dBEvNi@n@DMePBeW@wP@iMQaYMeOEsDGqRLciB@uM{Sq@_IWg|@aByBEuZa@yEE_GIk_@sBwPk@yRs@cQMei@cBeQm@of@kDek@oHoRSgb@mAkHSo[_AwpAsIiG_@_j@oDim@}FqiAyGcTlDaVpI{@eRq@eNKkBIgDCqN[}Lg@wLzAuKnAwHjEuPvFqTnJm_@zO{e@dAeDh@_BRm@`j@qbBbCoH`Smn@~Uqu@lFT~AFbBD~Tn@tYz@dAk@p@cA^qANyACsA[gAm@w@eBiAuZOkR`@}ABSAcGWiKg@qPa@qEQqCMqL[yb@_BiQm@iDMisAiGa\\eA_JYuDMsOw@wB]sCk@_BW{GUkCC{A_@_BEuBUcEc@gAG_FYiGMsw@aAsHKkEGaYc@yGKsEKwJg@}EiAoD}AcKyGgDaA_AIcAGiEFeFXkF\\qOdAU@gFNiCBwNMk@CoEUmE[}[{D{DoC_ByBwAaDc@cDAmBRoBz@}ElAkHx@{GfAyMJgJHaNx@kJx@eDhCmMbBcKrQiyAhBiO`PanAl@yIT}NTik@R}t@Raa@b@cGv@aGp@sEjE}OnEqPfIa]zBaJt@cDfDsNvBcMvBkUlA}Vn@i^DoGf@kj@aBmXqCuXaBySaDqp@y@uQwAuVEkHRuIPoNSoNs@yNEaGh@gTJeHGmGwCwr@qD_v@w@aOW}Xd@gp@DeVByHD}c@Pgv@HmQOsOg@cJuCoXs@qJgA{Sy@mYmBaXiB{W_@uINwGf@yF|@iIbQyuAz@mFvAkDvEwGvEmDtJqGtJeH`FwEvEeFdEcHvCkGd@{A`CsHNg@nCqJtBaIxCoFdDsD|B_BrDaC`LiFhJkExQcJ`FuDpDoDxDuEdJqOdE}Fh@m@xB_Cz@o@`Au@vDkBtLeCxE_Ab\\_HhCo@vJ}BtHcBvh@mLdO_Dd`A}TvYeHxCu@hO{CrJqCbHiCxEaB|FkCrUqLrIaE`SgJlBgAhCmB|CqBvMuGtKkFdX_OfQgKvDwBzCqBrNkIhOyIlCqB`GsDv`@qVbl@y]rV}N`RyNnEcEdGiG`P}PrKmKnIaIxP_PbGmFrAiAjB_BnBcCjJaLrIkLrCoD|PmVnGkJb[}a@rFqHzAqBnAaB~ReZxSoYnFwGjIuHvLwIpGuDdKyFrJmD~SyGjYmD`Ho@fDClGM|HEvd@UxeBmCp@@jJ}AzDcArBi@ZKnBc@lG}BZK~FqCrHeFlRuMjU{PzQaNfo@uf@~v@il@x^{XnD{CvBqCjAqBx@{Bp@eDd@mDLaC`@}NdA}c@RcIh@cHv@wFfAeGpBuHfAuDvA}CxDmH`BcBjD}DhEyCxBuAdBw@hFkAzT{Fpb@gKpFoAz`A}VlNgDlDiAdNiE\\ITGjHkCtEcChGuDtAaAdc@w]fQ_KhGuDr[kOxJqFfGqFpBcCtGaHvQaQ|CeCpRoKfh@mU~^iQjNaIhHmDvC{AlKeF~ImEbHcDjL{ElE{Bp_@wPfh@_V~\\yOv_@gQpFeCnHcDnF{BlEuCzDgCpBqAjF_EbE}CxDiDbDuDbE_ElAkAx@u@~@{@vGeGnS}UtFcGzNgQrKkL|L{KrEoCdIeErDkBzBmAdJkEjCgAbQ{JbKeKhAiAjOiPpY_[rJsJfGcGdDcDx_@u[hg@ed@`RsQzSySfGeG|FyF~\\m]nO_Q~JsL|BqCjKkN`PmV`DcF`OwThQuWrSq[`C}CxC_DxIeH~G_GbDkCfLcJby@{m@~YaTbAs@fE{Cp@e@p@e@nCgCdJqJtDsEdB{B`\\_a@`IgJxBgCxDgEnJgK\\]hGwG|MwNb@g@zHyHdFiGtAkAvEqCtEaElEyDbE}ClNsKdC{BvFsEfCeCrBgBfHoGng@_b@dYuUfS_P~GgFjDiCpJmIxFwEdHgEjJwH`McJzM}HpGeCxHqBrIiAhBIbBY~Bo@jC_AxBwA~@aA|DmE|CqDfDsDfDkCxEiCpF}BrMuFrUoLlhAeb@zB}@xFvXnUd|@nd@y@bGK~Bm@j]aIxc@kKrA[ziAeZnEmAnEuAlcAkTdFyAbCsB`Ay@h@Lh@?h@OjCXhBXzB`@|OnDg@fJoFnt@oHraAi@~H{P{AaPmAmUgB_PsAZuDHoA"
+              },
+    "maneuvers":  [
+                      {
+                          "type":  1,
+                          "instruction":  "LÃ¡i vá» phÃ­a nam.",
+                          "verbal_succinct_transition_instruction":  "LÃ¡i vá» phÃ­a nam. Rá»i Ráº½ pháº£i.",
+                          "verbal_pre_transition_instruction":  "LÃ¡i vá» phÃ­a nam. Rá»i Ráº½ pháº£i.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm ngáº¯n hÆ¡n 10 mÃ©t.",
+                          "bearing_after":  171,
+                          "time":  0.893,
+                          "length":  0.004,
+                          "cost":  1.027,
+                          "begin_shape_index":  0,
+                          "end_shape_index":  1,
+                          "verbal_multi_cue":  true,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  10,
+                          "instruction":  "Ráº½ pháº£i.",
+                          "verbal_transition_alert_instruction":  "Ráº½ pháº£i.",
+                          "verbal_succinct_transition_instruction":  "Ráº½ pháº£i. Rá»i Ráº½ trÃ¡i vÃ o NgÃµ 32 Phá» ViÃªn.",
+                          "verbal_pre_transition_instruction":  "Ráº½ pháº£i. Rá»i Ráº½ trÃ¡i vÃ o NgÃµ 32 Phá» ViÃªn.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 30 mÃ©t.",
+                          "bearing_before":  171,
+                          "bearing_after":  268,
+                          "time":  11.424,
+                          "length":  0.03,
+                          "cost":  6.075,
+                          "begin_shape_index":  1,
+                          "end_shape_index":  2,
+                          "verbal_multi_cue":  true,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  15,
+                          "instruction":  "Ráº½ trÃ¡i vÃ o NgÃµ 32 Phá» ViÃªn.",
+                          "verbal_transition_alert_instruction":  "Ráº½ trÃ¡i vÃ o NgÃµ 32 Phá» ViÃªn.",
+                          "verbal_succinct_transition_instruction":  "Ráº½ trÃ¡i.",
+                          "verbal_pre_transition_instruction":  "Ráº½ trÃ¡i vÃ o NgÃµ 32 Phá» ViÃªn.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 80 mÃ©t.",
+                          "street_names":  [
+                                               "NgÃµ 32 Phá» ViÃªn"
+                                           ],
+                          "bearing_before":  268,
+                          "bearing_after":  180,
+                          "time":  16.466,
+                          "length":  0.079,
+                          "cost":  31.1,
+                          "begin_shape_index":  2,
+                          "end_shape_index":  8,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  15,
+                          "instruction":  "Ráº½ trÃ¡i vÃ o Phá» ViÃªn.",
+                          "verbal_transition_alert_instruction":  "Ráº½ trÃ¡i vÃ o Phá» ViÃªn.",
+                          "verbal_succinct_transition_instruction":  "Ráº½ trÃ¡i.",
+                          "verbal_pre_transition_instruction":  "Ráº½ trÃ¡i vÃ o Phá» ViÃªn.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 400 mÃ©t.",
+                          "street_names":  [
+                                               "Phá» ViÃªn"
+                                           ],
+                          "bearing_before":  178,
+                          "bearing_after":  88,
+                          "time":  41.19,
+                          "length":  0.434,
+                          "cost":  77.596,
+                          "begin_shape_index":  8,
+                          "end_shape_index":  18,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  15,
+                          "instruction":  "Ráº½ trÃ¡i vÃ o ÄÆ°á»ng Äá»©c Tháº¯ng.",
+                          "verbal_transition_alert_instruction":  "Ráº½ trÃ¡i vÃ o ÄÆ°á»ng Äá»©c Tháº¯ng.",
+                          "verbal_succinct_transition_instruction":  "Ráº½ trÃ¡i.",
+                          "verbal_pre_transition_instruction":  "Ráº½ trÃ¡i vÃ o ÄÆ°á»ng Äá»©c Tháº¯ng.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 1,5 ki-lÃ´-mÃ©t.",
+                          "street_names":  [
+                                               "ÄÆ°á»ng Äá»©c Tháº¯ng"
+                                           ],
+                          "bearing_before":  90,
+                          "bearing_after":  4,
+                          "time":  102.502,
+                          "length":  1.367,
+                          "cost":  153.309,
+                          "begin_shape_index":  18,
+                          "end_shape_index":  44,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  10,
+                          "instruction":  "Ráº½ pháº£i vÃ o ÄÆ°á»ng HoÃ ng TÄng BÃ­.",
+                          "verbal_transition_alert_instruction":  "Ráº½ pháº£i vÃ o ÄÆ°á»ng HoÃ ng TÄng BÃ­.",
+                          "verbal_succinct_transition_instruction":  "Ráº½ pháº£i.",
+                          "verbal_pre_transition_instruction":  "Ráº½ pháº£i vÃ o ÄÆ°á»ng HoÃ ng TÄng BÃ­.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 800 mÃ©t.",
+                          "street_names":  [
+                                               "ÄÆ°á»ng HoÃ ng TÄng BÃ­"
+                                           ],
+                          "bearing_before":  337,
+                          "bearing_after":  84,
+                          "time":  77.394,
+                          "length":  0.784,
+                          "cost":  117.136,
+                          "begin_shape_index":  44,
+                          "end_shape_index":  64,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  10,
+                          "instruction":  "Ráº½ pháº£i vÃ o ÄÆ°á»ng TÃ¢n XuÃ¢n.",
+                          "verbal_transition_alert_instruction":  "Ráº½ pháº£i vÃ o ÄÆ°á»ng TÃ¢n XuÃ¢n.",
+                          "verbal_succinct_transition_instruction":  "Ráº½ pháº£i. Rá»i Ráº½ trÃ¡i hÃ¬nh chá»¯ U vá» hÆ°á»ng ÄÆ°á»ng TÃ¢n XuÃ¢n.",
+                          "verbal_pre_transition_instruction":  "Ráº½ pháº£i vÃ o ÄÆ°á»ng TÃ¢n XuÃ¢n. Rá»i Ráº½ trÃ¡i hÃ¬nh chá»¯ U vá» hÆ°á»ng ÄÆ°á»ng TÃ¢n XuÃ¢n.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 100 mÃ©t.",
+                          "street_names":  [
+                                               "ÄÆ°á»ng TÃ¢n XuÃ¢n"
+                                           ],
+                          "bearing_before":  114,
+                          "bearing_after":  185,
+                          "time":  10.893,
+                          "length":  0.112,
+                          "cost":  44.068,
+                          "begin_shape_index":  64,
+                          "end_shape_index":  69,
+                          "verbal_multi_cue":  true,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  13,
+                          "instruction":  "Ráº½ trÃ¡i hÃ¬nh chá»¯ U vá» hÆ°á»ng ÄÆ°á»ng TÃ¢n XuÃ¢n.",
+                          "verbal_transition_alert_instruction":  "Ráº½ trÃ¡i hÃ¬nh chá»¯ U vá» hÆ°á»ng ÄÆ°á»ng TÃ¢n XuÃ¢n.",
+                          "verbal_succinct_transition_instruction":  "Ráº½ trÃ¡i hÃ¬nh chá»¯ U vá» hÆ°á»ng ÄÆ°á»ng TÃ¢n XuÃ¢n.",
+                          "verbal_pre_transition_instruction":  "Ráº½ trÃ¡i hÃ¬nh chá»¯ U vá» hÆ°á»ng ÄÆ°á»ng TÃ¢n XuÃ¢n.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 700 mÃ©t.",
+                          "street_names":  [
+                                               "ÄÆ°á»ng TÃ¢n XuÃ¢n"
+                                           ],
+                          "bearing_before":  184,
+                          "bearing_after":  1,
+                          "time":  52.08,
+                          "length":  0.652,
+                          "cost":  94.71,
+                          "begin_shape_index":  69,
+                          "end_shape_index":  100,
+                          "sign":  {
+
+                                   },
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  9,
+                          "instruction":  "Giá»¯ bÃªn pháº£i.",
+                          "verbal_transition_alert_instruction":  "Giá»¯ bÃªn pháº£i.",
+                          "verbal_succinct_transition_instruction":  "Giá»¯ bÃªn pháº£i. Rá»i, trong 10 mÃ©t ná»¯a, Giá»¯ bÃªn pháº£i vÃ o ÄÆ°á»ng TÃ¢n XuÃ¢n.",
+                          "verbal_pre_transition_instruction":  "Giá»¯ bÃªn pháº£i. Rá»i, trong 10 mÃ©t ná»¯a, Giá»¯ bÃªn pháº£i vÃ o ÄÆ°á»ng TÃ¢n XuÃ¢n.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 10 mÃ©t.",
+                          "bearing_before":  3,
+                          "bearing_after":  18,
+                          "time":  0.811,
+                          "length":  0.01,
+                          "cost":  12.426,
+                          "begin_shape_index":  100,
+                          "end_shape_index":  102,
+                          "verbal_multi_cue":  true,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  9,
+                          "instruction":  "Giá»¯ bÃªn pháº£i vÃ o ÄÆ°á»ng TÃ¢n XuÃ¢n.",
+                          "verbal_transition_alert_instruction":  "Giá»¯ bÃªn pháº£i vÃ o ÄÆ°á»ng TÃ¢n XuÃ¢n.",
+                          "verbal_succinct_transition_instruction":  "Giá»¯ bÃªn pháº£i.",
+                          "verbal_pre_transition_instruction":  "Giá»¯ bÃªn pháº£i vÃ o ÄÆ°á»ng TÃ¢n XuÃ¢n.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 500 mÃ©t.",
+                          "street_names":  [
+                                               "ÄÆ°á»ng TÃ¢n XuÃ¢n"
+                                           ],
+                          "bearing_before":  3,
+                          "bearing_after":  9,
+                          "time":  32.299,
+                          "length":  0.534,
+                          "cost":  52.121,
+                          "begin_shape_index":  102,
+                          "end_shape_index":  132,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  10,
+                          "instruction":  "Ráº½ pháº£i vá» hÆ°á»ng DÆ°Æ¡ng An DÆ°Æ¡ng VÆ°Æ¡ng.",
+                          "verbal_transition_alert_instruction":  "Ráº½ pháº£i vá» hÆ°á»ng DÆ°Æ¡ng An DÆ°Æ¡ng VÆ°Æ¡ng.",
+                          "verbal_succinct_transition_instruction":  "Ráº½ pháº£i vá» hÆ°á»ng DÆ°Æ¡ng An DÆ°Æ¡ng VÆ°Æ¡ng.",
+                          "verbal_pre_transition_instruction":  "Ráº½ pháº£i vá» hÆ°á»ng DÆ°Æ¡ng An DÆ°Æ¡ng VÆ°Æ¡ng.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 2,5 ki-lÃ´-mÃ©t.",
+                          "street_names":  [
+                                               "ÄÆ°á»ng An DÆ°Æ¡ng VÆ°Æ¡ng"
+                                           ],
+                          "bearing_before":  11,
+                          "bearing_after":  105,
+                          "time":  145.645,
+                          "length":  2.411,
+                          "cost":  178.572,
+                          "begin_shape_index":  132,
+                          "end_shape_index":  200,
+                          "sign":  {
+
+                                   },
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  24,
+                          "instruction":  "Giá»¯ trÃ¡i Äá» tiáº¿p tá»¥c Äi trÃªn ÄÆ°á»ng An DÆ°Æ¡ng VÆ°Æ¡ng.",
+                          "verbal_transition_alert_instruction":  "Giá»¯ trÃ¡i Äá» tiáº¿p tá»¥c Äi trÃªn ÄÆ°á»ng An DÆ°Æ¡ng VÆ°Æ¡ng.",
+                          "verbal_pre_transition_instruction":  "Giá»¯ trÃ¡i Äá» tiáº¿p tá»¥c Äi trÃªn ÄÆ°á»ng An DÆ°Æ¡ng VÆ°Æ¡ng.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 2 ki-lÃ´-mÃ©t.",
+                          "street_names":  [
+                                               "ÄÆ°á»ng An DÆ°Æ¡ng VÆ°Æ¡ng"
+                                           ],
+                          "bearing_before":  81,
+                          "bearing_after":  83,
+                          "time":  135.256,
+                          "length":  2.199,
+                          "cost":  184.564,
+                          "begin_shape_index":  200,
+                          "end_shape_index":  282,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  24,
+                          "instruction":  "Giá»¯ trÃ¡i Äá» Äi vÃ o ÄÆ°á»ng Ãu CÆ¡.",
+                          "verbal_transition_alert_instruction":  "Giá»¯ trÃ¡i Äá» Äi vÃ o ÄÆ°á»ng Ãu CÆ¡.",
+                          "verbal_pre_transition_instruction":  "Giá»¯ trÃ¡i Äá» Äi vÃ o ÄÆ°á»ng Ãu CÆ¡.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 1 ki-lÃ´-mÃ©t.",
+                          "street_names":  [
+                                               "ÄÆ°á»ng Ãu CÆ¡"
+                                           ],
+                          "bearing_before":  138,
+                          "bearing_after":  138,
+                          "time":  64.988,
+                          "length":  1.079,
+                          "cost":  92.097,
+                          "begin_shape_index":  282,
+                          "end_shape_index":  321,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  24,
+                          "instruction":  "Giá»¯ trÃ¡i Äá» tiáº¿p tá»¥c Äi trÃªn ÄÆ°á»ng Ãu CÆ¡.",
+                          "verbal_transition_alert_instruction":  "Giá»¯ trÃ¡i Äá» tiáº¿p tá»¥c Äi trÃªn ÄÆ°á»ng Ãu CÆ¡.",
+                          "verbal_pre_transition_instruction":  "Giá»¯ trÃ¡i Äá» tiáº¿p tá»¥c Äi trÃªn ÄÆ°á»ng Ãu CÆ¡.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 1,5 ki-lÃ´-mÃ©t.",
+                          "street_names":  [
+                                               "ÄÆ°á»ng Ãu CÆ¡"
+                                           ],
+                          "bearing_before":  152,
+                          "bearing_after":  145,
+                          "time":  86.222,
+                          "length":  1.401,
+                          "cost":  108.143,
+                          "begin_shape_index":  321,
+                          "end_shape_index":  370,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  26,
+                          "instruction":  "Äi vÃ o vÃ²ng xuyáº¿n vÃ  ráº½ ra táº¡i lá»i ráº½ thá»© 1 vÃ o ÄÆ°á»ng Nghi TÃ m.",
+                          "verbal_transition_alert_instruction":  "Äi vÃ o vÃ²ng xuyáº¿n vÃ  ráº½ ra táº¡i lá»i ráº½ thá»© 1 vÃ o ÄÆ°á»ng Nghi TÃ m.",
+                          "verbal_succinct_transition_instruction":  "Äi vÃ o vÃ²ng xuyáº¿n vÃ  ráº½ ra táº¡i lá»i ráº½ thá»© 1.",
+                          "verbal_pre_transition_instruction":  "Äi vÃ o vÃ²ng xuyáº¿n vÃ  ráº½ ra táº¡i lá»i ráº½ thá»© 1 vÃ o ÄÆ°á»ng Nghi TÃ m.",
+                          "bearing_before":  139,
+                          "bearing_after":  133,
+                          "time":  0.551,
+                          "length":  0.009,
+                          "cost":  5.567,
+                          "begin_shape_index":  370,
+                          "end_shape_index":  371,
+                          "roundabout_exit_count":  1,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  27,
+                          "instruction":  "Ráº½ ra khá»i vÃ²ng xuyáº¿n vÃ o ÄÆ°á»ng Nghi TÃ m.",
+                          "verbal_succinct_transition_instruction":  "Ráº½ ra khá»i vÃ²ng xuyáº¿n.",
+                          "verbal_pre_transition_instruction":  "Ráº½ ra khá»i vÃ²ng xuyáº¿n vÃ o ÄÆ°á»ng Nghi TÃ m.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 3 ki-lÃ´-mÃ©t.",
+                          "street_names":  [
+                                               "ÄÆ°á»ng Nghi TÃ m"
+                                           ],
+                          "bearing_before":  133,
+                          "bearing_after":  136,
+                          "time":  198.344,
+                          "length":  3.158,
+                          "cost":  277.317,
+                          "begin_shape_index":  371,
+                          "end_shape_index":  481,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  24,
+                          "instruction":  "Giá»¯ trÃ¡i Äá» Äi vÃ o ÄÆ°á»ng Tráº§n Nháº­t Duáº­t.",
+                          "verbal_transition_alert_instruction":  "Giá»¯ trÃ¡i Äá» Äi vÃ o ÄÆ°á»ng Tráº§n Nháº­t Duáº­t.",
+                          "verbal_pre_transition_instruction":  "Giá»¯ trÃ¡i Äá» Äi vÃ o ÄÆ°á»ng Tráº§n Nháº­t Duáº­t. Rá»i Giá»¯ bÃªn pháº£i vá» phÃ­a Cáº§u ChÆ°Æ¡ng DÆ°Æ¡ng.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 60 mÃ©t.",
+                          "street_names":  [
+                                               "ÄÆ°á»ng Tráº§n Nháº­t Duáº­t"
+                                           ],
+                          "bearing_before":  143,
+                          "bearing_after":  143,
+                          "time":  3.44,
+                          "length":  0.057,
+                          "cost":  3.932,
+                          "begin_shape_index":  481,
+                          "end_shape_index":  484,
+                          "verbal_multi_cue":  true,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  9,
+                          "instruction":  "Giá»¯ bÃªn pháº£i vá» phÃ­a Cáº§u ChÆ°Æ¡ng DÆ°Æ¡ng.",
+                          "verbal_transition_alert_instruction":  "Giá»¯ bÃªn pháº£i vá» phÃ­a Cáº§u ChÆ°Æ¡ng DÆ°Æ¡ng.",
+                          "verbal_succinct_transition_instruction":  "Giá»¯ bÃªn pháº£i vá» phÃ­a Cáº§u ChÆ°Æ¡ng DÆ°Æ¡ng. Rá»i Giá»¯ bÃªn pháº£i vá» phÃ­a Tráº§n Quang Kháº£i.",
+                          "verbal_pre_transition_instruction":  "Giá»¯ bÃªn pháº£i vá» phÃ­a Cáº§u ChÆ°Æ¡ng DÆ°Æ¡ng. Rá»i Giá»¯ bÃªn pháº£i vá» phÃ­a Tráº§n Quang Kháº£i.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 200 mÃ©t.",
+                          "street_names":  [
+                                               "VÃ²ng xoay Cáº§u ChÆ°Æ¡ng DÆ°Æ¡ng"
+                                           ],
+                          "bearing_before":  141,
+                          "bearing_after":  166,
+                          "time":  8.702,
+                          "length":  0.203,
+                          "cost":  16.425,
+                          "begin_shape_index":  484,
+                          "end_shape_index":  497,
+                          "sign":  {
+
+                                   },
+                          "verbal_multi_cue":  true,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  9,
+                          "instruction":  "Giá»¯ bÃªn pháº£i vá» phÃ­a Tráº§n Quang Kháº£i.",
+                          "verbal_transition_alert_instruction":  "Giá»¯ bÃªn pháº£i vá» phÃ­a Tráº§n Quang Kháº£i.",
+                          "verbal_succinct_transition_instruction":  "Giá»¯ bÃªn pháº£i vá» phÃ­a Tráº§n Quang Kháº£i.",
+                          "verbal_pre_transition_instruction":  "Giá»¯ bÃªn pháº£i vá» phÃ­a Tráº§n Quang Kháº£i.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 300 mÃ©t.",
+                          "street_names":  [
+                                               "ÄÆ°á»ng Tráº§n Quang Kháº£i"
+                                           ],
+                          "bearing_before":  148,
+                          "bearing_after":  156,
+                          "time":  15.116,
+                          "length":  0.308,
+                          "cost":  27.333,
+                          "begin_shape_index":  497,
+                          "end_shape_index":  507,
+                          "sign":  {
+
+                                   },
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  10,
+                          "instruction":  "Ráº½ pháº£i vÃ o Phá» HÃ ng ThÃ¹ng.",
+                          "verbal_transition_alert_instruction":  "Ráº½ pháº£i vÃ o Phá» HÃ ng ThÃ¹ng.",
+                          "verbal_succinct_transition_instruction":  "Ráº½ pháº£i. Rá»i Ráº½ trÃ¡i vÃ o Phá» Nguyá»\u0085n Há»¯u HuÃ¢n.",
+                          "verbal_pre_transition_instruction":  "Ráº½ pháº£i vÃ o Phá» HÃ ng ThÃ¹ng. Rá»i Ráº½ trÃ¡i vÃ o Phá» Nguyá»\u0085n Há»¯u HuÃ¢n.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 200 mÃ©t.",
+                          "street_names":  [
+                                               "Phá» HÃ ng ThÃ¹ng"
+                                           ],
+                          "bearing_before":  156,
+                          "bearing_after":  252,
+                          "time":  17.121,
+                          "length":  0.154,
+                          "cost":  36.228,
+                          "begin_shape_index":  507,
+                          "end_shape_index":  509,
+                          "verbal_multi_cue":  true,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  15,
+                          "instruction":  "Ráº½ trÃ¡i vÃ o Phá» Nguyá»\u0085n Há»¯u HuÃ¢n.",
+                          "verbal_transition_alert_instruction":  "Ráº½ trÃ¡i vÃ o Phá» Nguyá»\u0085n Há»¯u HuÃ¢n.",
+                          "verbal_succinct_transition_instruction":  "Ráº½ trÃ¡i.",
+                          "verbal_pre_transition_instruction":  "Ráº½ trÃ¡i vÃ o Phá» Nguyá»\u0085n Há»¯u HuÃ¢n.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 500 mÃ©t.",
+                          "street_names":  [
+                                               "Phá» Nguyá»\u0085n Há»¯u HuÃ¢n"
+                                           ],
+                          "bearing_before":  248,
+                          "bearing_after":  177,
+                          "time":  33.151,
+                          "length":  0.539,
+                          "cost":  81.599,
+                          "begin_shape_index":  509,
+                          "end_shape_index":  522,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  26,
+                          "instruction":  "Äi vÃ o vÃ²ng xuyáº¿n vÃ  ráº½ ra táº¡i lá»i ráº½ thá»© 2 vÃ o Phá» NgÃ´ Quyá»n.",
+                          "verbal_transition_alert_instruction":  "Äi vÃ o vÃ²ng xuyáº¿n vÃ  ráº½ ra táº¡i lá»i ráº½ thá»© 2 vÃ o Phá» NgÃ´ Quyá»n.",
+                          "verbal_succinct_transition_instruction":  "Äi vÃ o vÃ²ng xuyáº¿n vÃ  ráº½ ra táº¡i lá»i ráº½ thá»© 2.",
+                          "verbal_pre_transition_instruction":  "Äi vÃ o vÃ²ng xuyáº¿n vÃ  ráº½ ra táº¡i lá»i ráº½ thá»© 2 vÃ o Phá» NgÃ´ Quyá»n.",
+                          "bearing_before":  147,
+                          "bearing_after":  179,
+                          "time":  1.466,
+                          "length":  0.007,
+                          "cost":  17.68,
+                          "begin_shape_index":  522,
+                          "end_shape_index":  525,
+                          "roundabout_exit_count":  2,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  27,
+                          "instruction":  "Ráº½ ra khá»i vÃ²ng xuyáº¿n vÃ o Phá» NgÃ´ Quyá»n.",
+                          "verbal_succinct_transition_instruction":  "Ráº½ ra khá»i vÃ²ng xuyáº¿n. Rá»i Ráº½ pháº£i vÃ o Phá» LÃª Tháº¡ch.",
+                          "verbal_pre_transition_instruction":  "Ráº½ ra khá»i vÃ²ng xuyáº¿n vÃ o Phá» NgÃ´ Quyá»n. Rá»i Ráº½ pháº£i vÃ o Phá» LÃª Tháº¡ch.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 50 mÃ©t.",
+                          "street_names":  [
+                                               "Phá» NgÃ´ Quyá»n"
+                                           ],
+                          "bearing_before":  179,
+                          "bearing_after":  192,
+                          "time":  4.838,
+                          "length":  0.053,
+                          "cost":  14.804,
+                          "begin_shape_index":  525,
+                          "end_shape_index":  529,
+                          "verbal_multi_cue":  true,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  10,
+                          "instruction":  "Ráº½ pháº£i vÃ o Phá» LÃª Tháº¡ch.",
+                          "verbal_transition_alert_instruction":  "Ráº½ pháº£i vÃ o Phá» LÃª Tháº¡ch.",
+                          "verbal_succinct_transition_instruction":  "Ráº½ pháº£i.",
+                          "verbal_pre_transition_instruction":  "Ráº½ pháº£i vÃ o Phá» LÃª Tháº¡ch.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 200 mÃ©t.",
+                          "street_names":  [
+                                               "Phá» LÃª Tháº¡ch"
+                                           ],
+                          "bearing_before":  197,
+                          "bearing_after":  277,
+                          "time":  32.664,
+                          "length":  0.238,
+                          "cost":  63.757,
+                          "begin_shape_index":  529,
+                          "end_shape_index":  533,
+                          "has_time_restrictions":  true,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  10,
+                          "instruction":  "Ráº½ pháº£i vÃ o Phá» Äinh TiÃªn HoÃ ng.",
+                          "verbal_transition_alert_instruction":  "Ráº½ pháº£i vÃ o Phá» Äinh TiÃªn HoÃ ng.",
+                          "verbal_succinct_transition_instruction":  "Ráº½ pháº£i. Rá»i, trong 100 mÃ©t ná»¯a, Ráº½ pháº£i.",
+                          "verbal_pre_transition_instruction":  "Ráº½ pháº£i vÃ o Phá» Äinh TiÃªn HoÃ ng. Rá»i, trong 100 mÃ©t ná»¯a, Ráº½ pháº£i.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 100 mÃ©t.",
+                          "street_names":  [
+                                               "Phá» Äinh TiÃªn HoÃ ng"
+                                           ],
+                          "bearing_before":  278,
+                          "bearing_after":  9,
+                          "time":  13.337,
+                          "length":  0.134,
+                          "cost":  59.246,
+                          "begin_shape_index":  533,
+                          "end_shape_index":  537,
+                          "has_time_restrictions":  true,
+                          "verbal_multi_cue":  true,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  10,
+                          "instruction":  "Ráº½ pháº£i.",
+                          "verbal_transition_alert_instruction":  "Ráº½ pháº£i.",
+                          "verbal_succinct_transition_instruction":  "Ráº½ pháº£i. Rá»i Báº¡n sáº½ tá»i nÆ¡i.",
+                          "verbal_pre_transition_instruction":  "Ráº½ pháº£i. Rá»i Báº¡n sáº½ tá»i nÆ¡i.",
+                          "verbal_post_transition_instruction":  "Tiáº¿p tá»¥c Äi thÃªm 10 mÃ©t.",
+                          "bearing_before":  8,
+                          "bearing_after":  99,
+                          "time":  10.452,
+                          "length":  0.014,
+                          "cost":  624.921,
+                          "begin_shape_index":  537,
+                          "end_shape_index":  539,
+                          "verbal_multi_cue":  true,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      },
+                      {
+                          "type":  4,
+                          "instruction":  "Báº¡n ÄÃ£ tá»i nÆ¡i.",
+                          "verbal_transition_alert_instruction":  "Báº¡n sáº½ tá»i nÆ¡i.",
+                          "verbal_pre_transition_instruction":  "Báº¡n ÄÃ£ tá»i nÆ¡i.",
+                          "bearing_before":  98,
+                          "time":  0.0,
+                          "length":  0.0,
+                          "cost":  0.0,
+                          "begin_shape_index":  539,
+                          "end_shape_index":  539,
+                          "travel_mode":  "drive",
+                          "travel_type":  "motorcycle",
+                          "leg_index":  0
+                      }
+                  ],
+    "lane_guidance":  [
+
+                      ],
+    "speed_limits":  [
+                         {
+                             "id":  894112,
+                             "osm_way_id":  1215025915,
+                             "name":  "NgÃµ 59 Phá» LÃª VÄn Hiáº¿n",
+                             "highway":  "residential",
+                             "maxspeed_kmh":  30,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  282.5
+                         },
+                         {
+                             "id":  894159,
+                             "osm_way_id":  29111948,
+                             "name":  "ÄÆ°á»ng Cá» Nhuáº¿",
+                             "highway":  "secondary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  0.1,
+                             "distance_from_start_m":  563.7
+                         },
+                         {
+                             "id":  894034,
+                             "osm_way_id":  1204983120,
+                             "name":  null,
+                             "highway":  "residential",
+                             "maxspeed_kmh":  40,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  1045.6
+                         },
+                         {
+                             "id":  896760,
+                             "osm_way_id":  964350831,
+                             "name":  "ÄÆ°á»ng TÃ¢n XuÃ¢n",
+                             "highway":  "secondary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  3523.2
+                         },
+                         {
+                             "id":  896763,
+                             "osm_way_id":  964350834,
+                             "name":  "ÄÆ°á»ng TÃ¢n XuÃ¢n",
+                             "highway":  "secondary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  3604.2
+                         },
+                         {
+                             "id":  896727,
+                             "osm_way_id":  704595132,
+                             "name":  "ÄÆ°á»ng TÃ¢n XuÃ¢n",
+                             "highway":  "secondary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  3648.1
+                         },
+                         {
+                             "id":  896724,
+                             "osm_way_id":  1113091524,
+                             "name":  "Cáº§u ThÄng Long",
+                             "highway":  "secondary",
+                             "maxspeed_kmh":  30,
+                             "offset_m":  5.8,
+                             "distance_from_start_m":  3681.4
+                         },
+                         {
+                             "id":  896715,
+                             "osm_way_id":  335032520,
+                             "name":  "ÄÆ°á»ng TÃ¢n XuÃ¢n",
+                             "highway":  "secondary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  3789.4
+                         },
+                         {
+                             "id":  896832,
+                             "osm_way_id":  953227397,
+                             "name":  "ÄÆ°á»ng TÃ¢n XuÃ¢n",
+                             "highway":  "secondary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  3933.0
+                         },
+                         {
+                             "id":  898803,
+                             "osm_way_id":  374539983,
+                             "name":  "Cáº§u ThÄng Long",
+                             "highway":  "secondary",
+                             "maxspeed_kmh":  30,
+                             "offset_m":  18.6,
+                             "distance_from_start_m":  4015.1
+                         },
+                         {
+                             "id":  898799,
+                             "osm_way_id":  374539981,
+                             "name":  "Cáº§u ThÄng Long",
+                             "highway":  "secondary",
+                             "maxspeed_kmh":  30,
+                             "offset_m":  10.0,
+                             "distance_from_start_m":  4017.0
+                         },
+                         {
+                             "id":  898801,
+                             "osm_way_id":  1127416955,
+                             "name":  "Cáº§u ThÄng Long",
+                             "highway":  "trunk",
+                             "maxspeed_kmh":  80,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  4017.0
+                         },
+                         {
+                             "id":  896598,
+                             "osm_way_id":  596709551,
+                             "name":  "ÄÆ°á»ng An DÆ°Æ¡ng VÆ°Æ¡ng",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  4431.8
+                         },
+                         {
+                             "id":  896597,
+                             "osm_way_id":  82751663,
+                             "name":  "ÄÆ°á»ng An DÆ°Æ¡ng VÆ°Æ¡ng",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  8.0,
+                             "distance_from_start_m":  4482.8
+                         },
+                         {
+                             "id":  896604,
+                             "osm_way_id":  701906926,
+                             "name":  "ÄÆ°á»ng An DÆ°Æ¡ng VÆ°Æ¡ng",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  4911.6
+                         },
+                         {
+                             "id":  896629,
+                             "osm_way_id":  596713348,
+                             "name":  "ÄÆ°á»ng An DÆ°Æ¡ng VÆ°Æ¡ng",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  4986.1
+                         },
+                         {
+                             "id":  896409,
+                             "osm_way_id":  37765545,
+                             "name":  "ÄÆ°á»ng An DÆ°Æ¡ng VÆ°Æ¡ng",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  7.9,
+                             "distance_from_start_m":  5423.5
+                         },
+                         {
+                             "id":  896410,
+                             "osm_way_id":  339282224,
+                             "name":  "ÄÆ°á»ng An DÆ°Æ¡ng VÆ°Æ¡ng",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  5500.1
+                         },
+                         {
+                             "id":  896411,
+                             "osm_way_id":  596709550,
+                             "name":  "ÄÆ°á»ng An DÆ°Æ¡ng VÆ°Æ¡ng",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  7.7,
+                             "distance_from_start_m":  5512.2
+                         },
+                         {
+                             "id":  896413,
+                             "osm_way_id":  447860501,
+                             "name":  "ÄÆ°á»ng An DÆ°Æ¡ng VÆ°Æ¡ng",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  19.2,
+                             "distance_from_start_m":  5680.9
+                         },
+                         {
+                             "id":  898839,
+                             "osm_way_id":  1459495393,
+                             "name":  "Cáº§u Nháº­t TÃ¢n (LÃ n xe mÃ¡y)",
+                             "highway":  "trunk",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  7115.4
+                         },
+                         {
+                             "id":  898837,
+                             "osm_way_id":  1459495394,
+                             "name":  "Cáº§u Nháº­t TÃ¢n (LÃ n xe mÃ¡y)",
+                             "highway":  "trunk",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  7115.4
+                         },
+                         {
+                             "id":  901086,
+                             "osm_way_id":  701452947,
+                             "name":  "ÄÆ°á»ng An DÆ°Æ¡ng VÆ°Æ¡ng",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  9.2,
+                             "distance_from_start_m":  7525.4
+                         },
+                         {
+                             "id":  901085,
+                             "osm_way_id":  769781651,
+                             "name":  "ÄÆ°á»ng An DÆ°Æ¡ng VÆ°Æ¡ng",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  7529.8
+                         },
+                         {
+                             "id":  901084,
+                             "osm_way_id":  701452946,
+                             "name":  "ÄÆ°á»ng An DÆ°Æ¡ng VÆ°Æ¡ng",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  9.2,
+                             "distance_from_start_m":  7583.6
+                         },
+                         {
+                             "id":  901081,
+                             "osm_way_id":  701452948,
+                             "name":  "ÄÆ°á»ng An DÆ°Æ¡ng VÆ°Æ¡ng",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  7591.1
+                         },
+                         {
+                             "id":  901181,
+                             "osm_way_id":  701379990,
+                             "name":  "ÄÆ°á»ng An DÆ°Æ¡ng VÆ°Æ¡ng",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  7.9,
+                             "distance_from_start_m":  7724.9
+                         },
+                         {
+                             "id":  901180,
+                             "osm_way_id":  340124924,
+                             "name":  "ÄÆ°á»ng An DÆ°Æ¡ng VÆ°Æ¡ng",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  7734.5
+                         },
+                         {
+                             "id":  901227,
+                             "osm_way_id":  965041068,
+                             "name":  "ÄÆ°á»ng An DÆ°Æ¡ng VÆ°Æ¡ng",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  12.1,
+                             "distance_from_start_m":  7921.4
+                         },
+                         {
+                             "id":  901226,
+                             "osm_way_id":  1240408564,
+                             "name":  "ÄÆ°á»ng An DÆ°Æ¡ng VÆ°Æ¡ng",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  7927.7
+                         },
+                         {
+                             "id":  901223,
+                             "osm_way_id":  701424047,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  7997.0
+                         },
+                         {
+                             "id":  901220,
+                             "osm_way_id":  701424046,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  13.1,
+                             "distance_from_start_m":  7997.2
+                         },
+                         {
+                             "id":  901206,
+                             "osm_way_id":  506316676,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  8021.8
+                         },
+                         {
+                             "id":  901205,
+                             "osm_way_id":  506316677,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  12.6,
+                             "distance_from_start_m":  8023.7
+                         },
+                         {
+                             "id":  901300,
+                             "osm_way_id":  702522171,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  8264.0
+                         },
+                         {
+                             "id":  901299,
+                             "osm_way_id":  701418687,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  11.3,
+                             "distance_from_start_m":  8265.3
+                         },
+                         {
+                             "id":  901485,
+                             "osm_way_id":  1234545069,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  8561.9
+                         },
+                         {
+                             "id":  901488,
+                             "osm_way_id":  1234545068,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  11.3,
+                             "distance_from_start_m":  8612.0
+                         },
+                         {
+                             "id":  901494,
+                             "osm_way_id":  1337848321,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  8650.2
+                         },
+                         {
+                             "id":  901483,
+                             "osm_way_id":  1337848322,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  8684.1
+                         },
+                         {
+                             "id":  901481,
+                             "osm_way_id":  705555321,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  8714.8
+                         },
+                         {
+                             "id":  901478,
+                             "osm_way_id":  705555322,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  8731.2
+                         },
+                         {
+                             "id":  901457,
+                             "osm_way_id":  701418686,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  16.6,
+                             "distance_from_start_m":  8762.1
+                         },
+                         {
+                             "id":  901465,
+                             "osm_way_id":  158127762,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  10.5,
+                             "distance_from_start_m":  9002.1
+                         },
+                         {
+                             "id":  901666,
+                             "osm_way_id":  148202944,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  9193.4
+                         },
+                         {
+                             "id":  901667,
+                             "osm_way_id":  1357701875,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  11.2,
+                             "distance_from_start_m":  9259.3
+                         },
+                         {
+                             "id":  901699,
+                             "osm_way_id":  1357701876,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  11.0,
+                             "distance_from_start_m":  9473.6
+                         },
+                         {
+                             "id":  901750,
+                             "osm_way_id":  1066898834,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  9672.9
+                         },
+                         {
+                             "id":  901751,
+                             "osm_way_id":  1107657694,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  11.1,
+                             "distance_from_start_m":  9674.4
+                         },
+                         {
+                             "id":  901745,
+                             "osm_way_id":  1390995634,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  9706.0
+                         },
+                         {
+                             "id":  901715,
+                             "osm_way_id":  1328700655,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  9.3,
+                             "distance_from_start_m":  9724.1
+                         },
+                         {
+                             "id":  901758,
+                             "osm_way_id":  1107922961,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  9733.1
+                         },
+                         {
+                             "id":  901763,
+                             "osm_way_id":  702520301,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  9772.4
+                         },
+                         {
+                             "id":  901765,
+                             "osm_way_id":  1449320382,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  19.0,
+                             "distance_from_start_m":  9847.9
+                         },
+                         {
+                             "id":  901977,
+                             "osm_way_id":  1323347416,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  7.6,
+                             "distance_from_start_m":  10200.8
+                         },
+                         {
+                             "id":  901971,
+                             "osm_way_id":  1157900530,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  10218.2
+                         },
+                         {
+                             "id":  901975,
+                             "osm_way_id":  334312401,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  10251.3
+                         },
+                         {
+                             "id":  901972,
+                             "osm_way_id":  611155765,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  13.9,
+                             "distance_from_start_m":  10307.5
+                         },
+                         {
+                             "id":  901967,
+                             "osm_way_id":  708912908,
+                             "name":  "NgÃµ 172 Ãu CÆ¡",
+                             "highway":  "residential",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  8.9,
+                             "distance_from_start_m":  10375.7
+                         },
+                         {
+                             "id":  901933,
+                             "osm_way_id":  28436565,
+                             "name":  "Phá» Tá»© LiÃªn",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  16.8,
+                             "distance_from_start_m":  10561.9
+                         },
+                         {
+                             "id":  901912,
+                             "osm_way_id":  1166323139,
+                             "name":  "Phá» Tá»© LiÃªn",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  10.3,
+                             "distance_from_start_m":  10642.3
+                         },
+                         {
+                             "id":  901913,
+                             "osm_way_id":  1311796641,
+                             "name":  "Phá» Tá»© LiÃªn",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  10642.7
+                         },
+                         {
+                             "id":  885242,
+                             "osm_way_id":  1323347417,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  10717.4
+                         },
+                         {
+                             "id":  885241,
+                             "osm_way_id":  487370742,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  10.0,
+                             "distance_from_start_m":  10737.6
+                         },
+                         {
+                             "id":  885237,
+                             "osm_way_id":  1166323138,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  15.3,
+                             "distance_from_start_m":  10765.5
+                         },
+                         {
+                             "id":  885234,
+                             "osm_way_id":  1358961193,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  10812.7
+                         },
+                         {
+                             "id":  885224,
+                             "osm_way_id":  1262427962,
+                             "name":  "ÄÆ°á»ng XuÃ¢n Diá»u",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  6.7,
+                             "distance_from_start_m":  10847.8
+                         },
+                         {
+                             "id":  885232,
+                             "osm_way_id":  1484184029,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  10.1,
+                             "distance_from_start_m":  10848.0
+                         },
+                         {
+                             "id":  885223,
+                             "osm_way_id":  1066898835,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  10849.2
+                         },
+                         {
+                             "id":  885226,
+                             "osm_way_id":  1324322092,
+                             "name":  "ÄÆ°á»ng XuÃ¢n Diá»u",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  10860.2
+                         },
+                         {
+                             "id":  885275,
+                             "osm_way_id":  611154997,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  10.5,
+                             "distance_from_start_m":  10988.8
+                         },
+                         {
+                             "id":  885274,
+                             "osm_way_id":  645816297,
+                             "name":  "ÄÆ°á»ng Ãu CÆ¡",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  10995.1
+                         },
+                         {
+                             "id":  885288,
+                             "osm_way_id":  1374912737,
+                             "name":  null,
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  11130.2
+                         },
+                         {
+                             "id":  885290,
+                             "osm_way_id":  709280419,
+                             "name":  "ÄÆ°á»ng Nghi TÃ m",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  11168.2
+                         },
+                         {
+                             "id":  885291,
+                             "osm_way_id":  702501614,
+                             "name":  "ÄÆ°á»ng Nghi TÃ m",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  17.0,
+                             "distance_from_start_m":  11187.4
+                         },
+                         {
+                             "id":  885295,
+                             "osm_way_id":  611160981,
+                             "name":  "Phá» YÃªn Phá»¥",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  11190.3
+                         },
+                         {
+                             "id":  885296,
+                             "osm_way_id":  702501612,
+                             "name":  "ÄÆ°á»ng Nghi TÃ m",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  11227.1
+                         },
+                         {
+                             "id":  885297,
+                             "osm_way_id":  702540137,
+                             "name":  "ÄÆ°á»ng Nghi TÃ m",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  11325.0
+                         },
+                         {
+                             "id":  885298,
+                             "osm_way_id":  702540136,
+                             "name":  "ÄÆ°á»ng Nghi TÃ m",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  11.5,
+                             "distance_from_start_m":  11354.5
+                         },
+                         {
+                             "id":  885321,
+                             "osm_way_id":  702540135,
+                             "name":  "ÄÆ°á»ng Nghi TÃ m",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  11427.3
+                         },
+                         {
+                             "id":  885374,
+                             "osm_way_id":  1259558375,
+                             "name":  "ÄÆ°á»ng Nghi TÃ m",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  11502.6
+                         },
+                         {
+                             "id":  885332,
+                             "osm_way_id":  27989899,
+                             "name":  "ÄÆ°á»ng Nghi TÃ m",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  11554.5
+                         },
+                         {
+                             "id":  885473,
+                             "osm_way_id":  1259558376,
+                             "name":  "ÄÆ°á»ng Nghi TÃ m",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  11703.2
+                         },
+                         {
+                             "id":  885472,
+                             "osm_way_id":  702492623,
+                             "name":  "ÄÆ°á»ng Nghi TÃ m",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  10.2,
+                             "distance_from_start_m":  11725.3
+                         },
+                         {
+                             "id":  885514,
+                             "osm_way_id":  702492622,
+                             "name":  "ÄÆ°á»ng Nghi TÃ m",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  11922.1
+                         },
+                         {
+                             "id":  885508,
+                             "osm_way_id":  702492620,
+                             "name":  "Cáº§u vÆ°á»£t An DÆ°Æ¡ng",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  10.0,
+                             "distance_from_start_m":  12003.6
+                         },
+                         {
+                             "id":  885507,
+                             "osm_way_id":  702492621,
+                             "name":  "Cáº§u vÆ°á»£t An DÆ°Æ¡ng",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  12004.3
+                         },
+                         {
+                             "id":  885528,
+                             "osm_way_id":  645816294,
+                             "name":  "ÄÆ°á»ng Nghi TÃ m",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  15.3,
+                             "distance_from_start_m":  12082.0
+                         },
+                         {
+                             "id":  885529,
+                             "osm_way_id":  645816295,
+                             "name":  "ÄÆ°á»ng Nghi TÃ m",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  12082.1
+                         },
+                         {
+                             "id":  885538,
+                             "osm_way_id":  702492618,
+                             "name":  "ÄÆ°á»ng Nghi TÃ m",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  12188.7
+                         },
+                         {
+                             "id":  885537,
+                             "osm_way_id":  702492619,
+                             "name":  "ÄÆ°á»ng Nghi TÃ m",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  16.3,
+                             "distance_from_start_m":  12193.5
+                         },
+                         {
+                             "id":  885610,
+                             "osm_way_id":  196230407,
+                             "name":  "ÄÆ°á»ng Thanh NiÃªn",
+                             "highway":  "secondary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  12214.8
+                         },
+                         {
+                             "id":  885607,
+                             "osm_way_id":  701424330,
+                             "name":  "ÄÆ°á»ng Thanh NiÃªn",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  12215.5
+                         },
+                         {
+                             "id":  885608,
+                             "osm_way_id":  701436417,
+                             "name":  null,
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  12222.2
+                         },
+                         {
+                             "id":  885540,
+                             "osm_way_id":  27989988,
+                             "name":  "Phá» An DÆ°Æ¡ng",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  16.9,
+                             "distance_from_start_m":  12222.8
+                         },
+                         {
+                             "id":  885606,
+                             "osm_way_id":  223799968,
+                             "name":  "Cáº§u vÆ°á»£t An DÆ°Æ¡ng",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  8.1,
+                             "distance_from_start_m":  12224.4
+                         },
+                         {
+                             "id":  885605,
+                             "osm_way_id":  701436416,
+                             "name":  null,
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  16.9,
+                             "distance_from_start_m":  12224.7
+                         },
+                         {
+                             "id":  885541,
+                             "osm_way_id":  460264132,
+                             "name":  "Phá» An DÆ°Æ¡ng",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  18.3,
+                             "distance_from_start_m":  12230.7
+                         },
+                         {
+                             "id":  885611,
+                             "osm_way_id":  701436418,
+                             "name":  "ÄÆ°á»ng Thanh NiÃªn",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  12231.4
+                         },
+                         {
+                             "id":  885613,
+                             "osm_way_id":  706812841,
+                             "name":  "ÄÆ°á»ng Thanh NiÃªn",
+                             "highway":  "secondary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  12232.4
+                         },
+                         {
+                             "id":  885614,
+                             "osm_way_id":  701386167,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  18.3,
+                             "distance_from_start_m":  12262.0
+                         },
+                         {
+                             "id":  885617,
+                             "osm_way_id":  962493752,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  12276.1
+                         },
+                         {
+                             "id":  885624,
+                             "osm_way_id":  701380294,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  12405.5
+                         },
+                         {
+                             "id":  885636,
+                             "osm_way_id":  1183821946,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  16.1,
+                             "distance_from_start_m":  12457.9
+                         },
+                         {
+                             "id":  885640,
+                             "osm_way_id":  701382122,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  11.4,
+                             "distance_from_start_m":  12498.3
+                         },
+                         {
+                             "id":  885675,
+                             "osm_way_id":  701441995,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  12507.5
+                         },
+                         {
+                             "id":  885662,
+                             "osm_way_id":  701441996,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  12631.7
+                         },
+                         {
+                             "id":  885661,
+                             "osm_way_id":  460348133,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  11.4,
+                             "distance_from_start_m":  12632.9
+                         },
+                         {
+                             "id":  885668,
+                             "osm_way_id":  701380293,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  12775.0
+                         },
+                         {
+                             "id":  885667,
+                             "osm_way_id":  1422241677,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  11.5,
+                             "distance_from_start_m":  12775.8
+                         },
+                         {
+                             "id":  884196,
+                             "osm_way_id":  1357122963,
+                             "name":  "Phá» Cá»­a Báº¯c",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  12810.7
+                         },
+                         {
+                             "id":  884197,
+                             "osm_way_id":  1357122964,
+                             "name":  "Phá» Cá»­a Báº¯c",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  12.0,
+                             "distance_from_start_m":  12811.7
+                         },
+                         {
+                             "id":  884188,
+                             "osm_way_id":  1353599147,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  12.0,
+                             "distance_from_start_m":  12885.2
+                         },
+                         {
+                             "id":  884181,
+                             "osm_way_id":  1367342312,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  12.0,
+                             "distance_from_start_m":  12965.1
+                         },
+                         {
+                             "id":  884185,
+                             "osm_way_id":  701452890,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  13040.2
+                         },
+                         {
+                             "id":  884044,
+                             "osm_way_id":  223799615,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  12.0,
+                             "distance_from_start_m":  13145.3
+                         },
+                         {
+                             "id":  884053,
+                             "osm_way_id":  701452889,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  13292.6
+                         },
+                         {
+                             "id":  884051,
+                             "osm_way_id":  219867179,
+                             "name":  "Phá» HÃ ng Than",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  13315.7
+                         },
+                         {
+                             "id":  884060,
+                             "osm_way_id":  1050235514,
+                             "name":  "Phá» HÃ ng Than",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  13323.6
+                         },
+                         {
+                             "id":  884050,
+                             "osm_way_id":  954542122,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  13.8,
+                             "distance_from_start_m":  13341.9
+                         },
+                         {
+                             "id":  884059,
+                             "osm_way_id":  707024083,
+                             "name":  "Phá» Pháº¡m Há»ng ThÃ¡i",
+                             "highway":  "residential",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  13350.7
+                         },
+                         {
+                             "id":  884062,
+                             "osm_way_id":  37555725,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  13400.4
+                         },
+                         {
+                             "id":  883753,
+                             "osm_way_id":  701452887,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  13.8,
+                             "distance_from_start_m":  13439.9
+                         },
+                         {
+                             "id":  883756,
+                             "osm_way_id":  1287255416,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  13515.0
+                         },
+                         {
+                             "id":  883757,
+                             "osm_way_id":  701452888,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  13529.8
+                         },
+                         {
+                             "id":  883761,
+                             "osm_way_id":  597567980,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  15.4,
+                             "distance_from_start_m":  13536.2
+                         },
+                         {
+                             "id":  883783,
+                             "osm_way_id":  769785756,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  13555.4
+                         },
+                         {
+                             "id":  883778,
+                             "osm_way_id":  769777576,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  13573.3
+                         },
+                         {
+                             "id":  883771,
+                             "osm_way_id":  769777581,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  13594.2
+                         },
+                         {
+                             "id":  883798,
+                             "osm_way_id":  703199103,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  13619.9
+                         },
+                         {
+                             "id":  883810,
+                             "osm_way_id":  701454824,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  13683.4
+                         },
+                         {
+                             "id":  883851,
+                             "osm_way_id":  1217929464,
+                             "name":  "Phá» HÃ ng Äáº­u",
+                             "highway":  "secondary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  13725.3
+                         },
+                         {
+                             "id":  883850,
+                             "osm_way_id":  769777575,
+                             "name":  "ÄÆ°á»ng YÃªn Phá»¥",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  13740.0
+                         },
+                         {
+                             "id":  883852,
+                             "osm_way_id":  703199102,
+                             "name":  "ÄÆ°á»ng Tráº§n Nháº­t Duáº­t",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  13767.9
+                         },
+                         {
+                             "id":  883862,
+                             "osm_way_id":  701454823,
+                             "name":  "ÄÆ°á»ng Tráº§n Nháº­t Duáº­t",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  13821.4
+                         },
+                         {
+                             "id":  883867,
+                             "osm_way_id":  703199100,
+                             "name":  "ÄÆ°á»ng Tráº§n Nháº­t Duáº­t",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  13876.6
+                         },
+                         {
+                             "id":  883866,
+                             "osm_way_id":  1513277737,
+                             "name":  null,
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  13888.2
+                         },
+                         {
+                             "id":  883870,
+                             "osm_way_id":  1203971796,
+                             "name":  "ÄÆ°á»ng Tráº§n Nháº­t Duáº­t",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  13947.5
+                         },
+                         {
+                             "id":  882975,
+                             "osm_way_id":  37555727,
+                             "name":  "ÄÆ°á»ng Tráº§n Nháº­t Duáº­t",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  19.7,
+                             "distance_from_start_m":  14061.6
+                         },
+                         {
+                             "id":  882971,
+                             "osm_way_id":  292907006,
+                             "name":  "ÄÆ°á»ng Tráº§n Nháº­t Duáº­t",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  14103.8
+                         },
+                         {
+                             "id":  882961,
+                             "osm_way_id":  702469511,
+                             "name":  "ÄÆ°á»ng Tráº§n Nháº­t Duáº­t",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  14236.6
+                         },
+                         {
+                             "id":  882963,
+                             "osm_way_id":  702469513,
+                             "name":  "ÄÆ°á»ng Tráº§n Nháº­t Duáº­t",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  19.7,
+                             "distance_from_start_m":  14240.0
+                         },
+                         {
+                             "id":  882949,
+                             "osm_way_id":  136528930,
+                             "name":  "Phá» Chá»£ Gáº¡o",
+                             "highway":  "residential",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  3.2,
+                             "distance_from_start_m":  14268.5
+                         },
+                         {
+                             "id":  882960,
+                             "osm_way_id":  702469512,
+                             "name":  "ÄÆ°á»ng Tráº§n Nháº­t Duáº­t",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  14269.3
+                         },
+                         {
+                             "id":  882947,
+                             "osm_way_id":  1374192213,
+                             "name":  "ÄÆ°á»ng Tráº§n Nháº­t Duáº­t",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  14285.2
+                         },
+                         {
+                             "id":  882952,
+                             "osm_way_id":  1366248723,
+                             "name":  "ÄÆ°á»ng Tráº§n Nháº­t Duáº­t",
+                             "highway":  "residential",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  14304.2
+                         },
+                         {
+                             "id":  882948,
+                             "osm_way_id":  1230498759,
+                             "name":  "ÄÆ°á»ng Tráº§n Nháº­t Duáº­t",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  14304.6
+                         },
+                         {
+                             "id":  882944,
+                             "osm_way_id":  943964875,
+                             "name":  "ÄÆ°á»ng Tráº§n Nháº­t Duáº­t",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  14327.0
+                         },
+                         {
+                             "id":  882932,
+                             "osm_way_id":  1219945375,
+                             "name":  "ÄÆ°á»ng Tráº§n Nháº­t Duáº­t",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.1,
+                             "distance_from_start_m":  14402.8
+                         },
+                         {
+                             "id":  882933,
+                             "osm_way_id":  37449817,
+                             "name":  "ÄÆ°á»ng Tráº§n Nháº­t Duáº­t",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  19.3,
+                             "distance_from_start_m":  14419.3
+                         },
+                         {
+                             "id":  882922,
+                             "osm_way_id":  10231739,
+                             "name":  "VÃ²ng xoay Cáº§u ChÆ°Æ¡ng DÆ°Æ¡ng",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  14477.2
+                         },
+                         {
+                             "id":  882923,
+                             "osm_way_id":  1219945376,
+                             "name":  "ÄÆ°á»ng Tráº§n Nháº­t Duáº­t",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  12.4,
+                             "distance_from_start_m":  14486.2
+                         },
+                         {
+                             "id":  882912,
+                             "osm_way_id":  618377256,
+                             "name":  "VÃ²ng xoay Cáº§u ChÆ°Æ¡ng DÆ°Æ¡ng",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  14516.0
+                         },
+                         {
+                             "id":  883033,
+                             "osm_way_id":  1219945377,
+                             "name":  "ÄÆ°á»ng Tráº§n Nháº­t Duáº­t",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  13.8,
+                             "distance_from_start_m":  14554.0
+                         },
+                         {
+                             "id":  882915,
+                             "osm_way_id":  618377255,
+                             "name":  "VÃ²ng xoay Cáº§u ChÆ°Æ¡ng DÆ°Æ¡ng",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  14560.7
+                         },
+                         {
+                             "id":  883039,
+                             "osm_way_id":  943964873,
+                             "name":  "ÄÆ°á»ng Tráº§n Nháº­t Duáº­t",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  16.0,
+                             "distance_from_start_m":  14613.9
+                         },
+                         {
+                             "id":  883040,
+                             "osm_way_id":  948022928,
+                             "name":  "ÄÆ°á»ng Tráº§n Nháº­t Duáº­t",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.1,
+                             "distance_from_start_m":  14627.9
+                         },
+                         {
+                             "id":  883066,
+                             "osm_way_id":  947778237,
+                             "name":  "ÄÆ°á»ng Tráº§n Quang Kháº£i",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  16.0,
+                             "distance_from_start_m":  14681.1
+                         },
+                         {
+                             "id":  883069,
+                             "osm_way_id":  85608572,
+                             "name":  "Phá» HÃ ng Tre",
+                             "highway":  "residential",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  14751.8
+                         },
+                         {
+                             "id":  883018,
+                             "osm_way_id":  1257405352,
+                             "name":  "ÄÆ°á»ng Tráº§n Quang Kháº£i",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  14765.6
+                         },
+                         {
+                             "id":  883124,
+                             "osm_way_id":  1346101677,
+                             "name":  "Phá» HÃ ng ThÃ¹ng",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  14862.8
+                         },
+                         {
+                             "id":  883123,
+                             "osm_way_id":  964350821,
+                             "name":  "Phá» HÃ ng Tre",
+                             "highway":  "residential",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  14894.1
+                         },
+                         {
+                             "id":  883072,
+                             "osm_way_id":  1346102291,
+                             "name":  "Phá» HÃ ng ThÃ¹ng",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  50,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  14942.2
+                         },
+                         {
+                             "id":  883071,
+                             "osm_way_id":  1262845731,
+                             "name":  "Phá» Nguyá»\u0085n Há»¯u HuÃ¢n",
+                             "highway":  "residential",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  14974.9
+                         },
+                         {
+                             "id":  883117,
+                             "osm_way_id":  1346109426,
+                             "name":  "Phá» HÃ ng ThÃ¹ng",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  14998.5
+                         },
+                         {
+                             "id":  883118,
+                             "osm_way_id":  703214348,
+                             "name":  "Phá» Nguyá»\u0085n Há»¯u HuÃ¢n",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  15037.9
+                         },
+                         {
+                             "id":  875969,
+                             "osm_way_id":  10232151,
+                             "name":  "ÄÆ°á»ng Tráº§n Quang Kháº£i",
+                             "highway":  "primary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.1,
+                             "distance_from_start_m":  15206.8
+                         },
+                         {
+                             "id":  876022,
+                             "osm_way_id":  11705879,
+                             "name":  "Phá» LÃ½ ThÃ¡i Tá»",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  15219.2
+                         },
+                         {
+                             "id":  876101,
+                             "osm_way_id":  605231624,
+                             "name":  "Phá» LÃ½ ThÃ¡i Tá»",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  15442.7
+                         },
+                         {
+                             "id":  876147,
+                             "osm_way_id":  498896874,
+                             "name":  "Phá» NgÃ´ Quyá»n",
+                             "highway":  "tertiary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  15585.2
+                         },
+                         {
+                             "id":  876347,
+                             "osm_way_id":  599200595,
+                             "name":  "Phá» Äinh TiÃªn HoÃ ng",
+                             "highway":  "secondary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  15829.0
+                         },
+                         {
+                             "id":  876028,
+                             "osm_way_id":  965041066,
+                             "name":  "Phá» Äinh TiÃªn HoÃ ng",
+                             "highway":  "secondary",
+                             "maxspeed_kmh":  60,
+                             "offset_m":  0.0,
+                             "distance_from_start_m":  15939.5
+                         }
+                     ],
+    "events":  [
+
+               ],
+    "coverage":  {
+                     "lane_guidance":  "OSM-derived; only returned where lane tags exist",
+                     "traffic_signs":  "OSM seed + own verified data",
+                     "cameras":  "OSM seed + own verified data"
+                 }
+}

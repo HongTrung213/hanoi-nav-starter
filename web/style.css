@@ -1,0 +1,70 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #111827;
+  background: #e5e7eb;
+}
+* { box-sizing: border-box; }
+html, body, #app, #map { width: 100%; height: 100%; margin: 0; }
+body { overflow: hidden; }
+button, input, select { font: inherit; }
+#map { position: absolute; inset: 0; }
+.topbar {
+  position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px;
+  display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+}
+.topbar > * { pointer-events: auto; }
+.eyebrow { font-size: 10px; font-weight: 800; letter-spacing: .16em; color: #6b7280; }
+.title { font-size: 14px; font-weight: 800; }
+.status { padding: 7px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: rgba(255,255,255,.92); box-shadow: 0 4px 16px rgba(0,0,0,.13); }
+.status-ok { color: #166534; }
+.status-warn { color: #92400e; }
+.status-bad { color: #991b1b; }
+.planner, .instruction-card, .stats-panel, .road-panel {
+  position: absolute; background: rgba(255,255,255,.95); backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(0,0,0,.17); border: 1px solid rgba(255,255,255,.75);
+}
+.planner { top: 64px; left: 12px; width: min(390px, calc(100vw - 24px)); border-radius: 16px; padding: 14px; }
+.planner-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.icon-btn { width: 30px; height: 30px; border: 0; border-radius: 10px; background: #f3f4f6; cursor: pointer; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+label { display: grid; gap: 4px; font-size: 11px; color: #4b5563; margin-bottom: 8px; }
+input, select { width: 100%; border: 1px solid #d1d5db; border-radius: 9px; background: white; padding: 8px 9px; color: #111827; }
+.button-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 4px; }
+button { border: 0; border-radius: 10px; padding: 9px 8px; cursor: pointer; background: #e5e7eb; color: #111827; font-weight: 750; }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: #111827; color: white; }
+button.danger { background: #fee2e2; color: #991b1b; }
+.small-note { margin-top: 9px; color: #6b7280; font-size: 10px; line-height: 1.4; }
+.instruction-card { top: 64px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); border-radius: 18px; padding: 14px 16px; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.instruction-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.maneuver-icon { font-size: 32px; font-weight: 900; width: 38px; text-align: center; }
+.instruction-text { font-size: 17px; font-weight: 850; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.instruction-distance { margin-top: 2px; color: #4b5563; font-size: 13px; font-weight: 700; }
+.speed-badge { width: 58px; height: 58px; flex: 0 0 58px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; font-weight: 900; border: 5px solid #dc2626; background: white; }
+.speed-badge.unknown { border-color: #9ca3af; color: #6b7280; }
+.speed-badge.overspeed { background: #fee2e2; animation: pulse .8s infinite alternate; }
+@keyframes pulse { to { transform: scale(1.07); } }
+.stats-panel { left: 12px; bottom: 20px; border-radius: 14px; padding: 10px 12px; display: grid; grid-template-columns: repeat(4, auto); gap: 16px; }
+.stat { display: grid; gap: 1px; }
+.stat span, .road-panel span { font-size: 10px; color: #6b7280; }
+.stat strong { font-size: 14px; }
+.road-panel { right: 12px; bottom: 20px; border-radius: 14px; padding: 10px 12px; min-width: 230px; display: grid; gap: 7px; }
+.road-panel > div { display: flex; justify-content: space-between; gap: 12px; }
+.road-panel strong, .road-panel code { font-size: 11px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hidden { display: none !important; }
+.toast { position: absolute; left: 50%; bottom: 94px; transform: translateX(-50%); max-width: min(520px, calc(100vw - 24px)); background: #111827; color: white; padding: 10px 14px; border-radius: 12px; font-size: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+.dev-badge { position: absolute; right: 12px; bottom: 4px; font-size: 9px; color: #4b5563; background: rgba(255,255,255,.7); padding: 2px 5px; border-radius: 4px; pointer-events: none; }
+.maplibregl-ctrl-bottom-right { bottom: 14px; }
+.user-dot { width: 18px; height: 18px; border-radius: 50%; background: #2563eb; border: 3px solid white; box-shadow: 0 0 0 4px rgba(37,99,235,.22); }
+.snap-dot { width: 10px; height: 10px; border-radius: 50%; background: #10b981; border: 2px solid white; }
+@media (max-width: 760px) {
+  .planner { top: auto; bottom: 118px; }
+  .instruction-card { top: max(58px, calc(env(safe-area-inset-top) + 48px)); }
+  .instruction-text { font-size: 14px; }
+  .speed-badge { width: 50px; height: 50px; flex-basis: 50px; font-size: 17px; }
+  .stats-panel { left: 8px; right: 8px; bottom: 10px; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+  .road-panel { display: none !important; }
+  .button-row { grid-template-columns: repeat(2, 1fr); }
+  .dev-badge { display: none; }
+  .maplibregl-ctrl-bottom-right { bottom: 66px; }
+}

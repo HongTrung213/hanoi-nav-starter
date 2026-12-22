@@ -1,0 +1,14 @@
+{
+  "raw_roads": 347369,
+  "raw_candidate_points": 417,
+  "roads": 347369,
+  "roads_with_lane_count": 11859,
+  "lane_records": 28702,
+  "roads_with_turn_lanes": 474,
+  "roads_with_change_lanes": 12,
+  "roads_with_maxspeed": 6164,
+  "traffic_signs": 409,
+  "traffic_signs_linked_to_road": 409,
+  "enforcement_cameras": 8,
+  "enforcement_cameras_linked_to_road": 8
+}

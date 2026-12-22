@@ -1,0 +1,110 @@
+{
+  "health": {
+    "ok": true,
+    "version": "0.10.0",
+    "valhalla": {
+      "version": "3.8.3",
+      "tileset_last_modified": 1788434100,
+      "available_actions": [
+        "tile",
+        "status",
+        "centroid",
+        "expansion",
+        "transit_available",
+        "trace_attributes",
+        "trace_route",
+        "isochrone",
+        "optimized_route",
+        "sources_to_targets",
+        "height",
+        "route",
+        "locate"
+      ]
+    },
+    "database": {
+      "ok": true
+    }
+  },
+  "route": {
+    "distance_m": 15924.0,
+    "duration_s": 1103.4
+  },
+  "location": {
+    "session_id": "5e3cae57-d1be-4f50-9fbf-cf7228f97878",
+    "matched": true,
+    "gps": {
+      "lat": 21.072,
+      "lon": 105.773,
+      "speed_kmh": 25.0,
+      "bearing": null,
+      "accuracy_m": 6.0,
+      "timestamp_ms": null
+    },
+    "snap": {
+      "lat": 21.072003,
+      "lon": 105.7729999,
+      "route_offset_m": 0.3,
+      "current_route_edge": {
+        "edge_index": 0,
+        "osm_way_id": 892198844,
+        "road_names": [],
+        "road_name": null,
+        "road_class": "service_other",
+        "speed_limit_kmh": null,
+        "routing_speed_kmh": 20,
+        "lane_count": 1,
+        "from_m": 0.0,
+        "to_m": 12.0,
+        "source": "valhalla_planned_route_edge"
+      },
+      "network_match": null,
+      "nearest_road": {
+        "id": 893909,
+        "osm_way_id": 892198844,
+        "name": null,
+        "highway": "service",
+        "maxspeed_kmh": null,
+        "offset_m": 0.4
+      }
+    },
+    "progress": {
+      "distance_travelled_m": 0.0,
+      "distance_remaining_m": 15924.0,
+      "eta_remaining_s": 1103.4,
+      "percent": 0.0,
+      "arrived": false
+    },
+    "speed": {
+      "current_kmh": 25.0,
+      "limit_kmh": null,
+      "overspeed": false,
+      "tolerance_kmh": 3.0,
+      "source": null
+    },
+    "next_maneuver": {
+      "maneuver_index": 0,
+      "instruction": "Lái về phía tây.",
+      "type": 1,
+      "distance_m": 0.0,
+      "bearing_after": 269,
+      "street_names": []
+    },
+    "lane_guidance": null,
+    "events_ahead": [],
+    "off_route": {
+      "candidate": false,
+      "threshold_m": 45.0,
+      "consecutive_samples": 0,
+      "required_samples": 3
+    },
+    "rerouted": false,
+    "reroute_count": 0,
+    "reroute": {
+      "triggered": false,
+      "trigger_offset_m": null,
+      "post_reroute_offset_m": null
+    },
+    "old_route_summary": null,
+    "route": null
+  }
+}

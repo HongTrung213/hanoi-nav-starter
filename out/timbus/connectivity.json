@@ -1,0 +1,16 @@
+{
+  "dns": {
+    "timbus.vn": [
+      "119.17.200.80"
+    ],
+    "www.timbus.vn": [
+      "119.17.200.80"
+    ]
+  },
+  "tcp": {
+    "timbus.vn:80": "ok",
+    "timbus.vn:443": "ok",
+    "www.timbus.vn:80": "ok",
+    "www.timbus.vn:443": "ok"
+  }
+}

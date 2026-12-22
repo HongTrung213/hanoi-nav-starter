@@ -1,0 +1,10 @@
+{
+  "stops": 5489,
+  "routes": 164,
+  "directions": 328,
+  "ordered_route_stops": 12624,
+  "stop_route_memberships": 11592,
+  "discovered_route_ids": 164,
+  "endpoints": 242,
+  "generated_at": "2026-09-03T13:59:19+0700"
+}

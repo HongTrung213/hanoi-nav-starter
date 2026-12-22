@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "counts": {
+    "stops": 5489,
+    "routes": 164,
+    "route_stops": 12624,
+    "route_directions": 328
+  },
+  "errors": [],
+  "warnings": []
+}

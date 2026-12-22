@@ -1,0 +1,58 @@
+{
+  "pages": [
+    {
+      "url": "http://timbus.vn/",
+      "final_url": "http://timbus.vn/",
+      "status": 200,
+      "bytes": 245699
+    },
+    {
+      "url": "http://timbus.vn/fleets.aspx",
+      "final_url": "http://timbus.vn/fleets.aspx",
+      "status": 200,
+      "bytes": 1241966
+    },
+    {
+      "url": "http://www.timbus.vn/",
+      "final_url": "http://www.timbus.vn/",
+      "status": 200,
+      "bytes": 245699
+    },
+    {
+      "url": "http://www.timbus.vn/fleets.aspx",
+      "final_url": "http://www.timbus.vn/fleets.aspx",
+      "status": 200,
+      "bytes": 1241966
+    }
+  ],
+  "legacy": [
+    {
+      "url": "http://timbus.vn/Engine/Business/Search/action.ashx",
+      "typ": 1,
+      "added": 164
+    },
+    {
+      "url": "http://timbus.vn/Engine/Business/Search/action.ashx",
+      "typ": 2,
+      "added": 5489
+    }
+  ],
+  "errors": [
+    {
+      "url": "https://timbus.vn/",
+      "error": "ConnectionError(MaxRetryError(\"HTTPSConnectionPool(host='timbus.vn', port=443): Max retries exceeded with url: / (Caused by ProtocolError('Connection aborted.', ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None)))\"))"
+    },
+    {
+      "url": "https://timbus.vn/fleets.aspx",
+      "error": "ConnectionError(MaxRetryError(\"HTTPSConnectionPool(host='timbus.vn', port=443): Max retries exceeded with url: /fleets.aspx (Caused by ProtocolError('Connection aborted.', ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None)))\"))"
+    },
+    {
+      "url": "https://www.timbus.vn/",
+      "error": "ConnectionError(MaxRetryError(\"HTTPSConnectionPool(host='www.timbus.vn', port=443): Max retries exceeded with url: / (Caused by ProtocolError('Connection aborted.', ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None)))\"))"
+    },
+    {
+      "url": "https://www.timbus.vn/fleets.aspx",
+      "error": "ConnectionError(MaxRetryError(\"HTTPSConnectionPool(host='www.timbus.vn', port=443): Max retries exceeded with url: /fleets.aspx (Caused by ProtocolError('Connection aborted.', ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None)))\"))"
+    }
+  ]
+}

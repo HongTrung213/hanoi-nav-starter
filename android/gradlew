@@ -1,0 +1,16 @@
+#!/usr/bin/env sh
+set -eu
+VER=9.1.0
+TOOLS="${HOME}/.hanoi-selfnav-tools"
+HOME_GRADLE="${TOOLS}/gradle-${VER}"
+ZIP="${TOOLS}/gradle-${VER}-bin.zip"
+mkdir -p "$TOOLS"
+if [ ! -x "$HOME_GRADLE/bin/gradle" ]; then
+  if command -v curl >/dev/null 2>&1; then
+    curl -L "https://services.gradle.org/distributions/gradle-${VER}-bin.zip" -o "$ZIP"
+  else
+    wget "https://services.gradle.org/distributions/gradle-${VER}-bin.zip" -O "$ZIP"
+  fi
+  unzip -q -o "$ZIP" -d "$TOOLS"
+fi
+exec "$HOME_GRADLE/bin/gradle" "$@"

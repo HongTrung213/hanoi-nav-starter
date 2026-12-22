@@ -1,0 +1,2383 @@
+{
+  "health": {
+    "ok": true,
+    "version": "0.9.1",
+    "valhalla": {
+      "version": "3.8.3",
+      "tileset_last_modified": 1788434100,
+      "available_actions": [
+        "tile",
+        "status",
+        "centroid",
+        "expansion",
+        "transit_available",
+        "trace_attributes",
+        "trace_route",
+        "isochrone",
+        "optimized_route",
+        "sources_to_targets",
+        "height",
+        "route",
+        "locate"
+      ]
+    },
+    "database": {
+      "ok": true
+    }
+  },
+  "session_start": {
+    "session_id": "8300ceb6-17c8-4f23-9ea5-15e5d01970fc",
+    "storage": "in_memory",
+    "off_route_policy": {
+      "base_threshold_m": 45.0,
+      "consecutive_samples": 3
+    },
+    "route": {
+      "mode": "motorcycle",
+      "costing": "motorcycle",
+      "summary": {
+        "distance_m": 15973.0,
+        "duration_s": 1117.3
+      },
+      "shape": {
+        "format": "polyline6",
+        "encoded": "myceg@ye{vhEvAMTzP`FAzFHvGq@dBEvNi@n@DMePBeW@wP@iMQaYMeOEsDGqRLciB@uM{Sq@_IWg|@aByBEuZa@yEE_GIk_@sBwPk@yRs@cQMei@cBeQm@of@kDek@oHoRSgb@mAkHSo[_AwpAsIiG_@_j@oDim@}FqiAyGcTlDaVpI{@eRq@eNKkBIgDCqN[}Lg@wLzAuKnAwHjEuPvFqTnJm_@zO{e@dAeDh@_BRm@`j@qbBbCoH`Smn@~Uqu@lFT~AFbBD~Tn@tYz@dAk@p@cA^qANyACsA[gAm@w@eBiAuZOkR`@}ABSAcGWiKg@qPa@qEQqCMqL[yb@_BiQm@iDMisAiGa\\eA_JYuDMsOw@wB]sCk@_BW{GUkCC{A_@_BEuBUcEc@gAG_FYiGMsw@aAsHKkEGaYc@yGKsEKwJg@}EiAoD}AcKyGgDaA_AIcAGiEFeFXkF\\qOdAU@gFNiCBwNMk@CoEUmE[}[{D{DoC_ByBwAaDc@cDAmBRoBz@}ElAkHx@{GfAyMJgJHaNx@kJx@eDhCmMbBcKrQiyAhBiO`PanAl@yIT}NTik@R}t@Raa@b@cGv@aGp@sEjE}OnEqPfIa]zBaJt@cDfDsNvBcMvBkUlA}Vn@i^DoGf@kj@aBmXqCuXaBySaDqp@y@uQwAuVEkHRuIPoNSoNs@yNEaGh@gTJeHGmGwCwr@qD_v@w@aOW}Xd@gp@DeVByHD}c@Pgv@HmQOsOg@cJuCoXs@qJgA{Sy@mYmBaXiB{W_@uINwGf@yF|@iIbQyuAz@mFvAkDvEwGvEmDtJqGtJeH`FwEvEeFdEcHvCkGd@{A`CsHNg@nCqJtBaIxCoFdDsD|B_BrDaC`LiFhJkExQcJ`FuDpDoDxDuEdJqOdE}Fh@m@xB_Cz@o@`Au@vDkBtLeCxE_Ab\\_HhCo@vJ}BtHcBvh@mLdO_Dd`A}TvYeHxCu@hO{CrJqCbHiCxEaB|FkCrUqLrIaE`SgJlBgAhCmB|CqBvMuGtKkFdX_OfQgKvDwBzCqBrNkIhOyIlCqB`GsDv`@qVbl@y]rV}N`RyNnEcEdGiG`P}PrKmKnIaIxP_PbGmFrAiAjB_BnBcCjJaLrIkLrCoD|PmVnGkJb[}a@rFqHzAqBnAaB~ReZxSoYnFwGjIuHvLwIpGuDdKyFrJmD~SyGjYmD`Ho@fDClGM|HEvd@UxeBmCp@@jJ}AzDcArBi@ZKnBc@lG}BZK~FqCrHeFlRuMjU{PzQaNfo@uf@~v@il@x^{XnD{CvBqCjAqBx@{Bp@eDd@mDLaC`@}NdA}c@RcIh@cHv@wFfAeGpBuHfAuDvA}CxDmH`BcBjD}DhEyCxBuAdBw@hFkAzT{Fpb@gKpFoAz`A}VlNgDlDiAdNiE\\ITGjHkCtEcChGuDtAaAdc@w]fQ_KhGuDr[kOxJqFfGqFpBcCtGaHvQaQ|CeCpRoKfh@mU~^iQjNaIhHmDvC{AlKeF~ImEbHcDjL{ElE{Bp_@wPfh@_V~\\yOv_@gQpFeCnHcDnF{BlEuCzDgCpBqAjF_EbE}CxDiDbDuDbE_ElAkAx@u@~@{@vGeGnS}UtFcGzNgQrKkL|L{KrEoCdIeErDkBzBmAdJkEjCgAbQ{JbKeKhAiAjOiPpY_[rJsJfGcGdDcDx_@u[hg@ed@`RsQzSySfGeG|FyF~\\m]nO_Q~JsL|BqCjKkN`PmV`DcF`OwThQuWrSq[`C}CxC_DxIeH~G_GbDkCfLcJby@{m@~YaTbAs@fE{Cp@e@p@e@nCgCdJqJtDsEdB{B`\\_a@`IgJxBgCxDgEnJgK\\]hGwG|MwNb@g@zHyHdFiGtAkAvEqCtEaElEyDbE}ClNsKdC{BvFsEfCeCrBgBfHoGng@_b@dYuUfS_P~GgFjDiCpJmIxFwEdHgEjJwH`McJzM}HpGeCxHqBrIiAhBIbBY~Bo@jC_AxBwA~@aA|DmE|CqDfDsDfDkCxEiCpF}BrMuFrUoLlhAeb@zB}@xFvXnUd|@nd@y@bGK~Bm@j]aIxc@kKrA[ziAeZnEmAnEuAlcAkTdFyAbCsB`Ay@h@Lh@?h@OjCXhBXzB`@|OnDg@fJoFnt@oHraAi@~H{P{AaPmAmUgB_PsAZuDHoA"
+      },
+      "maneuvers": [
+        {
+          "type": 1,
+          "instruction": "Lái về phía nam.",
+          "verbal_succinct_transition_instruction": "Lái về phía nam. Rồi Rẽ phải.",
+          "verbal_pre_transition_instruction": "Lái về phía nam. Rồi Rẽ phải.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm ngắn hơn 10 mét.",
+          "bearing_after": 171,
+          "time": 0.893,
+          "length": 0.004,
+          "cost": 1.027,
+          "begin_shape_index": 0,
+          "end_shape_index": 1,
+          "verbal_multi_cue": true,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 10,
+          "instruction": "Rẽ phải.",
+          "verbal_transition_alert_instruction": "Rẽ phải.",
+          "verbal_succinct_transition_instruction": "Rẽ phải. Rồi Rẽ trái vào Ngõ 32 Phố Viên.",
+          "verbal_pre_transition_instruction": "Rẽ phải. Rồi Rẽ trái vào Ngõ 32 Phố Viên.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 30 mét.",
+          "bearing_before": 171,
+          "bearing_after": 268,
+          "time": 11.424,
+          "length": 0.03,
+          "cost": 6.075,
+          "begin_shape_index": 1,
+          "end_shape_index": 2,
+          "verbal_multi_cue": true,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 15,
+          "instruction": "Rẽ trái vào Ngõ 32 Phố Viên.",
+          "verbal_transition_alert_instruction": "Rẽ trái vào Ngõ 32 Phố Viên.",
+          "verbal_succinct_transition_instruction": "Rẽ trái.",
+          "verbal_pre_transition_instruction": "Rẽ trái vào Ngõ 32 Phố Viên.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 80 mét.",
+          "street_names": [
+            "Ngõ 32 Phố Viên"
+          ],
+          "bearing_before": 268,
+          "bearing_after": 180,
+          "time": 16.466,
+          "length": 0.079,
+          "cost": 31.1,
+          "begin_shape_index": 2,
+          "end_shape_index": 8,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 15,
+          "instruction": "Rẽ trái vào Phố Viên.",
+          "verbal_transition_alert_instruction": "Rẽ trái vào Phố Viên.",
+          "verbal_succinct_transition_instruction": "Rẽ trái.",
+          "verbal_pre_transition_instruction": "Rẽ trái vào Phố Viên.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 400 mét.",
+          "street_names": [
+            "Phố Viên"
+          ],
+          "bearing_before": 178,
+          "bearing_after": 88,
+          "time": 41.19,
+          "length": 0.434,
+          "cost": 77.596,
+          "begin_shape_index": 8,
+          "end_shape_index": 18,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 15,
+          "instruction": "Rẽ trái vào Đường Đức Thắng.",
+          "verbal_transition_alert_instruction": "Rẽ trái vào Đường Đức Thắng.",
+          "verbal_succinct_transition_instruction": "Rẽ trái.",
+          "verbal_pre_transition_instruction": "Rẽ trái vào Đường Đức Thắng.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 1,5 ki-lô-mét.",
+          "street_names": [
+            "Đường Đức Thắng"
+          ],
+          "bearing_before": 90,
+          "bearing_after": 4,
+          "time": 102.502,
+          "length": 1.367,
+          "cost": 153.309,
+          "begin_shape_index": 18,
+          "end_shape_index": 44,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 10,
+          "instruction": "Rẽ phải vào Đường Hoàng Tăng Bí.",
+          "verbal_transition_alert_instruction": "Rẽ phải vào Đường Hoàng Tăng Bí.",
+          "verbal_succinct_transition_instruction": "Rẽ phải.",
+          "verbal_pre_transition_instruction": "Rẽ phải vào Đường Hoàng Tăng Bí.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 800 mét.",
+          "street_names": [
+            "Đường Hoàng Tăng Bí"
+          ],
+          "bearing_before": 337,
+          "bearing_after": 84,
+          "time": 77.394,
+          "length": 0.784,
+          "cost": 117.136,
+          "begin_shape_index": 44,
+          "end_shape_index": 64,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 10,
+          "instruction": "Rẽ phải vào Đường Tân Xuân.",
+          "verbal_transition_alert_instruction": "Rẽ phải vào Đường Tân Xuân.",
+          "verbal_succinct_transition_instruction": "Rẽ phải. Rồi Rẽ trái hình chữ U về hướng Đường Tân Xuân.",
+          "verbal_pre_transition_instruction": "Rẽ phải vào Đường Tân Xuân. Rồi Rẽ trái hình chữ U về hướng Đường Tân Xuân.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 100 mét.",
+          "street_names": [
+            "Đường Tân Xuân"
+          ],
+          "bearing_before": 114,
+          "bearing_after": 185,
+          "time": 10.893,
+          "length": 0.112,
+          "cost": 44.068,
+          "begin_shape_index": 64,
+          "end_shape_index": 69,
+          "verbal_multi_cue": true,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 13,
+          "instruction": "Rẽ trái hình chữ U về hướng Đường Tân Xuân.",
+          "verbal_transition_alert_instruction": "Rẽ trái hình chữ U về hướng Đường Tân Xuân.",
+          "verbal_succinct_transition_instruction": "Rẽ trái hình chữ U về hướng Đường Tân Xuân.",
+          "verbal_pre_transition_instruction": "Rẽ trái hình chữ U về hướng Đường Tân Xuân.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 700 mét.",
+          "street_names": [
+            "Đường Tân Xuân"
+          ],
+          "bearing_before": 184,
+          "bearing_after": 1,
+          "time": 52.08,
+          "length": 0.652,
+          "cost": 94.71,
+          "begin_shape_index": 69,
+          "end_shape_index": 100,
+          "sign": {},
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 9,
+          "instruction": "Giữ bên phải.",
+          "verbal_transition_alert_instruction": "Giữ bên phải.",
+          "verbal_succinct_transition_instruction": "Giữ bên phải. Rồi, trong 10 mét nữa, Giữ bên phải vào Đường Tân Xuân.",
+          "verbal_pre_transition_instruction": "Giữ bên phải. Rồi, trong 10 mét nữa, Giữ bên phải vào Đường Tân Xuân.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 10 mét.",
+          "bearing_before": 3,
+          "bearing_after": 18,
+          "time": 0.811,
+          "length": 0.01,
+          "cost": 12.426,
+          "begin_shape_index": 100,
+          "end_shape_index": 102,
+          "verbal_multi_cue": true,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 9,
+          "instruction": "Giữ bên phải vào Đường Tân Xuân.",
+          "verbal_transition_alert_instruction": "Giữ bên phải vào Đường Tân Xuân.",
+          "verbal_succinct_transition_instruction": "Giữ bên phải.",
+          "verbal_pre_transition_instruction": "Giữ bên phải vào Đường Tân Xuân.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 500 mét.",
+          "street_names": [
+            "Đường Tân Xuân"
+          ],
+          "bearing_before": 3,
+          "bearing_after": 9,
+          "time": 32.299,
+          "length": 0.534,
+          "cost": 52.121,
+          "begin_shape_index": 102,
+          "end_shape_index": 132,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 10,
+          "instruction": "Rẽ phải về hướng Dương An Dương Vương.",
+          "verbal_transition_alert_instruction": "Rẽ phải về hướng Dương An Dương Vương.",
+          "verbal_succinct_transition_instruction": "Rẽ phải về hướng Dương An Dương Vương.",
+          "verbal_pre_transition_instruction": "Rẽ phải về hướng Dương An Dương Vương.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 2,5 ki-lô-mét.",
+          "street_names": [
+            "Đường An Dương Vương"
+          ],
+          "bearing_before": 11,
+          "bearing_after": 105,
+          "time": 145.645,
+          "length": 2.411,
+          "cost": 178.572,
+          "begin_shape_index": 132,
+          "end_shape_index": 200,
+          "sign": {},
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 24,
+          "instruction": "Giữ trái để tiếp tục đi trên Đường An Dương Vương.",
+          "verbal_transition_alert_instruction": "Giữ trái để tiếp tục đi trên Đường An Dương Vương.",
+          "verbal_pre_transition_instruction": "Giữ trái để tiếp tục đi trên Đường An Dương Vương.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 2 ki-lô-mét.",
+          "street_names": [
+            "Đường An Dương Vương"
+          ],
+          "bearing_before": 81,
+          "bearing_after": 83,
+          "time": 135.256,
+          "length": 2.199,
+          "cost": 184.564,
+          "begin_shape_index": 200,
+          "end_shape_index": 282,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 24,
+          "instruction": "Giữ trái để đi vào Đường Âu Cơ.",
+          "verbal_transition_alert_instruction": "Giữ trái để đi vào Đường Âu Cơ.",
+          "verbal_pre_transition_instruction": "Giữ trái để đi vào Đường Âu Cơ.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 1 ki-lô-mét.",
+          "street_names": [
+            "Đường Âu Cơ"
+          ],
+          "bearing_before": 138,
+          "bearing_after": 138,
+          "time": 64.988,
+          "length": 1.079,
+          "cost": 92.097,
+          "begin_shape_index": 282,
+          "end_shape_index": 321,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 24,
+          "instruction": "Giữ trái để tiếp tục đi trên Đường Âu Cơ.",
+          "verbal_transition_alert_instruction": "Giữ trái để tiếp tục đi trên Đường Âu Cơ.",
+          "verbal_pre_transition_instruction": "Giữ trái để tiếp tục đi trên Đường Âu Cơ.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 1,5 ki-lô-mét.",
+          "street_names": [
+            "Đường Âu Cơ"
+          ],
+          "bearing_before": 152,
+          "bearing_after": 145,
+          "time": 86.222,
+          "length": 1.401,
+          "cost": 108.143,
+          "begin_shape_index": 321,
+          "end_shape_index": 370,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 26,
+          "instruction": "Đi vào vòng xuyến và rẽ ra tại lối rẽ thứ 1 vào Đường Nghi Tàm.",
+          "verbal_transition_alert_instruction": "Đi vào vòng xuyến và rẽ ra tại lối rẽ thứ 1 vào Đường Nghi Tàm.",
+          "verbal_succinct_transition_instruction": "Đi vào vòng xuyến và rẽ ra tại lối rẽ thứ 1.",
+          "verbal_pre_transition_instruction": "Đi vào vòng xuyến và rẽ ra tại lối rẽ thứ 1 vào Đường Nghi Tàm.",
+          "bearing_before": 139,
+          "bearing_after": 133,
+          "time": 0.551,
+          "length": 0.009,
+          "cost": 5.567,
+          "begin_shape_index": 370,
+          "end_shape_index": 371,
+          "roundabout_exit_count": 1,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 27,
+          "instruction": "Rẽ ra khỏi vòng xuyến vào Đường Nghi Tàm.",
+          "verbal_succinct_transition_instruction": "Rẽ ra khỏi vòng xuyến.",
+          "verbal_pre_transition_instruction": "Rẽ ra khỏi vòng xuyến vào Đường Nghi Tàm.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 3 ki-lô-mét.",
+          "street_names": [
+            "Đường Nghi Tàm"
+          ],
+          "bearing_before": 133,
+          "bearing_after": 136,
+          "time": 198.344,
+          "length": 3.158,
+          "cost": 277.317,
+          "begin_shape_index": 371,
+          "end_shape_index": 481,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 24,
+          "instruction": "Giữ trái để đi vào Đường Trần Nhật Duật.",
+          "verbal_transition_alert_instruction": "Giữ trái để đi vào Đường Trần Nhật Duật.",
+          "verbal_pre_transition_instruction": "Giữ trái để đi vào Đường Trần Nhật Duật. Rồi Giữ bên phải về phía Cầu Chương Dương.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 60 mét.",
+          "street_names": [
+            "Đường Trần Nhật Duật"
+          ],
+          "bearing_before": 143,
+          "bearing_after": 143,
+          "time": 3.44,
+          "length": 0.057,
+          "cost": 3.932,
+          "begin_shape_index": 481,
+          "end_shape_index": 484,
+          "verbal_multi_cue": true,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 9,
+          "instruction": "Giữ bên phải về phía Cầu Chương Dương.",
+          "verbal_transition_alert_instruction": "Giữ bên phải về phía Cầu Chương Dương.",
+          "verbal_succinct_transition_instruction": "Giữ bên phải về phía Cầu Chương Dương. Rồi Giữ bên phải về phía Trần Quang Khải.",
+          "verbal_pre_transition_instruction": "Giữ bên phải về phía Cầu Chương Dương. Rồi Giữ bên phải về phía Trần Quang Khải.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 200 mét.",
+          "street_names": [
+            "Vòng xoay Cầu Chương Dương"
+          ],
+          "bearing_before": 141,
+          "bearing_after": 166,
+          "time": 8.702,
+          "length": 0.203,
+          "cost": 16.425,
+          "begin_shape_index": 484,
+          "end_shape_index": 497,
+          "sign": {},
+          "verbal_multi_cue": true,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 9,
+          "instruction": "Giữ bên phải về phía Trần Quang Khải.",
+          "verbal_transition_alert_instruction": "Giữ bên phải về phía Trần Quang Khải.",
+          "verbal_succinct_transition_instruction": "Giữ bên phải về phía Trần Quang Khải.",
+          "verbal_pre_transition_instruction": "Giữ bên phải về phía Trần Quang Khải.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 300 mét.",
+          "street_names": [
+            "Đường Trần Quang Khải"
+          ],
+          "bearing_before": 148,
+          "bearing_after": 156,
+          "time": 15.116,
+          "length": 0.308,
+          "cost": 27.333,
+          "begin_shape_index": 497,
+          "end_shape_index": 507,
+          "sign": {},
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 10,
+          "instruction": "Rẽ phải vào Phố Hàng Thùng.",
+          "verbal_transition_alert_instruction": "Rẽ phải vào Phố Hàng Thùng.",
+          "verbal_succinct_transition_instruction": "Rẽ phải. Rồi Rẽ trái vào Phố Nguyễn Hữu Huân.",
+          "verbal_pre_transition_instruction": "Rẽ phải vào Phố Hàng Thùng. Rồi Rẽ trái vào Phố Nguyễn Hữu Huân.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 200 mét.",
+          "street_names": [
+            "Phố Hàng Thùng"
+          ],
+          "bearing_before": 156,
+          "bearing_after": 252,
+          "time": 17.121,
+          "length": 0.154,
+          "cost": 36.228,
+          "begin_shape_index": 507,
+          "end_shape_index": 509,
+          "verbal_multi_cue": true,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 15,
+          "instruction": "Rẽ trái vào Phố Nguyễn Hữu Huân.",
+          "verbal_transition_alert_instruction": "Rẽ trái vào Phố Nguyễn Hữu Huân.",
+          "verbal_succinct_transition_instruction": "Rẽ trái.",
+          "verbal_pre_transition_instruction": "Rẽ trái vào Phố Nguyễn Hữu Huân.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 500 mét.",
+          "street_names": [
+            "Phố Nguyễn Hữu Huân"
+          ],
+          "bearing_before": 248,
+          "bearing_after": 177,
+          "time": 33.151,
+          "length": 0.539,
+          "cost": 81.599,
+          "begin_shape_index": 509,
+          "end_shape_index": 522,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 26,
+          "instruction": "Đi vào vòng xuyến và rẽ ra tại lối rẽ thứ 2 vào Phố Ngô Quyền.",
+          "verbal_transition_alert_instruction": "Đi vào vòng xuyến và rẽ ra tại lối rẽ thứ 2 vào Phố Ngô Quyền.",
+          "verbal_succinct_transition_instruction": "Đi vào vòng xuyến và rẽ ra tại lối rẽ thứ 2.",
+          "verbal_pre_transition_instruction": "Đi vào vòng xuyến và rẽ ra tại lối rẽ thứ 2 vào Phố Ngô Quyền.",
+          "bearing_before": 147,
+          "bearing_after": 179,
+          "time": 1.466,
+          "length": 0.007,
+          "cost": 17.68,
+          "begin_shape_index": 522,
+          "end_shape_index": 525,
+          "roundabout_exit_count": 2,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 27,
+          "instruction": "Rẽ ra khỏi vòng xuyến vào Phố Ngô Quyền.",
+          "verbal_succinct_transition_instruction": "Rẽ ra khỏi vòng xuyến. Rồi Rẽ phải vào Phố Lê Thạch.",
+          "verbal_pre_transition_instruction": "Rẽ ra khỏi vòng xuyến vào Phố Ngô Quyền. Rồi Rẽ phải vào Phố Lê Thạch.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 50 mét.",
+          "street_names": [
+            "Phố Ngô Quyền"
+          ],
+          "bearing_before": 179,
+          "bearing_after": 192,
+          "time": 4.838,
+          "length": 0.053,
+          "cost": 14.804,
+          "begin_shape_index": 525,
+          "end_shape_index": 529,
+          "verbal_multi_cue": true,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 10,
+          "instruction": "Rẽ phải vào Phố Lê Thạch.",
+          "verbal_transition_alert_instruction": "Rẽ phải vào Phố Lê Thạch.",
+          "verbal_succinct_transition_instruction": "Rẽ phải.",
+          "verbal_pre_transition_instruction": "Rẽ phải vào Phố Lê Thạch.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 200 mét.",
+          "street_names": [
+            "Phố Lê Thạch"
+          ],
+          "bearing_before": 197,
+          "bearing_after": 277,
+          "time": 32.664,
+          "length": 0.238,
+          "cost": 63.757,
+          "begin_shape_index": 529,
+          "end_shape_index": 533,
+          "has_time_restrictions": true,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 10,
+          "instruction": "Rẽ phải vào Phố Đinh Tiên Hoàng.",
+          "verbal_transition_alert_instruction": "Rẽ phải vào Phố Đinh Tiên Hoàng.",
+          "verbal_succinct_transition_instruction": "Rẽ phải. Rồi, trong 100 mét nữa, Rẽ phải.",
+          "verbal_pre_transition_instruction": "Rẽ phải vào Phố Đinh Tiên Hoàng. Rồi, trong 100 mét nữa, Rẽ phải.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 100 mét.",
+          "street_names": [
+            "Phố Đinh Tiên Hoàng"
+          ],
+          "bearing_before": 278,
+          "bearing_after": 9,
+          "time": 13.337,
+          "length": 0.134,
+          "cost": 59.246,
+          "begin_shape_index": 533,
+          "end_shape_index": 537,
+          "has_time_restrictions": true,
+          "verbal_multi_cue": true,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 10,
+          "instruction": "Rẽ phải.",
+          "verbal_transition_alert_instruction": "Rẽ phải.",
+          "verbal_succinct_transition_instruction": "Rẽ phải. Rồi Bạn sẽ tới nơi.",
+          "verbal_pre_transition_instruction": "Rẽ phải. Rồi Bạn sẽ tới nơi.",
+          "verbal_post_transition_instruction": "Tiếp tục đi thêm 10 mét.",
+          "bearing_before": 8,
+          "bearing_after": 99,
+          "time": 10.452,
+          "length": 0.014,
+          "cost": 624.921,
+          "begin_shape_index": 537,
+          "end_shape_index": 539,
+          "verbal_multi_cue": true,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        },
+        {
+          "type": 4,
+          "instruction": "Bạn đã tới nơi.",
+          "verbal_transition_alert_instruction": "Bạn sẽ tới nơi.",
+          "verbal_pre_transition_instruction": "Bạn đã tới nơi.",
+          "bearing_before": 98,
+          "time": 0.0,
+          "length": 0.0,
+          "cost": 0.0,
+          "begin_shape_index": 539,
+          "end_shape_index": 539,
+          "travel_mode": "drive",
+          "travel_type": "motorcycle",
+          "leg_index": 0
+        }
+      ],
+      "lane_guidance": [],
+      "speed_limits": [
+        {
+          "distance_from_start_m": 3473.7,
+          "maxspeed_kmh": 60,
+          "road_name": "Đường Tân Xuân",
+          "road_class": "secondary"
+        },
+        {
+          "distance_from_start_m": 4054.0,
+          "maxspeed_kmh": 60,
+          "road_name": "Đường An Dương Vương",
+          "road_class": "primary"
+        },
+        {
+          "distance_from_start_m": 7421.7,
+          "maxspeed_kmh": 60,
+          "road_name": "Đường An Dương Vương",
+          "road_class": "primary"
+        },
+        {
+          "distance_from_start_m": 11986.0,
+          "maxspeed_kmh": 50,
+          "road_name": "Đường Nghi Tàm",
+          "road_class": "primary"
+        },
+        {
+          "distance_from_start_m": 12152.1,
+          "maxspeed_kmh": 60,
+          "road_name": "Đường Nghi Tàm",
+          "road_class": "primary"
+        },
+        {
+          "distance_from_start_m": 14488.3,
+          "maxspeed_kmh": 60,
+          "road_name": "Vòng xoay Cầu Chương Dương",
+          "road_class": "primary"
+        },
+        {
+          "distance_from_start_m": 14686.4,
+          "maxspeed_kmh": 60,
+          "road_name": "Đường Trần Quang Khải",
+          "road_class": "primary"
+        },
+        {
+          "distance_from_start_m": 14837.4,
+          "maxspeed_kmh": 50,
+          "road_name": "Phố Hàng Thùng",
+          "road_class": "tertiary"
+        },
+        {
+          "distance_from_start_m": 14991.5,
+          "maxspeed_kmh": 60,
+          "road_name": "Phố Nguyễn Hữu Huân",
+          "road_class": "tertiary"
+        },
+        {
+          "distance_from_start_m": 15828.9,
+          "maxspeed_kmh": 60,
+          "road_name": "Phố Đinh Tiên Hoàng",
+          "road_class": "secondary"
+        }
+      ],
+      "speed_profile": [
+        {
+          "from_m": 0.0,
+          "to_m": 3473.7,
+          "maxspeed_kmh": null,
+          "road_name": null,
+          "road_class": "service_other",
+          "way_ids": [
+            892198844,
+            892198842,
+            596805967,
+            1242935505,
+            1239575055,
+            1485431246,
+            953227386,
+            572354323,
+            967878680,
+            615692224,
+            615692227,
+            597110548,
+            967878678,
+            569026337,
+            704032300,
+            1240822959,
+            967878677,
+            704032299,
+            704054142,
+            964350833,
+            1420680656
+          ]
+        },
+        {
+          "from_m": 3473.7,
+          "to_m": 4008.0,
+          "maxspeed_kmh": 60,
+          "road_name": "Đường Tân Xuân",
+          "road_class": "secondary",
+          "way_ids": [
+            964350831,
+            964350834,
+            704595132,
+            335032520,
+            953227397
+          ]
+        },
+        {
+          "from_m": 4008.0,
+          "to_m": 4054.0,
+          "maxspeed_kmh": null,
+          "road_name": null,
+          "road_class": "tertiary",
+          "way_ids": [
+            569026343
+          ]
+        },
+        {
+          "from_m": 4054.0,
+          "to_m": 5990.0,
+          "maxspeed_kmh": 60,
+          "road_name": "Đường An Dương Vương",
+          "road_class": "primary",
+          "way_ids": [
+            596709551,
+            701906926,
+            339282224
+          ]
+        },
+        {
+          "from_m": 5990.0,
+          "to_m": 7421.7,
+          "maxspeed_kmh": null,
+          "road_name": "Đường An Dương Vương",
+          "road_class": "primary",
+          "way_ids": [
+            701190601,
+            701190600,
+            163923900
+          ]
+        },
+        {
+          "from_m": 7421.7,
+          "to_m": 11986.0,
+          "maxspeed_kmh": 60,
+          "road_name": "Đường An Dương Vương",
+          "road_class": "primary",
+          "way_ids": [
+            769781651,
+            701452948,
+            340124924,
+            1240408564,
+            701424047,
+            506316676,
+            702522171,
+            1234545069,
+            1337848321,
+            1337848322,
+            705555321,
+            705555322,
+            148202944,
+            1066898834,
+            1390995634,
+            1107922961,
+            702520301,
+            1157900530,
+            1323347417,
+            1358961193,
+            1066898835,
+            645816297,
+            1374912737,
+            709280419,
+            702501612,
+            702540137,
+            702540135,
+            1259558375,
+            27989899,
+            1259558376,
+            702492622
+          ]
+        },
+        {
+          "from_m": 11986.0,
+          "to_m": 12152.1,
+          "maxspeed_kmh": 50,
+          "road_name": "Đường Nghi Tàm",
+          "road_class": "primary",
+          "way_ids": [
+            645816295
+          ]
+        },
+        {
+          "from_m": 12152.1,
+          "to_m": 14326.2,
+          "maxspeed_kmh": 60,
+          "road_name": "Đường Nghi Tàm",
+          "road_class": "primary",
+          "way_ids": [
+            702492618,
+            701436417,
+            962493752,
+            701380294,
+            701441995,
+            701441996,
+            701380293,
+            701452890,
+            701452889,
+            37555725,
+            1287255416,
+            769785756,
+            769777576,
+            769777581,
+            703199103,
+            701454824,
+            769777575,
+            703199102,
+            701454823,
+            703199100,
+            1203971796,
+            292907006,
+            702469511,
+            702469512,
+            1374192213,
+            1230498759,
+            943964875
+          ]
+        },
+        {
+          "from_m": 14326.2,
+          "to_m": 14488.3,
+          "maxspeed_kmh": null,
+          "road_name": "Hướng đi cầu Chương Dương",
+          "road_class": "primary",
+          "way_ids": [
+            965574228,
+            10231922
+          ]
+        },
+        {
+          "from_m": 14488.3,
+          "to_m": 14529.3,
+          "maxspeed_kmh": 60,
+          "road_name": "Vòng xoay Cầu Chương Dương",
+          "road_class": "primary",
+          "way_ids": [
+            618377256
+          ]
+        },
+        {
+          "from_m": 14529.3,
+          "to_m": 14686.4,
+          "maxspeed_kmh": null,
+          "road_name": "Hướng đi Trần Quang Khải",
+          "road_class": "primary",
+          "way_ids": [
+            10231816
+          ]
+        },
+        {
+          "from_m": 14686.4,
+          "to_m": 14837.4,
+          "maxspeed_kmh": 60,
+          "road_name": "Đường Trần Quang Khải",
+          "road_class": "primary",
+          "way_ids": [
+            1257405352
+          ]
+        },
+        {
+          "from_m": 14837.4,
+          "to_m": 14991.5,
+          "maxspeed_kmh": 50,
+          "road_name": "Phố Hàng Thùng",
+          "road_class": "tertiary",
+          "way_ids": [
+            1346101677,
+            1346102291
+          ]
+        },
+        {
+          "from_m": 14991.5,
+          "to_m": 15530.8,
+          "maxspeed_kmh": 60,
+          "road_name": "Phố Nguyễn Hữu Huân",
+          "road_class": "tertiary",
+          "way_ids": [
+            703214348,
+            11705879,
+            605231624
+          ]
+        },
+        {
+          "from_m": 15530.8,
+          "to_m": 15828.9,
+          "maxspeed_kmh": null,
+          "road_name": null,
+          "road_class": "tertiary",
+          "way_ids": [
+            1417556881,
+            605231047,
+            28187498
+          ]
+        },
+        {
+          "from_m": 15828.9,
+          "to_m": 15963.0,
+          "maxspeed_kmh": 60,
+          "road_name": "Phố Đinh Tiên Hoàng",
+          "road_class": "secondary",
+          "way_ids": [
+            599200595,
+            965041066
+          ]
+        },
+        {
+          "from_m": 15963.0,
+          "to_m": 15973.0,
+          "maxspeed_kmh": null,
+          "road_name": null,
+          "road_class": "service_other",
+          "way_ids": [
+            1221568398
+          ]
+        }
+      ],
+      "events": [],
+      "route_edges": {
+        "count": 260,
+        "unique_osm_way_ids": 108
+      },
+      "coverage": {
+        "speed_limit_percent": 65.1,
+        "lane_guidance_count": 0,
+        "event_count": 0,
+        "lane_guidance": "Exact route OSM way IDs + own OSM turn/change/destination lane tags",
+        "traffic_signs": "Own PostGIS seed/verified data restricted to route OSM ways",
+        "cameras": "Own PostGIS seed/verified data restricted to route OSM ways"
+      }
+    }
+  },
+  "updates": [
+    {
+      "session_id": "8300ceb6-17c8-4f23-9ea5-15e5d01970fc",
+      "matched": true,
+      "gps": {
+        "lat": 21.071539,
+        "lon": 105.77359,
+        "speed_kmh": 42.0,
+        "bearing": 90.0,
+        "accuracy_m": 6.0,
+        "timestamp_ms": 1788450082770
+      },
+      "snap": {
+        "lat": 21.071539,
+        "lon": 105.77359,
+        "route_offset_m": 0.0,
+        "current_route_edge": {
+          "edge_index": 7,
+          "osm_way_id": 1242935505,
+          "road_names": [
+            "Phố Viên"
+          ],
+          "road_name": "Phố Viên",
+          "road_class": "tertiary",
+          "speed_limit_kmh": null,
+          "routing_speed_kmh": 40,
+          "lane_count": 1,
+          "from_m": 143.1,
+          "to_m": 183.1,
+          "source": "valhalla_planned_route_edge"
+        },
+        "network_match": null,
+        "nearest_road": {
+          "id": 894118,
+          "osm_way_id": 1239575055,
+          "name": "Phố Viên",
+          "highway": "tertiary",
+          "maxspeed_kmh": null,
+          "offset_m": 0.0
+        }
+      },
+      "progress": {
+        "distance_travelled_m": 182.2,
+        "distance_remaining_m": 15790.8,
+        "eta_remaining_s": 1104.6,
+        "percent": 1.1,
+        "arrived": false
+      },
+      "speed": {
+        "current_kmh": 42.0,
+        "limit_kmh": null,
+        "overspeed": false,
+        "tolerance_kmh": 3.0,
+        "source": null
+      },
+      "next_maneuver": {
+        "maneuver_index": 4,
+        "instruction": "Rẽ trái vào Đường Đức Thắng.",
+        "type": 15,
+        "distance_m": 365.8,
+        "bearing_after": 4,
+        "street_names": [
+          "Đường Đức Thắng"
+        ]
+      },
+      "lane_guidance": null,
+      "events_ahead": [],
+      "off_route": {
+        "candidate": false,
+        "threshold_m": 45.0,
+        "consecutive_samples": 0,
+        "required_samples": 3
+      },
+      "rerouted": false,
+      "reroute_count": 0,
+      "reroute": {
+        "triggered": false,
+        "trigger_offset_m": null,
+        "post_reroute_offset_m": null
+      },
+      "old_route_summary": null,
+      "route": null
+    },
+    {
+      "session_id": "8300ceb6-17c8-4f23-9ea5-15e5d01970fc",
+      "matched": true,
+      "gps": {
+        "lat": 21.081369,
+        "lon": 105.785271,
+        "speed_kmh": 42.0,
+        "bearing": 90.0,
+        "accuracy_m": 6.0,
+        "timestamp_ms": 1788450092770
+      },
+      "snap": {
+        "lat": 21.081369,
+        "lon": 105.785271,
+        "route_offset_m": 0.0,
+        "current_route_edge": {
+          "edge_index": 52,
+          "osm_way_id": 1240822959,
+          "road_names": [
+            "Đường Tân Xuân"
+          ],
+          "road_name": "Đường Tân Xuân",
+          "road_class": "secondary",
+          "speed_limit_kmh": null,
+          "routing_speed_kmh": 49,
+          "lane_count": 2,
+          "from_m": 2899.5,
+          "to_m": 2934.5,
+          "source": "valhalla_planned_route_edge"
+        },
+        "network_match": null,
+        "nearest_road": {
+          "id": 896076,
+          "osm_way_id": 1240822959,
+          "name": "Đường Tân Xuân",
+          "highway": "secondary",
+          "maxspeed_kmh": null,
+          "offset_m": 0.0
+        }
+      },
+      "progress": {
+        "distance_travelled_m": 2935.5,
+        "distance_remaining_m": 13037.5,
+        "eta_remaining_s": 912.0,
+        "percent": 18.4,
+        "arrived": false
+      },
+      "speed": {
+        "current_kmh": 42.0,
+        "limit_kmh": null,
+        "overspeed": false,
+        "tolerance_kmh": 3.0,
+        "source": null
+      },
+      "next_maneuver": {
+        "maneuver_index": 8,
+        "instruction": "Giữ bên phải.",
+        "type": 9,
+        "distance_m": 525.5,
+        "bearing_after": 18,
+        "street_names": []
+      },
+      "lane_guidance": null,
+      "events_ahead": [],
+      "off_route": {
+        "candidate": false,
+        "threshold_m": 45.0,
+        "consecutive_samples": 0,
+        "required_samples": 3
+      },
+      "rerouted": false,
+      "reroute_count": 0,
+      "reroute": {
+        "triggered": false,
+        "trigger_offset_m": null,
+        "post_reroute_offset_m": null
+      },
+      "old_route_summary": null,
+      "route": null
+    },
+    {
+      "session_id": "8300ceb6-17c8-4f23-9ea5-15e5d01970fc",
+      "matched": true,
+      "gps": {
+        "lat": 21.089315,
+        "lon": 105.798475,
+        "speed_kmh": 42.0,
+        "bearing": 90.0,
+        "accuracy_m": 6.0,
+        "timestamp_ms": 1788450102770
+      },
+      "snap": {
+        "lat": 21.089315,
+        "lon": 105.798475,
+        "route_offset_m": 0.0,
+        "current_route_edge": {
+          "edge_index": 98,
+          "osm_way_id": 339282224,
+          "road_names": [
+            "Đường An Dương Vương"
+          ],
+          "road_name": "Đường An Dương Vương",
+          "road_class": "primary",
+          "speed_limit_kmh": 60,
+          "routing_speed_kmh": 60,
+          "lane_count": 2,
+          "from_m": 5191.6,
+          "to_m": 5320.7,
+          "source": "valhalla_planned_route_edge"
+        },
+        "network_match": null,
+        "nearest_road": {
+          "id": 896410,
+          "osm_way_id": 339282224,
+          "name": "Đường An Dương Vương",
+          "highway": "primary",
+          "maxspeed_kmh": 60,
+          "offset_m": 0.0
+        }
+      },
+      "progress": {
+        "distance_travelled_m": 5317.3,
+        "distance_remaining_m": 10655.7,
+        "eta_remaining_s": 745.4,
+        "percent": 33.3,
+        "arrived": false
+      },
+      "speed": {
+        "current_kmh": 42.0,
+        "limit_kmh": 60,
+        "overspeed": false,
+        "tolerance_kmh": 3.0,
+        "source": "route_speed_profile"
+      },
+      "next_maneuver": {
+        "maneuver_index": 11,
+        "instruction": "Giữ trái để tiếp tục đi trên Đường An Dương Vương.",
+        "type": 24,
+        "distance_m": 1098.3,
+        "bearing_after": 83,
+        "street_names": [
+          "Đường An Dương Vương"
+        ]
+      },
+      "lane_guidance": null,
+      "events_ahead": [],
+      "off_route": {
+        "candidate": false,
+        "threshold_m": 45.0,
+        "consecutive_samples": 0,
+        "required_samples": 3
+      },
+      "rerouted": false,
+      "reroute_count": 0,
+      "reroute": {
+        "triggered": false,
+        "trigger_offset_m": null,
+        "post_reroute_offset_m": null
+      },
+      "old_route_summary": null,
+      "route": null
+    },
+    {
+      "session_id": "8300ceb6-17c8-4f23-9ea5-15e5d01970fc",
+      "matched": true,
+      "gps": {
+        "lat": 21.079757,
+        "lon": 105.818942,
+        "speed_kmh": 42.0,
+        "bearing": 90.0,
+        "accuracy_m": 6.0,
+        "timestamp_ms": 1788450112770
+      },
+      "snap": {
+        "lat": 21.079757,
+        "lon": 105.818942,
+        "route_offset_m": 0.0,
+        "current_route_edge": {
+          "edge_index": 131,
+          "osm_way_id": 702522171,
+          "road_names": [
+            "Đường Âu Cơ"
+          ],
+          "road_name": "Đường Âu Cơ",
+          "road_class": "primary",
+          "speed_limit_kmh": 60,
+          "routing_speed_kmh": 60,
+          "lane_count": 2,
+          "from_m": 8110.1,
+          "to_m": 8199.1,
+          "source": "valhalla_planned_route_edge"
+        },
+        "network_match": null,
+        "nearest_road": {
+          "id": 901300,
+          "osm_way_id": 702522171,
+          "name": "Đường Âu Cơ",
+          "highway": "primary",
+          "maxspeed_kmh": 60,
+          "offset_m": 0.0
+        }
+      },
+      "progress": {
+        "distance_travelled_m": 8124.4,
+        "distance_remaining_m": 7848.6,
+        "eta_remaining_s": 549.0,
+        "percent": 50.9,
+        "arrived": false
+      },
+      "speed": {
+        "current_kmh": 42.0,
+        "limit_kmh": 60,
+        "overspeed": false,
+        "tolerance_kmh": 3.0,
+        "source": "route_speed_profile"
+      },
+      "next_maneuver": {
+        "maneuver_index": 12,
+        "instruction": "Giữ trái để đi vào Đường Âu Cơ.",
+        "type": 24,
+        "distance_m": 486.8,
+        "bearing_after": 138,
+        "street_names": [
+          "Đường Âu Cơ"
+        ]
+      },
+      "lane_guidance": null,
+      "events_ahead": [],
+      "off_route": {
+        "candidate": false,
+        "threshold_m": 45.0,
+        "consecutive_samples": 0,
+        "required_samples": 3
+      },
+      "rerouted": false,
+      "reroute_count": 0,
+      "reroute": {
+        "triggered": false,
+        "trigger_offset_m": null,
+        "post_reroute_offset_m": null
+      },
+      "old_route_summary": null,
+      "route": null
+    },
+    {
+      "session_id": "8300ceb6-17c8-4f23-9ea5-15e5d01970fc",
+      "matched": true,
+      "gps": {
+        "lat": 21.059825,
+        "lon": 105.833646,
+        "speed_kmh": 42.0,
+        "bearing": 90.0,
+        "accuracy_m": 6.0,
+        "timestamp_ms": 1788450122770
+      },
+      "snap": {
+        "lat": 21.059825,
+        "lon": 105.833646,
+        "route_offset_m": 0.0,
+        "current_route_edge": {
+          "edge_index": 169,
+          "osm_way_id": 645816297,
+          "road_names": [
+            "Đường Âu Cơ"
+          ],
+          "road_name": "Đường Âu Cơ",
+          "road_class": "primary",
+          "speed_limit_kmh": 60,
+          "routing_speed_kmh": 60,
+          "lane_count": 2,
+          "from_m": 10862.4,
+          "to_m": 11082.6,
+          "source": "valhalla_planned_route_edge"
+        },
+        "network_match": null,
+        "nearest_road": {
+          "id": 885274,
+          "osm_way_id": 645816297,
+          "name": "Đường Âu Cơ",
+          "highway": "primary",
+          "maxspeed_kmh": 60,
+          "offset_m": 0.0
+        }
+      },
+      "progress": {
+        "distance_travelled_m": 10968.9,
+        "distance_remaining_m": 5004.1,
+        "eta_remaining_s": 350.0,
+        "percent": 68.7,
+        "arrived": false
+      },
+      "speed": {
+        "current_kmh": 42.0,
+        "limit_kmh": 60,
+        "overspeed": false,
+        "tolerance_kmh": 3.0,
+        "source": "route_speed_profile"
+      },
+      "next_maneuver": {
+        "maneuver_index": 14,
+        "instruction": "Đi vào vòng xuyến và rẽ ra tại lối rẽ thứ 1 vào Đường Nghi Tàm.",
+        "type": 26,
+        "distance_m": 119.1,
+        "bearing_after": 133,
+        "street_names": []
+      },
+      "lane_guidance": null,
+      "events_ahead": [],
+      "off_route": {
+        "candidate": false,
+        "threshold_m": 45.0,
+        "consecutive_samples": 0,
+        "required_samples": 3
+      },
+      "rerouted": false,
+      "reroute_count": 0,
+      "reroute": {
+        "triggered": false,
+        "trigger_offset_m": null,
+        "post_reroute_offset_m": null
+      },
+      "old_route_summary": null,
+      "route": null
+    },
+    {
+      "session_id": "8300ceb6-17c8-4f23-9ea5-15e5d01970fc",
+      "matched": true,
+      "gps": {
+        "lat": 21.041704,
+        "lon": 105.848784,
+        "speed_kmh": 42.0,
+        "bearing": 90.0,
+        "accuracy_m": 6.0,
+        "timestamp_ms": 1788450132770
+      },
+      "snap": {
+        "lat": 21.041704,
+        "lon": 105.848784,
+        "route_offset_m": 0.0,
+        "current_route_edge": {
+          "edge_index": 210,
+          "osm_way_id": 769785756,
+          "road_names": [
+            "Đường Yên Phụ"
+          ],
+          "road_name": "Đường Yên Phụ",
+          "road_class": "primary",
+          "speed_limit_kmh": 60,
+          "routing_speed_kmh": 60,
+          "lane_count": 2,
+          "from_m": 13536.8,
+          "to_m": 13550.8,
+          "source": "valhalla_planned_route_edge"
+        },
+        "network_match": null,
+        "nearest_road": {
+          "id": 883771,
+          "osm_way_id": 769777581,
+          "name": "Đường Yên Phụ",
+          "highway": "primary",
+          "maxspeed_kmh": 60,
+          "offset_m": 0.0
+        }
+      },
+      "progress": {
+        "distance_travelled_m": 13549.6,
+        "distance_remaining_m": 2423.4,
+        "eta_remaining_s": 169.5,
+        "percent": 84.8,
+        "arrived": false
+      },
+      "speed": {
+        "current_kmh": 42.0,
+        "limit_kmh": 60,
+        "overspeed": false,
+        "tolerance_kmh": 3.0,
+        "source": "route_speed_profile"
+      },
+      "next_maneuver": {
+        "maneuver_index": 16,
+        "instruction": "Giữ trái để đi vào Đường Trần Nhật Duật.",
+        "type": 24,
+        "distance_m": 698.1,
+        "bearing_after": 143,
+        "street_names": [
+          "Đường Trần Nhật Duật"
+        ]
+      },
+      "lane_guidance": null,
+      "events_ahead": [],
+      "off_route": {
+        "candidate": false,
+        "threshold_m": 45.0,
+        "consecutive_samples": 0,
+        "required_samples": 3
+      },
+      "rerouted": false,
+      "reroute_count": 0,
+      "reroute": {
+        "triggered": false,
+        "trigger_offset_m": null,
+        "post_reroute_offset_m": null
+      },
+      "old_route_summary": null,
+      "route": null
+    },
+    {
+      "session_id": "8300ceb6-17c8-4f23-9ea5-15e5d01970fc",
+      "matched": false,
+      "gps": {
+        "lat": 21.077393,
+        "lon": 105.82402400000001,
+        "speed_kmh": 25.0,
+        "bearing": 110.0,
+        "accuracy_m": 6.0,
+        "timestamp_ms": 1788450142770
+      },
+      "snap": {
+        "lat": 21.0758263,
+        "lon": 105.8220582,
+        "route_offset_m": 268.2,
+        "current_route_edge": {
+          "edge_index": 210,
+          "osm_way_id": 769785756,
+          "road_names": [
+            "Đường Yên Phụ"
+          ],
+          "road_name": "Đường Yên Phụ",
+          "road_class": "primary",
+          "speed_limit_kmh": 60,
+          "routing_speed_kmh": 60,
+          "lane_count": 2,
+          "from_m": 13536.8,
+          "to_m": 13550.8,
+          "source": "valhalla_planned_route_edge"
+        },
+        "network_match": null,
+        "nearest_road": {
+          "id": 901438,
+          "osm_way_id": 596293523,
+          "name": "ngách 264/17 đường Âu Cơ",
+          "highway": "residential",
+          "maxspeed_kmh": null,
+          "offset_m": 3.7
+        }
+      },
+      "progress": {
+        "distance_travelled_m": 13549.6,
+        "distance_remaining_m": 2423.4,
+        "eta_remaining_s": 169.5,
+        "percent": 84.8,
+        "arrived": false
+      },
+      "speed": {
+        "current_kmh": 25.0,
+        "limit_kmh": 60,
+        "overspeed": false,
+        "tolerance_kmh": 3.0,
+        "source": "route_speed_profile"
+      },
+      "next_maneuver": {
+        "maneuver_index": 16,
+        "instruction": "Giữ trái để đi vào Đường Trần Nhật Duật.",
+        "type": 24,
+        "distance_m": 698.1,
+        "bearing_after": 143,
+        "street_names": [
+          "Đường Trần Nhật Duật"
+        ]
+      },
+      "lane_guidance": null,
+      "events_ahead": [],
+      "off_route": {
+        "candidate": true,
+        "threshold_m": 45.0,
+        "consecutive_samples": 1,
+        "required_samples": 3
+      },
+      "rerouted": false,
+      "reroute_count": 0,
+      "reroute": {
+        "triggered": false,
+        "trigger_offset_m": null,
+        "post_reroute_offset_m": null
+      },
+      "old_route_summary": null,
+      "route": null
+    },
+    {
+      "session_id": "8300ceb6-17c8-4f23-9ea5-15e5d01970fc",
+      "matched": false,
+      "gps": {
+        "lat": 21.077393,
+        "lon": 105.82402400000001,
+        "speed_kmh": 25.0,
+        "bearing": 110.0,
+        "accuracy_m": 6.0,
+        "timestamp_ms": 1788450152770
+      },
+      "snap": {
+        "lat": 21.0758263,
+        "lon": 105.8220582,
+        "route_offset_m": 268.2,
+        "current_route_edge": {
+          "edge_index": 210,
+          "osm_way_id": 769785756,
+          "road_names": [
+            "Đường Yên Phụ"
+          ],
+          "road_name": "Đường Yên Phụ",
+          "road_class": "primary",
+          "speed_limit_kmh": 60,
+          "routing_speed_kmh": 60,
+          "lane_count": 2,
+          "from_m": 13536.8,
+          "to_m": 13550.8,
+          "source": "valhalla_planned_route_edge"
+        },
+        "network_match": {
+          "type": "matched",
+          "lat": 21.077411,
+          "lon": 105.824053,
+          "distance_from_gps_m": 3.678173,
+          "distance_along_edge": 0.509081,
+          "edge_index": 0,
+          "osm_way_id": 596293523,
+          "road_names": [
+            "ngách 264/17 đường Âu Cơ"
+          ],
+          "speed_limit_kmh": null,
+          "lane_count": 1,
+          "search_radius_m": 20.0,
+          "matched_points": 6,
+          "edges": 1,
+          "selected_history_offset": 0
+        },
+        "nearest_road": {
+          "id": 901438,
+          "osm_way_id": 596293523,
+          "name": "ngách 264/17 đường Âu Cơ",
+          "highway": "residential",
+          "maxspeed_kmh": null,
+          "offset_m": 3.7
+        }
+      },
+      "progress": {
+        "distance_travelled_m": 13549.6,
+        "distance_remaining_m": 2423.4,
+        "eta_remaining_s": 169.5,
+        "percent": 84.8,
+        "arrived": false
+      },
+      "speed": {
+        "current_kmh": 25.0,
+        "limit_kmh": 60,
+        "overspeed": false,
+        "tolerance_kmh": 3.0,
+        "source": "route_speed_profile"
+      },
+      "next_maneuver": {
+        "maneuver_index": 16,
+        "instruction": "Giữ trái để đi vào Đường Trần Nhật Duật.",
+        "type": 24,
+        "distance_m": 698.1,
+        "bearing_after": 143,
+        "street_names": [
+          "Đường Trần Nhật Duật"
+        ]
+      },
+      "lane_guidance": null,
+      "events_ahead": [],
+      "off_route": {
+        "candidate": true,
+        "threshold_m": 45.0,
+        "consecutive_samples": 2,
+        "required_samples": 3
+      },
+      "rerouted": false,
+      "reroute_count": 0,
+      "reroute": {
+        "triggered": false,
+        "trigger_offset_m": null,
+        "post_reroute_offset_m": null
+      },
+      "old_route_summary": null,
+      "route": null
+    },
+    {
+      "session_id": "8300ceb6-17c8-4f23-9ea5-15e5d01970fc",
+      "matched": true,
+      "gps": {
+        "lat": 21.077393,
+        "lon": 105.82402400000001,
+        "speed_kmh": 25.0,
+        "bearing": 110.0,
+        "accuracy_m": 6.0,
+        "timestamp_ms": 1788450162770
+      },
+      "snap": {
+        "lat": 21.077412,
+        "lon": 105.824053,
+        "route_offset_m": 3.7,
+        "current_route_edge": {
+          "edge_index": 0,
+          "osm_way_id": 596293523,
+          "road_names": [
+            "ngách 264/17 đường Âu Cơ"
+          ],
+          "road_name": "ngách 264/17 đường Âu Cơ",
+          "road_class": "residential",
+          "speed_limit_kmh": null,
+          "routing_speed_kmh": 30,
+          "lane_count": 1,
+          "from_m": 0.0,
+          "to_m": 35.0,
+          "source": "valhalla_planned_route_edge"
+        },
+        "network_match": {
+          "type": "matched",
+          "lat": 21.077411,
+          "lon": 105.824053,
+          "distance_from_gps_m": 3.678173,
+          "distance_along_edge": 0.509081,
+          "edge_index": 0,
+          "osm_way_id": 596293523,
+          "road_names": [
+            "ngách 264/17 đường Âu Cơ"
+          ],
+          "speed_limit_kmh": null,
+          "lane_count": 1,
+          "search_radius_m": 20.0,
+          "matched_points": 6,
+          "edges": 1,
+          "selected_history_offset": 0
+        },
+        "nearest_road": {
+          "id": 901438,
+          "osm_way_id": 596293523,
+          "name": "ngách 264/17 đường Âu Cơ",
+          "highway": "residential",
+          "maxspeed_kmh": null,
+          "offset_m": 3.7
+        }
+      },
+      "progress": {
+        "distance_travelled_m": 0.0,
+        "distance_remaining_m": 7756.0,
+        "eta_remaining_s": 551.9,
+        "percent": 0.0,
+        "arrived": false
+      },
+      "speed": {
+        "current_kmh": 25.0,
+        "limit_kmh": null,
+        "overspeed": false,
+        "tolerance_kmh": 3.0,
+        "source": null
+      },
+      "next_maneuver": {
+        "maneuver_index": 0,
+        "instruction": "Lái về phía tây bắc trên ngách 264/17 đường Âu Cơ.",
+        "type": 1,
+        "distance_m": 0.0,
+        "bearing_after": 326,
+        "street_names": [
+          "ngách 264/17 đường Âu Cơ"
+        ]
+      },
+      "lane_guidance": null,
+      "events_ahead": [],
+      "off_route": {
+        "candidate": false,
+        "threshold_m": 45.0,
+        "consecutive_samples": 0,
+        "required_samples": 3
+      },
+      "rerouted": true,
+      "reroute_count": 1,
+      "reroute": {
+        "triggered": true,
+        "trigger_offset_m": 268.2,
+        "post_reroute_offset_m": 3.7
+      },
+      "old_route_summary": {
+        "distance_m": 15973.0,
+        "duration_s": 1117.3
+      },
+      "route": {
+        "mode": "motorcycle",
+        "costing": "motorcycle",
+        "summary": {
+          "distance_m": 7756.0,
+          "duration_s": 551.9
+        },
+        "shape": {
+          "format": "polyline6",
+          "encoded": "gymeg@ir~yhEyHdFcFbCpMtZrA~BbEpIjEzL~AxC`GnNjKzZd@zAR`BD`@Ej@Q`Cc@fJExJDv@`D~GtWsWvUyUvBaCxBgC|BfCx@fAbCtDnBcCjJaLrIkLrCoD|PmVnGkJb[}a@rFqHzAqBnAaB~ReZxSoYnFwGjIuHvLwIpGuDdKyFrJmD~SyGjYmD`Ho@fDClGM|HEvd@UxeBmCp@@jJ}AzDcArBi@ZKnBc@lG}BZK~FqCrHeFlRuMjU{PzQaNfo@uf@~v@il@x^{XnD{CvBqCjAqBx@{Bp@eDd@mDLaC`@}NdA}c@RcIh@cHv@wFfAeGpBuHfAuDvA}CxDmH`BcBjD}DhEyCxBuAdBw@hFkAzT{Fpb@gKpFoAz`A}VlNgDlDiAdNiE\\ITGjHkCtEcChGuDtAaAdc@w]fQ_KhGuDr[kOxJqFfGqFpBcCtGaHvQaQ|CeCpRoKfh@mU~^iQjNaIhHmDvC{AlKeF~ImEbHcDjL{ElE{Bp_@wPfh@_V~\\yOv_@gQpFeCnHcDnF{BlEuCzDgCpBqAjF_EbE}CxDiDbDuDbE_ElAkAx@u@~@{@vGeGnS}UtFcGzNgQrKkL|L{KrEoCdIeErDkBzBmAdJkEjCgAbQ{JbKeKhAiAjOiPpY_[rJsJfGcGdDcDx_@u[hg@ed@`RsQzSySfGeG|FyF~\\m]nO_Q~JsL|BqCjKkN`PmV`DcF`OwThQuWrSq[`C}CxC_DxIeH~G_GbDkCfLcJby@{m@~YaTbAs@fE{Cp@e@p@e@nCgCdJqJtDsEdB{B`\\_a@`IgJxBgCxDgEnJgK\\]hGwG|MwNb@g@zHyHdFiGtAkAvEqCtEaElEyDbE}ClNsKdC{BvFsEfCeCrBgBfHoGng@_b@dYuUfS_P~GgFjDiCpJmIxFwEdHgEjJwH`McJzM}HpGeCxHqBrIiAhBIbBY~Bo@jC_AxBwA~@aA|DmE|CqDfDsDfDkCxEiCpF}BrMuFrUoLlhAeb@zB}@xFvXnUd|@nd@y@bGK~Bm@j]aIxc@kKrA[ziAeZnEmAnEuAlcAkTdFyAbCsB`Ay@h@Lh@?h@OjCXhBXzB`@|OnDg@fJoFnt@oHraAi@~H{P{AaPmAmUgB_PsAZuDHoA"
+        },
+        "maneuvers": [
+          {
+            "type": 1,
+            "instruction": "Lái về phía tây bắc trên ngách 264/17 đường Âu Cơ.",
+            "verbal_succinct_transition_instruction": "Lái về phía tây bắc. Rồi Rẽ trái vào Ngõ 374 Đường Âu Cơ.",
+            "verbal_pre_transition_instruction": "Lái về phía tây bắc trên ngách 264/17 đường Âu Cơ. Rồi Rẽ trái vào Ngõ 374 Đường Âu Cơ.",
+            "verbal_post_transition_instruction": "Tiếp tục đi thêm 40 mét.",
+            "street_names": [
+              "ngách 264/17 đường Âu Cơ"
+            ],
+            "bearing_after": 326,
+            "time": 4.276,
+            "length": 0.035,
+            "cost": 4.597,
+            "begin_shape_index": 0,
+            "end_shape_index": 2,
+            "verbal_multi_cue": true,
+            "travel_mode": "drive",
+            "travel_type": "motorcycle",
+            "leg_index": 0
+          },
+          {
+            "type": 15,
+            "instruction": "Rẽ trái vào Ngõ 374 Đường Âu Cơ.",
+            "verbal_transition_alert_instruction": "Rẽ trái vào Ngõ 374 Đường Âu Cơ.",
+            "verbal_succinct_transition_instruction": "Rẽ trái.",
+            "verbal_pre_transition_instruction": "Rẽ trái vào Ngõ 374 Đường Âu Cơ.",
+            "verbal_post_transition_instruction": "Tiếp tục đi thêm 300 mét.",
+            "street_names": [
+              "Ngõ 374 Đường Âu Cơ"
+            ],
+            "bearing_before": 331,
+            "bearing_after": 241,
+            "time": 35.821,
+            "length": 0.278,
+            "cost": 69.926,
+            "begin_shape_index": 2,
+            "end_shape_index": 18,
+            "travel_mode": "drive",
+            "travel_type": "motorcycle",
+            "leg_index": 0
+          },
+          {
+            "type": 15,
+            "instruction": "Rẽ trái vào Đường Âu Cơ.",
+            "verbal_transition_alert_instruction": "Rẽ trái vào Đường Âu Cơ.",
+            "verbal_succinct_transition_instruction": "Rẽ trái. Rồi Rẽ phải để đi vào đoạn đường nối.",
+            "verbal_pre_transition_instruction": "Rẽ trái vào Đường Âu Cơ. Rồi Rẽ phải để đi vào đoạn đường nối.",
+            "verbal_post_transition_instruction": "Tiếp tục đi thêm 100 mét.",
+            "street_names": [
+              "Đường Âu Cơ"
+            ],
+            "bearing_before": 239,
+            "bearing_after": 137,
+            "time": 15.77,
+            "length": 0.136,
+            "cost": 29.392,
+            "begin_shape_index": 18,
+            "end_shape_index": 22,
+            "verbal_multi_cue": true,
+            "travel_mode": "drive",
+            "travel_type": "motorcycle",
+            "leg_index": 0
+          },
+          {
+            "type": 18,
+            "instruction": "Rẽ phải để đi vào đoạn đường nối.",
+            "verbal_transition_alert_instruction": "Rẽ phải để đi vào đoạn đường nối.",
+            "verbal_pre_transition_instruction": "Rẽ phải để đi vào đoạn đường nối. Rồi Rẽ trái vào Đường Âu Cơ.",
+            "bearing_before": 134,
+            "bearing_after": 225,
+            "time": 7.12,
+            "length": 0.027,
+            "cost": 43.301,
+            "begin_shape_index": 22,
+            "end_shape_index": 25,
+            "verbal_multi_cue": true,
+            "travel_mode": "drive",
+            "travel_type": "motorcycle",
+            "leg_index": 0
+          },
+          {
+            "type": 15,
+            "instruction": "Rẽ trái vào Đường Âu Cơ.",
+            "verbal_transition_alert_instruction": "Rẽ trái vào Đường Âu Cơ.",
+            "verbal_succinct_transition_instruction": "Rẽ trái.",
+            "verbal_pre_transition_instruction": "Rẽ trái vào Đường Âu Cơ.",
+            "verbal_post_transition_instruction": "Tiếp tục đi thêm 1 ki-lô-mét.",
+            "street_names": [
+              "Đường Âu Cơ"
+            ],
+            "bearing_before": 231,
+            "bearing_after": 132,
+            "time": 63.516,
+            "length": 1.003,
+            "cost": 102.493,
+            "begin_shape_index": 25,
+            "end_shape_index": 60,
+            "travel_mode": "drive",
+            "travel_type": "motorcycle",
+            "leg_index": 0
+          },
+          {
+            "type": 24,
+            "instruction": "Giữ trái để tiếp tục đi trên Đường Âu Cơ.",
+            "verbal_transition_alert_instruction": "Giữ trái để tiếp tục đi trên Đường Âu Cơ.",
+            "verbal_pre_transition_instruction": "Giữ trái để tiếp tục đi trên Đường Âu Cơ.",
+            "verbal_post_transition_instruction": "Tiếp tục đi thêm 1,5 ki-lô-mét.",
+            "street_names": [
+              "Đường Âu Cơ"
+            ],
+            "bearing_before": 152,
+            "bearing_after": 145,
+            "time": 86.222,
+            "length": 1.401,
+            "cost": 108.143,
+            "begin_shape_index": 60,
+            "end_shape_index": 109,
+            "travel_mode": "drive",
+            "travel_type": "motorcycle",
+            "leg_index": 0
+          },
+          {
+            "type": 26,
+            "instruction": "Đi vào vòng xuyến và rẽ ra tại lối rẽ thứ 1 vào Đường Nghi Tàm.",
+            "verbal_transition_alert_instruction": "Đi vào vòng xuyến và rẽ ra tại lối rẽ thứ 1 vào Đường Nghi Tàm.",
+            "verbal_succinct_transition_instruction": "Đi vào vòng xuyến và rẽ ra tại lối rẽ thứ 1.",
+            "verbal_pre_transition_instruction": "Đi vào vòng xuyến và rẽ ra tại lối rẽ thứ 1 vào Đường Nghi Tàm.",
+            "bearing_before": 139,
+            "bearing_after": 133,
+            "time": 0.551,
+            "length": 0.009,
+            "cost": 5.566,
+            "begin_shape_index": 109,
+            "end_shape_index": 110,
+            "roundabout_exit_count": 1,
+            "travel_mode": "drive",
+            "travel_type": "motorcycle",
+            "leg_index": 0
+          },
+          {
+            "type": 27,
+            "instruction": "Rẽ ra khỏi vòng xuyến vào Đường Nghi Tàm.",
+            "verbal_succinct_transition_instruction": "Rẽ ra khỏi vòng xuyến.",
+            "verbal_pre_transition_instruction": "Rẽ ra khỏi vòng xuyến vào Đường Nghi Tàm.",
+            "verbal_post_transition_instruction": "Tiếp tục đi thêm 3 ki-lô-mét.",
+            "street_names": [
+              "Đường Nghi Tàm"
+            ],
+            "bearing_before": 133,
+            "bearing_after": 136,
+            "time": 198.344,
+            "length": 3.158,
+            "cost": 277.316,
+            "begin_shape_index": 110,
+            "end_shape_index": 220,
+            "travel_mode": "drive",
+            "travel_type": "motorcycle",
+            "leg_index": 0
+          },
+          {
+            "type": 24,
+            "instruction": "Giữ trái để đi vào Đường Trần Nhật Duật.",
+            "verbal_transition_alert_instruction": "Giữ trái để đi vào Đường Trần Nhật Duật.",
+            "verbal_pre_transition_instruction": "Giữ trái để đi vào Đường Trần Nhật Duật. Rồi Giữ bên phải về phía Cầu Chương Dương.",
+            "verbal_post_transition_instruction": "Tiếp tục đi thêm 60 mét.",
+            "street_names": [
+              "Đường Trần Nhật Duật"
+            ],
+            "bearing_before": 143,
+            "bearing_after": 143,
+            "time": 3.44,
+            "length": 0.057,
+            "cost": 3.932,
+            "begin_shape_index": 220,
+            "end_shape_index": 223,
+            "verbal_multi_cue": true,
+            "travel_mode": "drive",
+            "travel_type": "motorcycle",
+            "leg_index": 0
+          },
+          {
+            "type": 9,
+            "instruction": "Giữ bên phải về phía Cầu Chương Dương.",
+            "verbal_transition_alert_instruction": "Giữ bên phải về phía Cầu Chương Dương.",
+            "verbal_succinct_transition_instruction": "Giữ bên phải về phía Cầu Chương Dương. Rồi Giữ bên phải về phía Trần Quang Khải.",
+            "verbal_pre_transition_instruction": "Giữ bên phải về phía Cầu Chương Dương. Rồi Giữ bên phải về phía Trần Quang Khải.",
+            "verbal_post_transition_instruction": "Tiếp tục đi thêm 200 mét.",
+            "street_names": [
+              "Vòng xoay Cầu Chương Dương"
+            ],
+            "bearing_before": 141,
+            "bearing_after": 166,
+            "time": 8.702,
+            "length": 0.203,
+            "cost": 16.425,
+            "begin_shape_index": 223,
+            "end_shape_index": 236,
+            "sign": {},
+            "verbal_multi_cue": true,
+            "travel_mode": "drive",
+            "travel_type": "motorcycle",
+            "leg_index": 0
+          },
+          {
+            "type": 9,
+            "instruction": "Giữ bên phải về phía Trần Quang Khải.",
+            "verbal_transition_alert_instruction": "Giữ bên phải về phía Trần Quang Khải.",
+            "verbal_succinct_transition_instruction": "Giữ bên phải về phía Trần Quang Khải.",
+            "verbal_pre_transition_instruction": "Giữ bên phải về phía Trần Quang Khải.",
+            "verbal_post_transition_instruction": "Tiếp tục đi thêm 300 mét.",
+            "street_names": [
+              "Đường Trần Quang Khải"
+            ],
+            "bearing_before": 148,
+            "bearing_after": 156,
+            "time": 15.116,
+            "length": 0.308,
+            "cost": 27.333,
+            "begin_shape_index": 236,
+            "end_shape_index": 246,
+            "sign": {},
+            "travel_mode": "drive",
+            "travel_type": "motorcycle",
+            "leg_index": 0
+          },
+          {
+            "type": 10,
+            "instruction": "Rẽ phải vào Phố Hàng Thùng.",
+            "verbal_transition_alert_instruction": "Rẽ phải vào Phố Hàng Thùng.",
+            "verbal_succinct_transition_instruction": "Rẽ phải. Rồi Rẽ trái vào Phố Nguyễn Hữu Huân.",
+            "verbal_pre_transition_instruction": "Rẽ phải vào Phố Hàng Thùng. Rồi Rẽ trái vào Phố Nguyễn Hữu Huân.",
+            "verbal_post_transition_instruction": "Tiếp tục đi thêm 200 mét.",
+            "street_names": [
+              "Phố Hàng Thùng"
+            ],
+            "bearing_before": 156,
+            "bearing_after": 252,
+            "time": 17.121,
+            "length": 0.154,
+            "cost": 36.228,
+            "begin_shape_index": 246,
+            "end_shape_index": 248,
+            "verbal_multi_cue": true,
+            "travel_mode": "drive",
+            "travel_type": "motorcycle",
+            "leg_index": 0
+          },
+          {
+            "type": 15,
+            "instruction": "Rẽ trái vào Phố Nguyễn Hữu Huân.",
+            "verbal_transition_alert_instruction": "Rẽ trái vào Phố Nguyễn Hữu Huân.",
+            "verbal_succinct_transition_instruction": "Rẽ trái.",
+            "verbal_pre_transition_instruction": "Rẽ trái vào Phố Nguyễn Hữu Huân.",
+            "verbal_post_transition_instruction": "Tiếp tục đi thêm 500 mét.",
+            "street_names": [
+              "Phố Nguyễn Hữu Huân"
+            ],
+            "bearing_before": 248,
+            "bearing_after": 177,
+            "time": 33.151,
+            "length": 0.539,
+            "cost": 81.599,
+            "begin_shape_index": 248,
+            "end_shape_index": 261,
+            "travel_mode": "drive",
+            "travel_type": "motorcycle",
+            "leg_index": 0
+          },
+          {
+            "type": 26,
+            "instruction": "Đi vào vòng xuyến và rẽ ra tại lối rẽ thứ 2 vào Phố Ngô Quyền.",
+            "verbal_transition_alert_instruction": "Đi vào vòng xuyến và rẽ ra tại lối rẽ thứ 2 vào Phố Ngô Quyền.",
+            "verbal_succinct_transition_instruction": "Đi vào vòng xuyến và rẽ ra tại lối rẽ thứ 2.",
+            "verbal_pre_transition_instruction": "Đi vào vòng xuyến và rẽ ra tại lối rẽ thứ 2 vào Phố Ngô Quyền.",
+            "bearing_before": 147,
+            "bearing_after": 179,
+            "time": 1.466,
+            "length": 0.007,
+            "cost": 17.68,
+            "begin_shape_index": 261,
+            "end_shape_index": 264,
+            "roundabout_exit_count": 2,
+            "travel_mode": "drive",
+            "travel_type": "motorcycle",
+            "leg_index": 0
+          },
+          {
+            "type": 27,
+            "instruction": "Rẽ ra khỏi vòng xuyến vào Phố Ngô Quyền.",
+            "verbal_succinct_transition_instruction": "Rẽ ra khỏi vòng xuyến. Rồi Rẽ phải vào Phố Lê Thạch.",
+            "verbal_pre_transition_instruction": "Rẽ ra khỏi vòng xuyến vào Phố Ngô Quyền. Rồi Rẽ phải vào Phố Lê Thạch.",
+            "verbal_post_transition_instruction": "Tiếp tục đi thêm 50 mét.",
+            "street_names": [
+              "Phố Ngô Quyền"
+            ],
+            "bearing_before": 179,
+            "bearing_after": 192,
+            "time": 4.838,
+            "length": 0.053,
+            "cost": 14.804,
+            "begin_shape_index": 264,
+            "end_shape_index": 268,
+            "verbal_multi_cue": true,
+            "travel_mode": "drive",
+            "travel_type": "motorcycle",
+            "leg_index": 0
+          },
+          {
+            "type": 10,
+            "instruction": "Rẽ phải vào Phố Lê Thạch.",
+            "verbal_transition_alert_instruction": "Rẽ phải vào Phố Lê Thạch.",
+            "verbal_succinct_transition_instruction": "Rẽ phải.",
+            "verbal_pre_transition_instruction": "Rẽ phải vào Phố Lê Thạch.",
+            "verbal_post_transition_instruction": "Tiếp tục đi thêm 200 mét.",
+            "street_names": [
+              "Phố Lê Thạch"
+            ],
+            "bearing_before": 197,
+            "bearing_after": 277,
+            "time": 32.664,
+            "length": 0.238,
+            "cost": 63.757,
+            "begin_shape_index": 268,
+            "end_shape_index": 272,
+            "has_time_restrictions": true,
+            "travel_mode": "drive",
+            "travel_type": "motorcycle",
+            "leg_index": 0
+          },
+          {
+            "type": 10,
+            "instruction": "Rẽ phải vào Phố Đinh Tiên Hoàng.",
+            "verbal_transition_alert_instruction": "Rẽ phải vào Phố Đinh Tiên Hoàng.",
+            "verbal_succinct_transition_instruction": "Rẽ phải. Rồi, trong 100 mét nữa, Rẽ phải.",
+            "verbal_pre_transition_instruction": "Rẽ phải vào Phố Đinh Tiên Hoàng. Rồi, trong 100 mét nữa, Rẽ phải.",
+            "verbal_post_transition_instruction": "Tiếp tục đi thêm 100 mét.",
+            "street_names": [
+              "Phố Đinh Tiên Hoàng"
+            ],
+            "bearing_before": 278,
+            "bearing_after": 9,
+            "time": 13.337,
+            "length": 0.134,
+            "cost": 59.246,
+            "begin_shape_index": 272,
+            "end_shape_index": 276,
+            "has_time_restrictions": true,
+            "verbal_multi_cue": true,
+            "travel_mode": "drive",
+            "travel_type": "motorcycle",
+            "leg_index": 0
+          },
+          {
+            "type": 10,
+            "instruction": "Rẽ phải.",
+            "verbal_transition_alert_instruction": "Rẽ phải.",
+            "verbal_succinct_transition_instruction": "Rẽ phải. Rồi Bạn sẽ tới nơi.",
+            "verbal_pre_transition_instruction": "Rẽ phải. Rồi Bạn sẽ tới nơi.",
+            "verbal_post_transition_instruction": "Tiếp tục đi thêm 10 mét.",
+            "bearing_before": 8,
+            "bearing_after": 99,
+            "time": 10.452,
+            "length": 0.014,
+            "cost": 624.921,
+            "begin_shape_index": 276,
+            "end_shape_index": 278,
+            "verbal_multi_cue": true,
+            "travel_mode": "drive",
+            "travel_type": "motorcycle",
+            "leg_index": 0
+          },
+          {
+            "type": 4,
+            "instruction": "Bạn đã tới nơi.",
+            "verbal_transition_alert_instruction": "Bạn sẽ tới nơi.",
+            "verbal_pre_transition_instruction": "Bạn đã tới nơi.",
+            "bearing_before": 98,
+            "time": 0.0,
+            "length": 0.0,
+            "cost": 0.0,
+            "begin_shape_index": 278,
+            "end_shape_index": 278,
+            "travel_mode": "drive",
+            "travel_type": "motorcycle",
+            "leg_index": 0
+          }
+        ],
+        "lane_guidance": [],
+        "speed_limits": [
+          {
+            "distance_from_start_m": 477.4,
+            "maxspeed_kmh": 60,
+            "road_name": "Đường Âu Cơ",
+            "road_class": "primary"
+          },
+          {
+            "distance_from_start_m": 3767.9,
+            "maxspeed_kmh": 50,
+            "road_name": "Đường Nghi Tàm",
+            "road_class": "primary"
+          },
+          {
+            "distance_from_start_m": 3934.0,
+            "maxspeed_kmh": 60,
+            "road_name": "Đường Nghi Tàm",
+            "road_class": "primary"
+          },
+          {
+            "distance_from_start_m": 6270.9,
+            "maxspeed_kmh": 60,
+            "road_name": "Vòng xoay Cầu Chương Dương",
+            "road_class": "primary"
+          },
+          {
+            "distance_from_start_m": 6469.0,
+            "maxspeed_kmh": 60,
+            "road_name": "Đường Trần Quang Khải",
+            "road_class": "primary"
+          },
+          {
+            "distance_from_start_m": 6620.1,
+            "maxspeed_kmh": 50,
+            "road_name": "Phố Hàng Thùng",
+            "road_class": "tertiary"
+          },
+          {
+            "distance_from_start_m": 6774.2,
+            "maxspeed_kmh": 60,
+            "road_name": "Phố Nguyễn Hữu Huân",
+            "road_class": "tertiary"
+          },
+          {
+            "distance_from_start_m": 7611.9,
+            "maxspeed_kmh": 60,
+            "road_name": "Phố Đinh Tiên Hoàng",
+            "road_class": "secondary"
+          }
+        ],
+        "speed_profile": [
+          {
+            "from_m": 0.0,
+            "to_m": 477.4,
+            "maxspeed_kmh": null,
+            "road_name": "ngách 264/17 đường Âu Cơ",
+            "road_class": "residential",
+            "way_ids": [
+              596293523,
+              704697875,
+              28436576,
+              596706471,
+              704701681,
+              704701680
+            ]
+          },
+          {
+            "from_m": 477.4,
+            "to_m": 3767.9,
+            "maxspeed_kmh": 60,
+            "road_name": "Đường Âu Cơ",
+            "road_class": "primary",
+            "way_ids": [
+              148202944,
+              1066898834,
+              1390995634,
+              1107922961,
+              702520301,
+              1157900530,
+              1323347417,
+              1358961193,
+              1066898835,
+              645816297,
+              1374912737,
+              709280419,
+              702501612,
+              702540137,
+              702540135,
+              1259558375,
+              27989899,
+              1259558376,
+              702492622
+            ]
+          },
+          {
+            "from_m": 3767.9,
+            "to_m": 3934.0,
+            "maxspeed_kmh": 50,
+            "road_name": "Đường Nghi Tàm",
+            "road_class": "primary",
+            "way_ids": [
+              645816295
+            ]
+          },
+          {
+            "from_m": 3934.0,
+            "to_m": 6108.7,
+            "maxspeed_kmh": 60,
+            "road_name": "Đường Nghi Tàm",
+            "road_class": "primary",
+            "way_ids": [
+              702492618,
+              701436417,
+              962493752,
+              701380294,
+              701441995,
+              701441996,
+              701380293,
+              701452890,
+              701452889,
+              37555725,
+              1287255416,
+              769785756,
+              769777576,
+              769777581,
+              703199103,
+              701454824,
+              769777575,
+              703199102,
+              701454823,
+              703199100,
+              1203971796,
+              292907006,
+              702469511,
+              702469512,
+              1374192213,
+              1230498759,
+              943964875
+            ]
+          },
+          {
+            "from_m": 6108.7,
+            "to_m": 6270.9,
+            "maxspeed_kmh": null,
+            "road_name": "Hướng đi cầu Chương Dương",
+            "road_class": "primary",
+            "way_ids": [
+              965574228,
+              10231922
+            ]
+          },
+          {
+            "from_m": 6270.9,
+            "to_m": 6311.9,
+            "maxspeed_kmh": 60,
+            "road_name": "Vòng xoay Cầu Chương Dương",
+            "road_class": "primary",
+            "way_ids": [
+              618377256
+            ]
+          },
+          {
+            "from_m": 6311.9,
+            "to_m": 6469.0,
+            "maxspeed_kmh": null,
+            "road_name": "Hướng đi Trần Quang Khải",
+            "road_class": "primary",
+            "way_ids": [
+              10231816
+            ]
+          },
+          {
+            "from_m": 6469.0,
+            "to_m": 6620.1,
+            "maxspeed_kmh": 60,
+            "road_name": "Đường Trần Quang Khải",
+            "road_class": "primary",
+            "way_ids": [
+              1257405352
+            ]
+          },
+          {
+            "from_m": 6620.1,
+            "to_m": 6774.2,
+            "maxspeed_kmh": 50,
+            "road_name": "Phố Hàng Thùng",
+            "road_class": "tertiary",
+            "way_ids": [
+              1346101677,
+              1346102291
+            ]
+          },
+          {
+            "from_m": 6774.2,
+            "to_m": 7313.7,
+            "maxspeed_kmh": 60,
+            "road_name": "Phố Nguyễn Hữu Huân",
+            "road_class": "tertiary",
+            "way_ids": [
+              703214348,
+              11705879,
+              605231624
+            ]
+          },
+          {
+            "from_m": 7313.7,
+            "to_m": 7611.9,
+            "maxspeed_kmh": null,
+            "road_name": null,
+            "road_class": "tertiary",
+            "way_ids": [
+              1417556881,
+              605231047,
+              28187498
+            ]
+          },
+          {
+            "from_m": 7611.9,
+            "to_m": 7746.0,
+            "maxspeed_kmh": 60,
+            "road_name": "Phố Đinh Tiên Hoàng",
+            "road_class": "secondary",
+            "way_ids": [
+              599200595,
+              965041066
+            ]
+          },
+          {
+            "from_m": 7746.0,
+            "to_m": 7756.0,
+            "maxspeed_kmh": null,
+            "road_name": null,
+            "road_class": "service_other",
+            "way_ids": [
+              1221568398
+            ]
+          }
+        ],
+        "events": [],
+        "route_edges": {
+          "count": 137,
+          "unique_osm_way_ids": 69
+        },
+        "coverage": {
+          "speed_limit_percent": 85.8,
+          "lane_guidance_count": 0,
+          "event_count": 0,
+          "lane_guidance": "Exact route OSM way IDs + own OSM turn/change/destination lane tags",
+          "traffic_signs": "Own PostGIS seed/verified data restricted to route OSM ways",
+          "cameras": "Own PostGIS seed/verified data restricted to route OSM ways"
+        }
+      }
+    }
+  ],
+  "final_status": {
+    "session_id": "8300ceb6-17c8-4f23-9ea5-15e5d01970fc",
+    "mode": "motorcycle",
+    "created_at": 1788450082.7686558,
+    "last_update_at": 1788450085.8051724,
+    "reroute_count": 1,
+    "off_route_streak": 0,
+    "progress_m": 0.0,
+    "route_summary": {
+      "distance_m": 7756.0,
+      "duration_s": 551.9
+    },
+    "destination": {
+      "lat": 21.0285,
+      "lon": 105.8542
+    }
+  },
+  "reroute_triggered": true,
+  "route_edge_checkpoints_ok": 6
+}

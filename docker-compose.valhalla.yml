@@ -1,0 +1,9 @@
+services:
+  valhalla:
+    image: ghcr.io/valhalla/valhalla:3.8.3
+    command: ["valhalla_service", "/custom_files/valhalla.json", "2"]
+    ports:
+      - "8002:8002"
+    volumes:
+      - ./data/valhalla:/custom_files:ro
+    restart: unless-stopped
