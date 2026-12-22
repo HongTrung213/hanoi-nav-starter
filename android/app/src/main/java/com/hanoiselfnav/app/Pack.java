@@ -18,16 +18,20 @@ import java.nio.charset.StandardCharsets;
 final class Pack {
     interface Progress { void at(int percent); }
 
-    private static final String[] FILES = {"hanoi.nav", "hanoi.mbtiles", "places.db", "style.json"};
+    private static final String[] FILES = {"hanoi.nav", "hanoi.mbtiles", "places.db", "style-light.json", "style-dark.json"};
 
     final RoadGraph graph;
     final Places places;
-    final String style;
+    private final File dir;
 
     private Pack(File dir) throws IOException {
         graph = new RoadGraph(new File(dir, "hanoi.nav"));
         places = new Places(new File(dir, "places.db"));
-        style = new String(read(new java.io.FileInputStream(new File(dir, "style.json"))), StandardCharsets.UTF_8)
+        this.dir = dir;
+    }
+
+    String style(boolean dark) throws IOException {
+        return new String(read(new java.io.FileInputStream(new File(dir, dark ? "style-dark.json" : "style-light.json"))), StandardCharsets.UTF_8)
                 .replace("{pack}", dir.getAbsolutePath());
     }
 

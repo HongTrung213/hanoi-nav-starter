@@ -63,3 +63,37 @@ CREATE INDEX IF NOT EXISTS idx_road_highway ON road_segment(highway);
 CREATE TABLE IF NOT EXISTS basemap.build (id text NOT NULL);
 TRUNCATE basemap.build;
 INSERT INTO basemap.build VALUES (to_char(now(), 'YYYYMMDDHH24MISS'));
+
+-- Close-up details for the map, worked out once here so tiles stay fast.
+DROP TABLE IF EXISTS basemap.tree, basemap.crossing, basemap.transit_line;
+CREATE TABLE basemap.tree AS  -- crowns as small eight-sided shapes, drawn in 3D
+  SELECT ST_Buffer(p, 2.2 + (abs(hashtext(ST_AsText(p))) % 10) / 8.0, 2)::geometry(Polygon,3857) AS geom,
+         5 + abs(hashtext(ST_AsText(p))) % 5 AS height
+  FROM (SELECT geom AS p FROM basemap.detail WHERE kind = 'tree'
+        UNION ALL
+        SELECT (ST_DumpPoints(ST_LineInterpolatePoints(geom, LEAST(1, 9 / GREATEST(ST_Length(geom), 9))))).geom
+        FROM basemap.detail WHERE kind = 'tree_row') t;
+CREATE INDEX ON basemap.tree USING gist (geom);
+
+CREATE TABLE basemap.crossing AS  -- zebra crossings turned to lie across their road
+  SELECT c.geom, r.highway AS class, degrees(ST_Azimuth(a.p, b.p))::int AS bearing
+  FROM (SELECT geom, ST_Transform(geom, 4326) AS g FROM basemap.detail WHERE kind = 'crossing') c
+  CROSS JOIN LATERAL (
+    SELECT highway, geom, ST_LineLocatePoint(geom, c.g) AS at FROM road_segment
+    WHERE ST_DWithin(geom, c.g, 0.00003) AND highway NOT IN ('footway','path','steps','pedestrian','cycleway','construction','proposed')
+    ORDER BY geom <-> c.g LIMIT 1) r
+  CROSS JOIN LATERAL (SELECT ST_Transform(ST_LineInterpolatePoint(r.geom, GREATEST(0, r.at - 0.02)), 3857) AS p) a
+  CROSS JOIN LATERAL (SELECT ST_Transform(ST_LineInterpolatePoint(r.geom, LEAST(1, r.at + 0.02)), 3857) AS p) b
+  WHERE ST_Azimuth(a.p, b.p) IS NOT NULL;
+CREATE INDEX ON basemap.crossing USING gist (geom);
+
+CREATE TABLE basemap.transit_line AS
+  SELECT 'bus'::text AS kind, w.refs, NULL::text AS colour, ST_Transform(r.geom, 3857)::geometry(LineString,3857) AS geom
+  FROM (SELECT way_id, string_agg(DISTINCT ref, ', ' ORDER BY ref) AS refs FROM basemap.route_way WHERE kind = 'bus' GROUP BY 1) w
+  JOIN road_segment r ON r.osm_way_id = w.way_id
+  UNION ALL
+  SELECT 'metro', w.refs, w.colour, l.geom::geometry(LineString,3857)
+  FROM (SELECT way_id, string_agg(DISTINCT ref, ', ' ORDER BY ref) AS refs, min(colour) AS colour FROM basemap.route_way WHERE kind = 'metro' GROUP BY 1) w
+  JOIN basemap.line l ON l.way_id = w.way_id;
+CREATE INDEX ON basemap.transit_line USING gist (geom);
+CREATE INDEX ON basemap.detail (kind);

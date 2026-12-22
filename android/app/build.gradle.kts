@@ -10,20 +10,20 @@ android {
         applicationId = "com.hanoiselfnav.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "0.13.1"
+        versionCode = 15
+        versionName = "0.14.0"
     }
 
-    // Compressed native code: the universal APK stays under GitHub's 100 MB file limit.
+    // Compressed native code keeps the download small.
     packaging { jniLibs { useLegacyPackaging = true } }
 
-    // The universal APK installs on any phone. The others are for one processor type each.
+    // One APK per processor type: arm64-v8a for phones since about 2016, armeabi-v7a for older ones, x86_64 for the emulator.
     splits {
         abi {
             isEnable = true
             reset()
             include("arm64-v8a", "armeabi-v7a", "x86_64")
-            isUniversalApk = true
+            isUniversalApk = false
         }
     }
 
@@ -39,5 +39,7 @@ dependencies {
     implementation("com.google.android.material:material:1.13.0")
     // OpenGL runs on every phone. -PmapRenderer=vulkan is for the emulator, whose software OpenGL cannot draw map text (maplibre-native#4625).
     implementation("org.maplibre.gl:android-sdk-${providers.gradleProperty("mapRenderer").getOrElse("opengl")}:13.8.0")
+    // Speech engine, downloaded by scripts/get_voice.py.
+    implementation(files("libs/sherpa-onnx.aar"))
     testImplementation("junit:junit:4.13.2")
 }

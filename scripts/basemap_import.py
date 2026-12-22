@@ -38,7 +38,7 @@ def main() -> int:
     sql = (ROOT / "sql" / "post" / "050_basemap.sql").read_text(encoding="utf-8")
     with psycopg.connect(DB_URL, autocommit=True) as conn:
         conn.execute(sql)
-        for table in ("building", "area", "line", "poi", "search_place"):
+        for table in ("building", "area", "line", "poi", "search_place", "tree", "crossing", "transit_line"):
             n = conn.execute(f"SELECT count(*) FROM basemap.{table}").fetchone()[0]
             print(f"  {table}: {n:,}")
         n = conn.execute("SELECT count(*) FROM basemap.building WHERE NOT estimated").fetchone()[0]

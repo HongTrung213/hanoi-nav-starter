@@ -144,6 +144,7 @@
                     android:clipChildren="false"
                     android:orientation="vertical">
 
+                    <ImageView android:id="@+id/layersButton" style="@style/Round" android:padding="12dp" android:src="@drawable/ic_layers" android:contentDescription="Lớp bản đồ" />
                     <TextView android:id="@+id/reportButton" style="@style/Round" android:text="＋📷" android:textSize="13sp" android:contentDescription="Báo camera hoặc biển báo ở đây" />
                     <TextView android:id="@+id/tiltButton" style="@style/Round" android:text="3D" android:contentDescription="Đổi góc nhìn 2D hoặc 3D" />
                     <TextView android:id="@+id/zoomIn" style="@style/Round" android:text="+" android:contentDescription="Phóng to" />

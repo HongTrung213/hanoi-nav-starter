@@ -385,7 +385,7 @@ def build_tiles(target: Path) -> int:
         "name": "Hanoi", "format": "pbf", "minzoom": str(basemap.MIN_ZOOM), "maxzoom": str(basemap.MAX_ZOOM),
         "bounds": ",".join(map(str, basemap.BBOX)), "attribution": "© OpenStreetMap contributors",
         "json": json.dumps({"vector_layers": [{"id": i, "fields": {}} for i in
-                                              ("area", "line", "road", "building", "label", "bus_stop")]})}.items())
+                                              basemap.TILE_LAYERS]})}.items())
 
     def one(t):
         return t, basemap._tile.__wrapped__(build, *t)
@@ -439,10 +439,11 @@ def main() -> int:
             info["places"] = build_places(conn, tmp / "places.db")
             info["tiles"] = tiles.result()
     info["build"] = f"{basemap.build_id()}-{int(time.time())}"  # new id each time, so phones replace the old copy
-    style = basemap.build_style("", labels=True, glyph_url="asset://fonts/NotoSans/{range}.pbf")
-    # MapLibre on Android reads the tiles straight from the file. The app fills in the folder.
-    style["sources"]["hanoi"] = {"type": "vector", "url": "mbtiles://{pack}/hanoi.mbtiles", "attribution": basemap.ATTRIBUTION}
-    (tmp / "style.json").write_text(json.dumps(style, ensure_ascii=False), encoding="utf-8")
+    for theme in basemap.THEMES:
+        style = basemap.build_style("", labels=True, glyph_url="asset://fonts/NotoSans/{range}.pbf", theme=theme, sprite="asset://sprites/hanoi")
+        # MapLibre on Android reads the tiles straight from the file. The app fills in the folder.
+        style["sources"]["hanoi"] = {"type": "vector", "url": "mbtiles://{pack}/hanoi.mbtiles", "attribution": basemap.ATTRIBUTION}
+        (tmp / f"style-{theme}.json").write_text(json.dumps(style, ensure_ascii=False), encoding="utf-8")
     (tmp / "pack.json").write_text(json.dumps(info), encoding="utf-8")
     if PACK.exists():
         shutil.rmtree(PACK)

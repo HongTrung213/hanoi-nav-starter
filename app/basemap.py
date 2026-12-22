@@ -15,6 +15,8 @@ from fastapi import APIRouter, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
 from psycopg.rows import dict_row
 
+from app.poi_groups import GROUPS, PLAIN
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://nav:navpass@127.0.0.1:5432/hanoi_nav")
 # Set in production, for example https://map.example.vn, so tile URLs are right behind a proxy.
@@ -82,6 +84,13 @@ ROAD_CLASSES = {
          "primary_link", "secondary_link", "tertiary_link", "unclassified", "residential"],
 }
 
+_GROUP_OF = "CASE " + " ".join(
+    f"WHEN p.class IN ({','.join(repr(t) for t in g['types'])}) THEN '{n}'" for n, g in GROUPS.items() if g["types"]) \
+    + f" WHEN p.class IN ({','.join(map(repr, PLAIN))}) THEN p.class ELSE 'other' END"
+_RANK_OF = "CASE " + " ".join(
+    f"WHEN p.class IN ({','.join(repr(t) for t in g['types'])}) THEN {g['rank']}" for g in GROUPS.values() if g["types"]) \
+    + " WHEN p.class = 'lake' THEN 1 ELSE 4 END"
+
 TILE_SQL = """
 WITH b AS (SELECT ST_TileEnvelope(%(z)s,%(x)s,%(y)s) AS e,
                   ST_Transform(ST_TileEnvelope(%(z)s,%(x)s,%(y)s, margin => 0.03), 4326) AS e4326,
@@ -94,34 +103,58 @@ area AS (
 line AS (
   SELECT ST_AsMVT(t, 'line') AS d FROM (
     SELECT l.kind, l.name, ST_AsMVTGeom(ST_Simplify(l.geom, b.px / 2), b.e, 4096, 64) AS geom
-    FROM basemap.line l, b WHERE l.geom && b.e AND (%(z)s >= 12 OR l.kind IN ('river','rail'))) t
+    FROM basemap.line l, b WHERE l.geom && b.e AND (%(z)s >= 15 OR (%(z)s >= 12 AND l.kind NOT IN ('wall','fence','hedge')) OR l.kind IN ('river','rail','subway','light_rail'))) t
   WHERE geom IS NOT NULL),
 road AS (
   SELECT ST_AsMVT(t, 'road') AS d FROM (
     SELECT r.highway AS class, r.name, r.oneway,
            (COALESCE(r.tags->>'bridge','no') <> 'no') AS bridge,
+           CASE WHEN r.tags->>'maxspeed' ~ '^[0-9]{1,3}$' THEN (r.tags->>'maxspeed')::int END AS "limit",
+           CASE WHEN r.tags->>'lanes' ~ '^[0-9]{1,2}$' THEN (r.tags->>'lanes')::int END AS lanes,
            ST_AsMVTGeom(ST_Simplify(ST_Transform(r.geom, 3857), b.px / 2), b.e, 4096, 64) AS geom
     FROM road_segment r, b WHERE r.geom && b.e4326
       AND (%(classes)s::text[] IS NULL OR r.highway = ANY(%(classes)s))) t WHERE geom IS NOT NULL),
 building AS (
   SELECT ST_AsMVT(t, 'building') AS d FROM (
-    SELECT h.height, h.min_height, h.estimated,
+    SELECT h.kind, h.height, h.min_height, h.estimated,
            ST_AsMVTGeom(ST_SimplifyPreserveTopology(h.geom, b.px / 4), b.e, 4096, 64) AS geom
     FROM basemap.building h, b WHERE %(z)s >= 14 AND h.geom && b.e) t WHERE geom IS NOT NULL),
 label AS (
   SELECT ST_AsMVT(t, 'label') AS d FROM (
-    SELECT p.kind, p.class, p.name, ST_AsMVTGeom(p.geom, b.e, 4096, 0) AS geom
+    SELECT p.kind, p.class, p.name, CASE WHEN p.kind = 'poi' THEN GROUP_OF END AS "group", CASE WHEN p.kind = 'poi' THEN RANK_OF END AS rank,
+           ST_AsMVTGeom(p.geom, b.e, 4096, 0) AS geom
     FROM basemap.poi p, b WHERE p.geom && b.e AND p.name IS NOT NULL
       AND ((p.kind = 'place' AND (%(z)s >= 13 OR p.class IN ('city','town','suburb','borough')))
-        OR (p.kind = 'poi' AND %(z)s >= 15))) t WHERE geom IS NOT NULL),
+        OR (p.kind = 'poi' AND (%(z)s >= 15 OR (%(z)s = 14 AND RANK_OF = 1))))) t WHERE geom IS NOT NULL),
 bus AS (
   SELECT ST_AsMVT(t, 'bus_stop') AS d FROM (
     SELECT s.name, ST_AsMVTGeom(ST_Transform(s.geom, 3857), b.e, 4096, 0) AS geom
-    FROM transit_stop s, b WHERE %(z)s >= 15 AND s.geom && b.e4326) t WHERE geom IS NOT NULL)
+    FROM transit_stop s, b WHERE %(z)s >= 15 AND s.geom && b.e4326) t WHERE geom IS NOT NULL),
+house AS (
+  SELECT ST_AsMVT(t, 'house') AS d FROM (
+    SELECT p.housenumber AS n, ST_AsMVTGeom(p.geom, b.e, 4096, 0) AS geom
+    FROM basemap.poi p, b WHERE %(z)s >= 15 AND p.geom && b.e AND p.housenumber IS NOT NULL AND length(p.housenumber) < 12) t WHERE geom IS NOT NULL),
+tree AS (
+  SELECT ST_AsMVT(t, 'tree') AS d FROM (
+    SELECT x.height, ST_AsMVTGeom(x.geom, b.e, 4096, 16) AS geom
+    FROM basemap.tree x, b WHERE %(z)s >= 15 AND x.geom && b.e) t WHERE geom IS NOT NULL),
+detail AS (
+  SELECT ST_AsMVT(t, 'detail') AS d FROM (
+    SELECT 'crossing' AS kind, NULL AS name, c.class, c.bearing, ST_AsMVTGeom(c.geom, b.e, 4096, 0) AS geom
+    FROM basemap.crossing c, b WHERE %(z)s >= 15 AND c.geom && b.e
+    UNION ALL
+    SELECT 'parking', x.name, NULL, NULL, ST_AsMVTGeom(x.geom, b.e, 4096, 0)
+    FROM basemap.detail x, b WHERE x.kind = 'parking' AND %(z)s >= 12 AND x.geom && b.e) t WHERE geom IS NOT NULL),
+transit AS (
+  SELECT ST_AsMVT(t, 'transit') AS d FROM (
+    SELECT x.kind, x.refs, x.colour, ST_AsMVTGeom(ST_Simplify(x.geom, b.px / 2), b.e, 4096, 64) AS geom
+    FROM basemap.transit_line x, b WHERE x.geom && b.e AND (x.kind = 'metro' OR %(z)s >= 11)) t WHERE geom IS NOT NULL)
 SELECT COALESCE(area.d,'') || COALESCE(line.d,'') || COALESCE(road.d,'') ||
-       COALESCE(building.d,'') || COALESCE(label.d,'') || COALESCE(bus.d,'') AS tile
-FROM area, line, road, building, label, bus
-"""
+       COALESCE(building.d,'') || COALESCE(label.d,'') || COALESCE(bus.d,'') ||
+       COALESCE(house.d,'') || COALESCE(tree.d,'') || COALESCE(detail.d,'') || COALESCE(transit.d,'') AS tile
+FROM area, line, road, building, label, bus, house, tree, detail, transit
+""".replace("GROUP_OF", _GROUP_OF).replace("RANK_OF", _RANK_OF)
+TILE_LAYERS = ("area", "line", "road", "building", "label", "bus_stop", "house", "tree", "detail", "transit")
 
 
 @lru_cache(maxsize=1024)
@@ -157,86 +190,210 @@ def _by_zoom(*stops: float) -> list[Any]:
     return ["interpolate", ["exponential", 1.5], ["zoom"], *stops]
 
 
-def _road(id_: str, classes: list[str], color: str, casing: str, width: list[Any],
+THEMES: dict[str, dict[str, Any]] = {
+    "light": {
+        "land": "#f3f2ee", "water": "#a9d6f0", "river": "#9fd0ee", "water_text": "#3b7ea8",
+        "area": {"park": "#cfe8c3", "wood": "#c3dfb6", "scrub": "#d6e8c6", "wetland": "#cfe4dc", "farm": "#e9efd8", "sand": "#f3e8c4",
+                 "industrial": "#e8e5ec", "commercial": "#f4e6e1", "campus": "#f3ead6", "military": "#e8e2dc", "construction": "#ece4d3",
+                 "cemetery": "#d8e3d3", "airport": "#e4e6ee", "worship": "#efe3cc", "parking": "#e3e8f2", "plaza": "#eceae4", "residential": "#efede8"},
+        "sport": {"pitch": "#a9d8a0", "stadium": "#c5e3bd", "playground": "#d9ecc4", "pool": "#8fd3ee"},
+        "asphalt": "#ffffff", "path": "#c9b9a6", "minor": ("#ffffff", "#d9dde3"), "tertiary": ("#ffffff", "#c9ced6"),
+        "secondary": ("#fff3c4", "#e3c877"), "primary": ("#ffe08a", "#dfb24a"), "motorway": ("#ffb868", "#d98a35"),
+        "divider": "#ffffff", "rail": "#8b8f98", "metro": "#c0392b", "wall": "#b9b2a6", "fence": "#c9c4ba", "hedge": "#9cc48f",
+        "building_low": "#e9e4da", "building": ["#e9e4da", "#dcd6cb", "#c3cbd8", "#9fb2cc", "#7f9cc4"],
+        "building_kind": {"health": "#f0cfca", "school": "#efdcb2", "worship": "#e8c79b", "public": "#d5dbe8", "commercial": "#d3d9ea",
+                          "industrial": "#d9d6e0", "apartments": "#dfd3c4"},
+        "outline": "#c4bfb5", "tree": "#8cc47c",
+        "road_text": "#4b5563", "place_text": "#1f2937", "poi_text": "#5a4632", "house_text": "#8b8172", "halo": "#ffffff"},
+    "dark": {
+        "land": "#1b212b", "water": "#143a56", "river": "#1a4767", "water_text": "#7fb4d6",
+        "area": {"park": "#1f3a2c", "wood": "#1c3528", "scrub": "#213629", "wetland": "#1d3738", "farm": "#232d2a", "sand": "#38342a",
+                 "industrial": "#252936", "commercial": "#2c2830", "campus": "#2d2b28", "military": "#292729", "construction": "#2f2b26",
+                 "cemetery": "#22302a", "airport": "#262d3d", "worship": "#322c25", "parking": "#26304a", "plaza": "#262c36", "residential": "#1f2530"},
+        "sport": {"pitch": "#28503a", "stadium": "#234434", "playground": "#2a4534", "pool": "#1f5a7a"},
+        "asphalt": "#39424f", "path": "#4d5563", "minor": ("#39424f", "#171c24"), "tertiary": ("#434d5c", "#171c24"),
+        "secondary": ("#5b5640", "#171c24"), "primary": ("#7a6636", "#171c24"), "motorway": ("#8f5f2d", "#171c24"),
+        "divider": "#8d97a5", "rail": "#6b7482", "metro": "#e0685a", "wall": "#4a4f59", "fence": "#3d434d", "hedge": "#35573f",
+        "building_low": "#2c3442", "building": ["#2c3442", "#323b4a", "#3b4a62", "#46608a", "#5478b0"],
+        "building_kind": {"health": "#4d3438", "school": "#453d2c", "worship": "#4b3b29", "public": "#36415a", "commercial": "#35405c",
+                          "industrial": "#363644", "apartments": "#3d3932"},
+        "outline": "#3a4352", "tree": "#2f6b41",
+        "road_text": "#c3cbd7", "place_text": "#f1f4f8", "poi_text": "#d8c9b4", "house_text": "#8e98a6", "halo": "#141921"},
+}
+
+# What the "Lớp bản đồ" panel can switch. The apps add their own camera and warning layers to these names.
+LAYER_GROUPS = [
+    {"id": "cameras", "icon": "📷", "name": "Camera phạt nguội", "on": True, "layers": []},
+    {"id": "signs", "icon": "🚦", "name": "Đèn, biển báo, gờ", "on": True, "layers": []},
+    {"id": "limits", "icon": "⏱️", "name": "Giới hạn tốc độ", "on": False, "layers": ["limit-line", "limit-label"]},
+    {"id": "transit", "icon": "🚌", "name": "Xe buýt, metro", "on": False, "layers": ["bus-line", "metro-casing", "metro-line", "bus-label", "bus-stop"]},
+    {"id": "parking", "icon": "🅿️", "name": "Bãi đỗ xe", "on": False, "layers": ["parking"]},
+    {"id": "places", "icon": "📍", "name": "Địa điểm", "on": True, "layers": ["poi-1", "poi-2", "poi-3", "poi-4", "building-label"]},
+    {"id": "houses", "icon": "🔢", "name": "Số nhà", "on": True, "layers": ["house-number"]},
+    {"id": "buildings", "icon": "🏢", "name": "Nhà 3D", "on": True, "layers": ["building-3d"]},
+    {"id": "trees", "icon": "🌳", "name": "Cây xanh", "on": True, "layers": ["tree"]},
+]
+
+
+def _match(field: str, colors: dict[str, str], other: str) -> list[Any]:
+    return ["match", ["get", field], *[v for pair in colors.items() for v in pair], other]
+
+
+def _road(id_: str, classes: list[str], colors: tuple[str, str], width: list[Any],
           case_width: list[Any], minzoom: int) -> list[dict[str, Any]]:
     common = {"type": "line", "source": "hanoi", "source-layer": "road", "minzoom": minzoom,
               "filter": ["in", ["get", "class"], ["literal", classes]],
               "layout": {"line-cap": "round", "line-join": "round"}}
     return [
-        {"id": f"{id_}-casing", **common, "paint": {"line-color": casing, "line-width": case_width}},
-        {"id": id_, **common, "paint": {"line-color": color, "line-width": width}},
+        {"id": f"{id_}-casing", **common, "paint": {"line-color": colors[1], "line-width": case_width}},
+        {"id": id_, **common, "paint": {"line-color": colors[0], "line-width": width}},
     ]
 
 
-def build_style(base: str, labels: bool, glyph_url: str | None) -> dict[str, Any]:
+BIG_ROADS = ["motorway", "trunk", "primary", "secondary", "tertiary"]
+
+
+def build_style(base: str, labels: bool, glyph_url: str | None, theme: str = "light", sprite: str | None = None) -> dict[str, Any]:
     src = {"source": "hanoi"}
+    c = THEMES[theme]
     roads = [
         _road("road-minor", ["residential", "unclassified", "living_street", "service", "road"],
-              "#ffffff", "#d9dde3", _by_zoom(12, 0.4, 15, 3, 18, 13), _by_zoom(12, 0.8, 15, 4, 18, 15), 12),
+              c["minor"], _by_zoom(12, 0.4, 15, 3, 18, 13), _by_zoom(12, 0.8, 15, 4, 18, 15), 12),
         _road("road-tertiary", ["tertiary", "tertiary_link"],
-              "#ffffff", "#c9ced6", _by_zoom(11, 0.6, 15, 5, 18, 18), _by_zoom(11, 1, 15, 6.5, 18, 21), 11),
+              c["tertiary"], _by_zoom(11, 0.6, 15, 5, 18, 18), _by_zoom(11, 1, 15, 6.5, 18, 21), 11),
         _road("road-secondary", ["secondary", "secondary_link", "primary_link", "trunk_link", "motorway_link"],
-              "#fff3c4", "#e3c877", _by_zoom(10, 0.8, 15, 6, 18, 21), _by_zoom(10, 1.2, 15, 7.5, 18, 24), 10),
+              c["secondary"], _by_zoom(10, 0.8, 15, 6, 18, 21), _by_zoom(10, 1.2, 15, 7.5, 18, 24), 10),
         _road("road-primary", ["primary", "trunk"],
-              "#ffe08a", "#dfb24a", _by_zoom(9, 1, 15, 8, 18, 26), _by_zoom(9, 1.5, 15, 10, 18, 29), 9),
+              c["primary"], _by_zoom(9, 1, 15, 8, 18, 26), _by_zoom(9, 1.5, 15, 10, 18, 29), 9),
         _road("road-motorway", ["motorway"],
-              "#ffb868", "#d98a35", _by_zoom(9, 1.4, 15, 9, 18, 28), _by_zoom(9, 2, 15, 11, 18, 31), 9),
+              c["motorway"], _by_zoom(9, 1.4, 15, 9, 18, 28), _by_zoom(9, 2, 15, 11, 18, 31), 9),
     ]
+    b = c["building"]
+    limit_color = ["step", ["get", "limit"], "#7b3fc4", 31, "#d92d20", 41, "#ee7d1a", 51, "#e0b400", 61, "#3fa34d", 81, "#1b7fd6"]
+    hidden = {x for g in LAYER_GROUPS if not g["on"] for x in g["layers"]}
     layers: list[dict[str, Any]] = [
-        {"id": "background", "type": "background", "paint": {"background-color": "#f3f2ee"}},
-        {"id": "area", "type": "fill", **src, "source-layer": "area", "filter": ["!=", ["get", "kind"], "water"],
-         "paint": {"fill-color": ["match", ["get", "kind"], "park", "#cfe8c3", "wood", "#c3dfb6",
-                                  "farm", "#e9efd8", "industrial", "#e8e5ec", "campus", "#f3ead6",
-                                  "cemetery", "#d8e3d3", "airport", "#e4e6ee", "#efede8"]}},
+        {"id": "background", "type": "background", "paint": {"background-color": c["land"]}},
+        {"id": "area", "type": "fill", **src, "source-layer": "area",
+         "filter": ["!", ["in", ["get", "kind"], ["literal", ["water", "bridge", "asphalt", *c["sport"]]]]],
+         "paint": {"fill-color": _match("kind", c["area"], c["area"]["residential"])}},
+        {"id": "sport", "type": "fill", **src, "source-layer": "area", "minzoom": 13,
+         "filter": ["in", ["get", "kind"], ["literal", list(c["sport"])]],
+         "paint": {"fill-color": _match("kind", c["sport"], c["land"]), "fill-outline-color": c["outline"]}},
         {"id": "waterway", "type": "line", **src, "source-layer": "line",
          "filter": ["in", ["get", "kind"], ["literal", ["river", "canal", "stream"]]],
-         "paint": {"line-color": "#9fd0ee", "line-width": _by_zoom(9, 0.6, 15, 3)}},
+         "paint": {"line-color": c["river"], "line-width": _by_zoom(9, 0.6, 15, 3)}},
         {"id": "water", "type": "fill", **src, "source-layer": "area", "filter": ["==", ["get", "kind"], "water"],
-         "paint": {"fill-color": "#a9d6f0"}},
+         "paint": {"fill-color": c["water"]}},
+        {"id": "asphalt", "type": "fill", **src, "source-layer": "area", "minzoom": 14,
+         "filter": ["in", ["get", "kind"], ["literal", ["bridge", "asphalt"]]],
+         "paint": {"fill-color": _match("kind", {"bridge": c["area"]["plaza"]}, c["asphalt"]), "fill-outline-color": c["outline"]}},
+        {"id": "wall", "type": "line", **src, "source-layer": "line", "minzoom": 16,
+         "filter": ["in", ["get", "kind"], ["literal", ["wall", "fence", "hedge"]]],
+         "paint": {"line-color": _match("kind", {"wall": c["wall"], "hedge": c["hedge"]}, c["fence"]), "line-width": _by_zoom(16, 0.8, 19, 2.5)}},
         {"id": "path", "type": "line", **src, "source-layer": "road", "minzoom": 14,
          "filter": ["in", ["get", "class"], ["literal", ["footway", "path", "pedestrian", "steps", "cycleway", "track"]]],
-         "paint": {"line-color": "#c9b9a6", "line-width": 1.2, "line-dasharray": [2, 1.5]}},
+         "paint": {"line-color": c["path"], "line-width": 1.2, "line-dasharray": [2, 1.5]}},
         *[pair[0] for pair in roads], *[pair[1] for pair in roads],
+        {"id": "road-divider", "type": "line", **src, "source-layer": "road", "minzoom": 16.5,
+         "filter": ["all", ["in", ["get", "class"], ["literal", BIG_ROADS]], [">=", ["coalesce", ["get", "lanes"], 0], 2]],
+         "paint": {"line-color": c["divider"], "line-width": _by_zoom(16.5, 0.8, 19, 2.4), "line-dasharray": [5, 5]}},
+        {"id": "limit-line", "type": "line", **src, "source-layer": "road", "minzoom": 11, "filter": ["has", "limit"],
+         "layout": {"line-cap": "round", "line-join": "round"},
+         "paint": {"line-color": limit_color, "line-width": _by_zoom(11, 1.2, 15, 4.5, 18, 12), "line-opacity": 0.85}},
+        {"id": "bus-line", "type": "line", **src, "source-layer": "transit", "minzoom": 11, "filter": ["==", ["get", "kind"], "bus"],
+         "layout": {"line-cap": "round", "line-join": "round"},
+         "paint": {"line-color": "#2f8fe0", "line-width": _by_zoom(11, 0.8, 15, 1.8, 18, 4), "line-opacity": 0.95}},
         {"id": "rail", "type": "line", **src, "source-layer": "line", "minzoom": 11,
          "filter": ["in", ["get", "kind"], ["literal", ["rail", "subway", "light_rail"]]],
-         "paint": {"line-color": ["match", ["get", "kind"], "rail", "#8b8f98", "#c0392b"],
-                   "line-width": _by_zoom(11, 1, 16, 3)}},
+         "paint": {"line-color": _match("kind", {"rail": c["rail"]}, c["metro"]), "line-width": _by_zoom(11, 1, 16, 3)}},
+        {"id": "metro-casing", "type": "line", **src, "source-layer": "transit", "filter": ["==", ["get", "kind"], "metro"],
+         "paint": {"line-color": c["halo"], "line-width": _by_zoom(9, 3, 15, 8)}},
+        {"id": "metro-line", "type": "line", **src, "source-layer": "transit", "filter": ["==", ["get", "kind"], "metro"],
+         "paint": {"line-color": ["to-color", ["get", "colour"], c["metro"]], "line-width": _by_zoom(9, 1.8, 15, 5)}},
         {"id": "building-flat", "type": "fill", **src, "source-layer": "building", "minzoom": 14,
-         "layout": {"visibility": "none"}, "paint": {"fill-color": "#dcd8d0", "fill-outline-color": "#c4bfb5"}},
+         "layout": {"visibility": "none"},
+         "paint": {"fill-color": _match("kind", c["building_kind"], c["building_low"]), "fill-outline-color": c["outline"]}},
         {"id": "building-3d", "type": "fill-extrusion", **src, "source-layer": "building", "minzoom": 14,
          "paint": {
-             "fill-extrusion-color": ["interpolate", ["linear"], ["get", "height"],
-                                      0, "#e9e4da", 20, "#dcd6cb", 60, "#c3cbd8", 150, "#9fb2cc", 340, "#7f9cc4"],
+             "fill-extrusion-color": ["case", ["all", ["has", "kind"], ["<", ["get", "height"], 60]],
+                                      _match("kind", c["building_kind"], b[0]),
+                                      ["interpolate", ["linear"], ["get", "height"], 0, b[0], 20, b[1], 60, b[2], 150, b[3], 340, b[4]]],
              "fill-extrusion-height": ["interpolate", ["linear"], ["zoom"], 14, 0, 15, ["get", "height"]],
              "fill-extrusion-base": ["interpolate", ["linear"], ["zoom"], 14, 0, 15, ["get", "min_height"]],
              "fill-extrusion-opacity": 0.88, "fill-extrusion-vertical-gradient": True}},
-        {"id": "bus-stop", "type": "circle", **src, "source-layer": "bus_stop", "minzoom": 15.5,
+        {"id": "tree", "type": "fill-extrusion", **src, "source-layer": "tree", "minzoom": 15.5,
+         "paint": {"fill-extrusion-color": c["tree"], "fill-extrusion-height": ["get", "height"], "fill-extrusion-base": 2,
+                   "fill-extrusion-opacity": 0.8}},
+        {"id": "bus-stop", "type": "circle", **src, "source-layer": "bus_stop", "minzoom": 15,
          "paint": {"circle-radius": 4, "circle-color": "#1d7fd6", "circle-stroke-color": "#fff", "circle-stroke-width": 1.5}},
     ]
+    if sprite:
+        flat = {"icon-rotation-alignment": "map", "icon-pitch-alignment": "map", "icon-allow-overlap": True}
+        at = next(i for i, x in enumerate(layers) if x["id"] == "limit-line")
+        layers[at:at] = [
+            {"id": "crossing", "type": "symbol", **src, "source-layer": "detail", "minzoom": 16.5, "filter": ["==", ["get", "kind"], "crossing"],
+             "layout": {**flat, "icon-image": "zebra", "icon-rotate": ["get", "bearing"], "icon-ignore-placement": True,
+                        "icon-size": _by_zoom(16.5, 0.4, 19, 1.9)}},
+            {"id": "oneway", "type": "symbol", **src, "source-layer": "road", "minzoom": 15.5,
+             "filter": ["all", ["==", ["get", "oneway"], True], ["!", ["in", ["get", "class"], ["literal", ["footway", "path", "steps", "cycleway"]]]]],
+             "layout": {**flat, "icon-image": "oneway", "symbol-placement": "line", "symbol-spacing": 130, "icon-ignore-placement": True,
+                        "icon-size": _by_zoom(15.5, 0.5, 19, 1.1)}},
+        ]
     if labels:
-        def text(size: Any, **extra: Any) -> dict[str, Any]:
-            return {"text-field": ["get", "name"], "text-font": [FONT], "text-size": size, **extra}
+        def text(size: Any, field: str = "name", **extra: Any) -> dict[str, Any]:
+            return {"text-field": ["get", field], "text-font": [FONT], "text-size": size, **extra}
 
         def halo(color: str) -> dict[str, Any]:
-            return {"text-color": color, "text-halo-color": "#ffffff", "text-halo-width": 1.4}
+            return {"text-color": color, "text-halo-color": c["halo"], "text-halo-width": 1.4}
+
+        def poi(rank: int, minzoom: float) -> dict[str, Any]:
+            icon = {"icon-image": ["concat", "poi-", ["get", "group"]], "icon-size": 0.95, "text-anchor": "top",
+                    "text-offset": [0, 0.95], "text-optional": True} if sprite else {}
+            return {"id": f"poi-{rank}", "type": "symbol", **src, "source-layer": "label", "minzoom": minzoom,
+                    "filter": ["all", ["==", ["get", "kind"], "poi"], ["==", ["get", "rank"], rank],
+                               ["!", ["in", ["get", "group"], ["literal", list(PLAIN)]]]],
+                    "layout": text(12 if rank == 1 else 11, **{"text-max-width": 8, **icon}), "paint": halo(c["poi_text"])}
 
         layers += [
+            {"id": "house-number", "type": "symbol", **src, "source-layer": "house", "minzoom": 17,
+             "layout": text(10, "n", **{"text-padding": 1}), "paint": {**halo(c["house_text"]), "text-halo-width": 1}},
+            {"id": "building-label", "type": "symbol", **src, "source-layer": "label", "minzoom": 16.5,
+             "filter": ["all", ["==", ["get", "kind"], "poi"], ["in", ["get", "group"], ["literal", ["building", "residential"]]]],
+             "layout": text(10.5, **{"text-max-width": 8}), "paint": halo(c["house_text"])},
+            poi(4, 17), poi(3, 16.3), poi(2, 15.3),
+            {"id": "limit-label", "type": "symbol", **src, "source-layer": "road", "minzoom": 14, "filter": ["has", "limit"],
+             "layout": {"text-field": ["to-string", ["get", "limit"]], "text-font": [FONT], "text-size": 13, "symbol-placement": "line",
+                        "symbol-spacing": 260, "text-rotation-alignment": "viewport"},
+             "paint": {"text-color": "#b3190f", "text-halo-color": "#ffffff", "text-halo-width": 2.5}},
+            {"id": "bus-label", "type": "symbol", **src, "source-layer": "transit", "minzoom": 14,
+             "filter": ["all", ["has", "refs"], ["==", ["get", "kind"], "bus"]],
+             "layout": text(11, "refs", **{"symbol-placement": "line", "symbol-spacing": 420}),
+             "paint": {"text-color": "#1265ad", "text-halo-color": "#ffffff", "text-halo-width": 2}},
             {"id": "road-label", "type": "symbol", **src, "source-layer": "road", "minzoom": 13,
              "filter": ["has", "name"],
              "layout": text(_by_zoom(13, 10, 18, 15), **{"symbol-placement": "line", "symbol-spacing": 320}),
-             "paint": halo("#4b5563")},
-            {"id": "poi-label", "type": "symbol", **src, "source-layer": "label", "minzoom": 16,
-             "filter": ["==", ["get", "kind"], "poi"],
-             "layout": text(11, **{"text-max-width": 8}), "paint": halo("#7c4a1e")},
+             "paint": halo(c["road_text"])},
+            {"id": "lake-label", "type": "symbol", **src, "source-layer": "label", "minzoom": 14,
+             "filter": ["all", ["==", ["get", "kind"], "poi"], ["==", ["get", "group"], "lake"]],
+             "layout": text(12, **{"text-max-width": 7}), "paint": halo(c["water_text"])},
+            poi(1, 14.3),
             {"id": "place-label", "type": "symbol", **src, "source-layer": "label", "maxzoom": 16,
              "filter": ["==", ["get", "kind"], "place"],
              "layout": text(["match", ["get", "class"], "city", 20, ["town", "suburb", "borough"], 15, 12],
                             **{"symbol-sort-key": ["match", ["get", "class"], "city", 0,
                                                    ["town", "suburb", "borough"], 1, 2]}),
-             "paint": halo("#1f2937")},
+             "paint": halo(c["place_text"])},
         ]
+        if sprite:
+            layers.append({"id": "parking", "type": "symbol", **src, "source-layer": "detail", "minzoom": 12, "filter": ["==", ["get", "kind"], "parking"],
+                           "layout": {"icon-image": "poi-parking", "icon-size": _by_zoom(12, 0.6, 16, 1.1), "icon-allow-overlap": True}})
+    for x in layers:
+        if x["id"] in hidden:
+            x.setdefault("layout", {})["visibility"] = "none"
+    ids = {x["id"] for x in layers}
     style: dict[str, Any] = {
         "version": 8, "name": "Hanoi", "center": [105.8522, 21.0287], "zoom": 15.6, "pitch": 55, "bearing": -15,
+        "metadata": {"theme": theme, "groups": [{**g, "layers": [x for x in g["layers"] if x in ids]} for g in LAYER_GROUPS]},
         "sources": {"hanoi": {"type": "vector", "tiles": [f"{base}/tiles/{{z}}/{{x}}/{{y}}.pbf?v={build_id()}"],
                               "minzoom": MIN_ZOOM, "maxzoom": MAX_ZOOM, "bounds": list(BBOX),
                               "attribution": ATTRIBUTION}},
@@ -244,17 +401,20 @@ def build_style(base: str, labels: bool, glyph_url: str | None) -> dict[str, Any
     }
     if glyph_url:
         style["glyphs"] = glyph_url
+    if sprite:
+        style["sprite"] = sprite
     return style
 
 
 @router.get("/style.json")
-def style(request: Request, platform: str = "web") -> dict[str, Any]:
+def style(request: Request, platform: str = "web", theme: str = Query(default="light", pattern="^(light|dark)$")) -> dict[str, Any]:
     base = PUBLIC_URL or str(request.base_url).rstrip("/")
     has_fonts = (FONTS_DIR / FONT / "0-255.pbf").is_file()
     # MapLibre GL JS can draw with local fonts; MapLibre Native cannot, so without
     # glyphs Android gets the map without text instead of a broken style.
     return build_style(base, labels=has_fonts or platform == "web",
-                       glyph_url=f"{base}/fonts/{{fontstack}}/{{range}}.pbf" if has_fonts else None)
+                       glyph_url=f"{base}/fonts/{{fontstack}}/{{range}}.pbf" if has_fonts else None,
+                       theme=theme, sprite=f"{base}/ui-assets/sprites/hanoi")
 
 
 @router.get("/api/search")

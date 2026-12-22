@@ -1,10 +1,12 @@
 name: build
 on:
   push:
+    branches: ["**"]
+    tags: ["v*"]
     paths-ignore: ["docs/**", "*.md"]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write  # to attach the APK to a release
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -17,7 +19,9 @@ jobs:
         run: |
           gunzip pack/*.gz
           mkdir -p android/app/src/main/assets/pack
-          mv pack/hanoi.* pack/places.db pack/style.json pack/pack.json android/app/src/main/assets/pack/
+          mv pack/hanoi.* pack/places.db pack/style-*.json pack/pack.json android/app/src/main/assets/pack/
+      - name: Get the speech engine and the Vietnamese voice
+        run: python3 scripts/get_voice.py
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       # The same debug key every time, so a new build installs over the old one and keeps saved points.
@@ -56,6 +60,16 @@ jobs:
           name: android-screenshots
           path: smoke
           if-no-files-found: ignore
+      # Push a tag such as v0.14.0 to publish the APKs that just passed. They are over git's 100 MB file limit.
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          V=${GITHUB_REF_NAME#v}
+          mv apk/app-arm64-v8a-debug.apk HanoiNav-$V.apk
+          mv apk/app-armeabi-v7a-debug.apk HanoiNav-$V-may-cu.apk
+          gh release create "$GITHUB_REF_NAME" HanoiNav-$V.apk HanoiNav-$V-may-cu.apk --repo "$GITHUB_REPOSITORY" --title "Hanoi SelfNav $V" \
+            --notes "Tải HanoiNav-$V.apk. File may-cu chỉ dành cho máy Android 32-bit đời cũ."
   server:
     runs-on: ubuntu-latest
     timeout-minutes: 15

@@ -81,6 +81,8 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private MapView mapView;
     private MapLibreMap map;
     private MapLayers layers;
+    private LayerPanel panel;
+    private boolean loadingMap;
     private Pack pack;
     private Router router;
     private Reports reports;
@@ -142,6 +144,8 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         reports = new Reports(this);
         voice = new Voice(this, ok -> vietnamese = ok);
         SharedPreferences prefs = getPreferences(MODE_PRIVATE);
+        panel = new LayerPanel(this, prefs, this::loadStyle);
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         mode = Math.min(prefs.getInt("mode", 0), MODES.length - 1);
         voice.muted = prefs.getBoolean("muted", false);
         muteButton.setText(voice.muted ? "🔇" : "🔊");
@@ -192,17 +196,40 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
                 Log.e(TAG, "pack", e);
                 ui.post(() -> {
                     bar.setVisibility(View.GONE);
-                    this.<TextView>findViewById(R.id.loadingText).setText("Không mở được dữ liệu bản đồ. Kiểm tra máy còn ít nhất 300 MB trống rồi mở lại.\n\n" + e.getMessage());
+                    this.<TextView>findViewById(R.id.loadingText).setText("Không mở được dữ liệu bản đồ. Kiểm tra máy còn ít nhất 400 MB trống rồi mở lại.\n\n" + e.getMessage());
                 });
             }
         });
     }
 
     private void showMap() {
-        if (map == null || pack == null || layers != null || isDestroyed()) return;
-        map.setStyle(new Style.Builder().fromJson(pack.style), style -> {
+        if (map == null || pack == null || loadingMap || isDestroyed()) return;
+        loadingMap = true;
+        loadStyle();
+    }
+
+    /** Also used to switch between the light and the dark map, so everything drawn on top is put back. */
+    private void loadStyle() {
+        String json;
+        try {
+            json = pack.style(panel.dark());
+        } catch (IOException e) {
+            Log.e(TAG, "style", e);
+            toast("Không đọc được bản đồ: " + e.getMessage());
+            return;
+        }
+        map.setStyle(new Style.Builder().fromJson(json), style -> {
+            boolean first = layers == null;
             layers = new MapLayers(style, getResources().getDisplayMetrics().density);
+            panel.attach(style, json);
             drawHazards();
+            layers.route(route);
+            layers.pins(place != null ? Collections.singletonList(place) : found);
+            if (here != null) layers.me(here.getLatitude(), here.getLongitude(), here.hasBearing() ? here.getBearing() : 0);
+            if (!first) {
+                Log.i(TAG, "map changed");
+                return;
+            }
             findViewById(R.id.loading).setVisibility(View.GONE);
             Log.i(TAG, "map ready");
             if (allowed()) startGps(); else permission.launch(locationPermissions());
@@ -277,6 +304,9 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             if (here == null) toast("Đang chờ GPS…");
             else if (map != null) map.animateCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(here.getLatitude(), here.getLongitude()), 16.5));
         }));
+        findViewById(R.id.layersButton).setOnClickListener(v -> {
+            if (layers != null) panel.open();
+        });
         findViewById(R.id.reportButton).setOnClickListener(v -> report());
         findViewById(R.id.reportButton).setOnLongClickListener(v -> {
             manageReports();
@@ -284,7 +314,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         });
         muteButton.setOnClickListener(v -> {
             voice.muted = !voice.muted;
-            if (voice.muted) voice.quiet();
+            if (voice.muted) voice.quiet(); else voice.say(Collections.singletonList("Đã bật giọng đọc"));
             muteButton.setText(voice.muted ? "🔇" : "🔊");
             getPreferences(MODE_PRIVATE).edit().putBoolean("muted", voice.muted).apply();
         });
@@ -447,7 +477,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             toast(f.getStringProperty("title"));
             return true;
         }
-        for (Feature f : map.queryRenderedFeatures(box, "pins", "poi-label")) {
+        for (Feature f : map.queryRenderedFeatures(box, "pins", "poi-1", "poi-2", "poi-3", "poi-4", "building-label", "lake-label")) {
             if (!f.hasProperty("name")) continue;
             Places.Place x = pack.places.near(at.getLatitude(), at.getLongitude(), f.getStringProperty("name"), 250);
             if (x != null) {
@@ -528,7 +558,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
 
     private void startDrive(boolean asDemo) {
         if (route == null) return;
-        if (!vietnamese && !voice.muted) toast("Máy chưa có giọng đọc tiếng Việt nên chỉ kêu bíp. Cài trong Cài đặt > Chuyển văn bản thành giọng nói.");
+        if (!vietnamese && !voice.muted) toast("Giọng đọc không chạy được trên máy này nên app chỉ kêu bíp.");
         navigator = new Navigator(route);
         freeDrive = null;
         demo = asDemo;
@@ -543,7 +573,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
 
     private void startFreeDrive() {
         if (pack == null) return;
-        if (!vietnamese && !voice.muted) toast("Máy chưa có giọng đọc tiếng Việt nên chỉ kêu bíp. Cài trong Cài đặt > Chuyển văn bản thành giọng nói.");
+        if (!vietnamese && !voice.muted) toast("Giọng đọc không chạy được trên máy này nên app chỉ kêu bíp.");
         hideKeyboard();
         showResults(new ArrayList<>());
         navigator = null;

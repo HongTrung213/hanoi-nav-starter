@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Hanoi SelfNav</string>
+    <string name="layer_tile" translatable="false">%1$s\n%2$s</string>
+    <string name="layer_note">Giới hạn tốc độ chỉ hiện ở đường đã có dữ liệu biển báo. Chưa có tình trạng kẹt xe trực tiếp.\nDữ liệu © OpenStreetMap. Biểu tượng Maki. Giọng đọc Piper VAIS-1000 (CC BY 4.0).</string>
 </resources>

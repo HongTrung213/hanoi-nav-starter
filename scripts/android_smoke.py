@@ -93,11 +93,35 @@ fix(21.0287, 105.8522)
 adb("logcat", "-c")
 adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
 wait_log("map ready", 120)
+print(wait_log(r"voice ready in \d+ ms", 60))
 for _ in range(6):
     fix(21.0287, 105.8522)
     time.sleep(1)
 time.sleep(15)
 shot("1_map")
+
+tap(rid="layersButton")
+time.sleep(1)
+shot("1b_layers")
+for name, layer in (("Giới hạn tốc độ", "limits"), ("Xe buýt, metro", "transit"), ("Bãi đỗ xe", "parking")):
+    tap(text=name)
+    wait_log(f"layer {layer} on", 10)
+adb("shell", "input", "keyevent", "BACK")
+time.sleep(6)
+shot("1c_layers_on")
+tap(rid="layersButton")
+for name in ("Giới hạn tốc độ", "Xe buýt, metro", "Bãi đỗ xe"):
+    tap(text=name)
+tap(text="Bản đồ tối")
+wait_log("map changed", 30)
+adb("shell", "input", "keyevent", "BACK")
+time.sleep(10)
+shot("1d_dark")
+tap(rid="layersButton")
+tap(text="Bản đồ sáng")
+time.sleep(3)
+adb("shell", "input", "keyevent", "BACK")
+time.sleep(2)
 
 tap(text="Xăng")
 time.sleep(4)
@@ -129,6 +153,10 @@ said = [x[4:] for x in log().splitlines() if x.startswith("say ")]
 print("\n".join(said))
 assert any("camera" in s for s in said), "no camera warning was spoken"
 assert any("rẽ" in s or "nhánh" in s for s in said), "no turn was spoken"
+
+made = re.findall(r"voice made ([\d.]+) s in (\d+) ms", log())
+print("built-in voice:", made)
+assert len(made) >= 3 and "no sound for" not in log(), "the built-in voice did not speak every word"
 
 stop_driving()
 tap(text="Bắt đầu")

@@ -15,6 +15,9 @@ __pycache__/
 /data/
 # Offline pack, copied in by CI from the data-pack branch
 /android/app/src/main/assets/pack/
+# Speech engine and voice, fetched by scripts/get_voice.py
+/android/app/libs/
+/android/app/src/main/assets/voice/vi.onnx
 
 # Android / Gradle
 .gradle/
