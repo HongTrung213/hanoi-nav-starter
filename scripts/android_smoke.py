@@ -44,6 +44,7 @@ def wait_log(pattern: str, seconds: int, since: int = 0) -> str:
 
 def nodes():
     for _ in range(6):
+        adb("shell", "rm", "-f", "/sdcard/ui.xml")
         adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", check=False)
         raw = adb("shell", "cat", "/sdcard/ui.xml", check=False)
         if raw.startswith("<?xml"):
@@ -71,6 +72,15 @@ def tap(**kw: str) -> None:
     x0, y0, x1, y1 = map(int, re.findall(r"\d+", find(**kw).get("bounds")))
     adb("shell", "input", "tap", str((x0 + x1) // 2), str((y0 + y1) // 2))
     time.sleep(1.5)
+
+
+def stop_driving() -> None:
+    """The map moves all the time while driving and uiautomator cannot read it, so tap by position."""
+    start = len(log())
+    w, h = map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size"))[-1])
+    adb("shell", "input", "tap", str(int(w * 0.858)), str(int(h * 0.922)))
+    wait_log("screen (?!DRIVE)", 20, start)
+    time.sleep(2)
 
 
 def fix(lat: float, lon: float, knots: float = 0) -> None:
@@ -120,8 +130,7 @@ print("\n".join(said))
 assert any("camera" in s for s in said), "no camera warning was spoken"
 assert any("rẽ" in s or "nhánh" in s for s in said), "no turn was spoken"
 
-tap(text="Dừng")
-time.sleep(4)
+stop_driving()
 tap(text="Bắt đầu")
 time.sleep(4)
 start = len(log())
@@ -130,8 +139,7 @@ for _ in range(8):  # a wrong turn: the app must find a new way by itself
     time.sleep(1.2)
 shot("8_reroute")
 print("reroute:", wait_log(r"rerouted \d+ m", 20, start))
-tap(text="Dừng")
-time.sleep(3)
+stop_driving()
 adb("shell", "input", "keyevent", "BACK")
 adb("shell", "input", "keyevent", "BACK")
 adb("shell", "input", "keyevent", "BACK")
