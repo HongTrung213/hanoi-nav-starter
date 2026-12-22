@@ -15,6 +15,7 @@ nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot
 for _ in $(seq 1 120); do
   if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then
     for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 0; done
+    adb shell settings put global hide_error_dialogs 1  # "System UI is not responding" on a slow runner
     adb shell wm size 720x1600 && adb shell wm density 280  # fewer pixels: the runner draws the map without a GPU
     echo "emulator ready"; exit 0
   fi
