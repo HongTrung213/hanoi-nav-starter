@@ -53,9 +53,15 @@ def nodes():
 
 
 def find(text: str = "", rid: str = ""):
-    for n in nodes():
-        if (text and text.casefold() in n.get("text", "").casefold()) or (rid and n.get("resource-id", "").endswith("/" + rid)):
-            return n
+    for _ in range(4):
+        found = nodes()
+        for n in found:  # the exact label first: "Hủy" is also inside "Xuân Thủy"
+            if (text and n.get("text", "").casefold() == text.casefold()) or (rid and n.get("resource-id", "").endswith("/" + rid)):
+                return n
+        for n in found:
+            if text and text in n.get("text", ""):
+                return n
+        time.sleep(1.5)
     shot("failed")
     (OUT / "logcat.txt").write_text(log(), encoding="utf-8")
     raise SystemExit(f"not on screen: {text or rid}")
