@@ -115,10 +115,13 @@ def build_graph(force: bool = False) -> None:
     docker_tool(["valhalla_build_admins", "-c", "/custom_files/valhalla.json", "/osm/hanoi-pilot.osm.pbf"])
 
     print("[STEP] Build routing tiles from hanoi-pilot.osm.pbf ...", flush=True)
-    docker_tool(["valhalla_build_tiles", "-c", "/custom_files/valhalla.json", "/osm/hanoi-pilot.osm.pbf"])
-
-    print("[STEP] Build tile extract/index ...", flush=True)
-    docker_tool(["valhalla_build_extract", "-c", "/custom_files/valhalla.json", "-v"])
+    # Build inside the container and copy out one finished file: many threads writing tiles
+    # straight to a Windows folder left cut-off tiles.
+    docker_tool(["sh", "-ec",
+                 "sed 's#/custom_files/valhalla_tiles#/tmp/valhalla_tiles#g' /custom_files/valhalla.json > /tmp/v.json; "
+                 "valhalla_build_tiles -c /tmp/v.json /osm/hanoi-pilot.osm.pbf; "
+                 "valhalla_build_extract -c /tmp/v.json -v; "
+                 "cp /tmp/valhalla_tiles.tar /custom_files/valhalla_tiles.tar"])
 
     if not tile_tar.exists():
         raise RuntimeError("Valhalla build finished without valhalla_tiles.tar")
