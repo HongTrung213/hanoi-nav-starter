@@ -38,6 +38,7 @@ import org.maplibre.android.maps.MapView;
 import org.maplibre.android.maps.Style;
 import org.maplibre.android.style.layers.CircleLayer;
 import org.maplibre.android.style.layers.LineLayer;
+import org.maplibre.android.style.layers.Property;
 import org.maplibre.android.style.sources.GeoJsonSource;
 import org.maplibre.geojson.Feature;
 import org.maplibre.geojson.FeatureCollection;
@@ -224,8 +225,8 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
                 lineColor(Color.rgb(21, 101, 192)),
                 lineWidth(7f),
                 lineOpacity(0.92f),
-                lineCap("round"),
-                lineJoin("round")
+                lineCap(Property.LINE_CAP_ROUND),
+                lineJoin(Property.LINE_JOIN_ROUND)
         ));
         style.addLayer(new CircleLayer(SNAP_LAYER, SNAP_SOURCE).withProperties(
                 circleRadius(6f),

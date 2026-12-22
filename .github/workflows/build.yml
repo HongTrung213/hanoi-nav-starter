@@ -30,7 +30,7 @@ jobs:
       - name: Temporary build report
         if: always()
         run: |
-          (echo "RESULT ${{ job.status }}"; tail -c 9000 ci.log; ls -la android/app/build/outputs/apk/debug || true) > /tmp/r.txt 2>&1
+          (echo "RESULT ${{ job.status }}"; tail -c 1500 ci.log; cat android/app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt; ls -la android/app/build/outputs/apk/debug || true) > /tmp/r.txt 2>&1
           git checkout -q --orphan tmp-ci-android && git rm -rfq --cached . && cp /tmp/r.txt report.txt && git add -f report.txt
           git -c user.name=ci -c user.email=ci@localhost commit -qm report && git push -qf origin tmp-ci-android
   server:
@@ -51,6 +51,6 @@ jobs:
       - name: Temporary build report
         if: always()
         run: |
-          (echo "RESULT ${{ job.status }}"; tail -c 9000 ci.log) > /tmp/r.txt 2>&1
+          (echo "RESULT ${{ job.status }}"; tail -c 1500 ci.log; cat android/app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt) > /tmp/r.txt 2>&1
           git checkout -q --orphan tmp-ci-server && git rm -rfq --cached . && cp /tmp/r.txt report.txt && git add -f report.txt
           git -c user.name=ci -c user.email=ci@localhost commit -qm report && git push -qf origin tmp-ci-server
