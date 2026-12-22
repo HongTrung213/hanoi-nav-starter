@@ -158,6 +158,7 @@ BEGIN
       SELECT r.id
       FROM road_segment r
       WHERE r.source_id=osm_source_id
+        AND r.geom && ST_Expand(s.geom, 0.001)  -- use the map index first
         AND ST_DWithin(r.geom::geography, s.geom::geography, 60)
       ORDER BY ST_Distance(r.geom::geography, s.geom::geography)
       LIMIT 1
@@ -169,6 +170,7 @@ BEGIN
       SELECT r.id
       FROM road_segment r
       WHERE r.source_id=osm_source_id
+        AND r.geom && ST_Expand(c.geom, 0.001)  -- use the map index first
         AND ST_DWithin(r.geom::geography, c.geom::geography, 80)
       ORDER BY ST_Distance(r.geom::geography, c.geom::geography)
       LIMIT 1

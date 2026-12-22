@@ -61,6 +61,18 @@ def extract_opl() -> None:
                     "iboates/osmium:latest", "-c", cmd], check=True)
 
 
+# Names in the published list that differ from the map: misspellings, short forms and highway numbers.
+CAMERA_ALIAS = {"yecxanh": "Yersin", "tam chinh": "Tam Trinh", "vđ3": "Vành Đai 3", "xã đàn mới": "Xã Đàn", "dốc vạn kiếp": "Vạn Kiếp",
+                "lương đình của": "Lương Định Của", "đê nguyễn khoái": "Nguyễn Khoái", "đường 70": "ref:ĐT.70", "đường 419": "ref:ĐT.419",
+                "đường 23b": "ref:Đ.23B", "đường 23 b": "ref:Đ.23B"}
+
+
+def camera_road(name: str) -> str:
+    if m := re.fullmatch(r"(?:ql|quốc lộ)\s*(\d+[a-z]?)", name.lower()):
+        return f"ref:QL.{m[1].upper()}"
+    return CAMERA_ALIAS.get(name.lower(), name)
+
+
 def camera_points(conn) -> list[tuple]:
     """Turn "street|street" pairs into points using our own road map."""
     pairs, level = [], "C"
@@ -74,18 +86,25 @@ def camera_points(conn) -> list[tuple]:
             a, b = p.strip().split("|")
             pairs.append((level, a.strip(), b.strip()))
     names = sorted({n for _, a, b in pairs for n in (a, b)})
-    conn.execute("CREATE TEMP TABLE cam_road AS SELECT q.n, r.geom FROM unnest(%s::text[]) q(n) "
-                 "JOIN road_segment r ON r.name IS NOT NULL AND r.highway NOT IN ('footway','path','steps','construction','proposed') "
-                 "AND basemap.street_norm(r.name) = basemap.street_norm(q.n)", (names,))
+    roads_sql = "SELECT q.n, r.geom FROM unnest(%s::text[], %s::text[]) q(n, m) JOIN road_segment r ON r.highway NOT IN ('footway','path','steps','construction','proposed') AND "
+    by_name = [(n, camera_road(n)) for n in names if not camera_road(n).startswith("ref:")]
+    by_ref = [(n, camera_road(n)[4:]) for n in names if camera_road(n).startswith("ref:")]
+    conn.execute("CREATE TEMP TABLE cam_road AS " + roads_sql + "r.name IS NOT NULL AND basemap.street_norm(r.name) = basemap.street_norm(q.m)",
+                 ([n for n, _ in by_name], [m for _, m in by_name]))
+    conn.execute("INSERT INTO cam_road " + roads_sql + "translate(upper(r.tags->>'ref'), '. ', '') = translate(q.m, '. ', '')",
+                 ([n for n, _ in by_ref], [m for _, m in by_ref]))
     conn.execute("CREATE INDEX ON cam_road(n)")
     out, missing = [], []
     for level, a, b in pairs:
-        row = conn.execute(
-            """WITH hit AS (SELECT ST_ClosestPoint(x.geom, y.geom) AS p FROM cam_road x JOIN cam_road y
-                 ON x.n=%s AND y.n=%s AND ST_DWithin(x.geom, y.geom, 0.0004)),
+        for gap in (0.0004, 0.0009):  # wide junctions: the named roads can stop short of each other
+            row = conn.execute(
+                """WITH hit AS (SELECT ST_ClosestPoint(x.geom, y.geom) AS p FROM cam_road x JOIN cam_road y
+                 ON x.n=%s AND y.n=%s AND ST_DWithin(x.geom, y.geom, %s)),
                near AS (SELECT p FROM hit ORDER BY p <-> ST_SetSRID(ST_MakePoint(105.84,21.02),4326) LIMIT 1)
                SELECT ST_X(c), ST_Y(c) FROM (SELECT ST_Centroid(ST_Collect(hit.p)) c FROM hit, near
-                 WHERE ST_DWithin(hit.p, near.p, 0.0008)) t WHERE c IS NOT NULL""", (a, b)).fetchone()
+                 WHERE ST_DWithin(hit.p, near.p, 0.0008)) t WHERE c IS NOT NULL""", (a, b, gap)).fetchone()
+            if row:
+                break
         if row:
             out.append((row[1], row[0], CAMERA, {"A": 2, "B": 1, "C": 0}[level], f"{a} - {b}"))
         else:
@@ -419,7 +438,7 @@ def main() -> int:
             info = build_graph(conn, hz, tmp / "hanoi.nav")
             info["places"] = build_places(conn, tmp / "places.db")
             info["tiles"] = tiles.result()
-    info["build"] = basemap.build_id()
+    info["build"] = f"{basemap.build_id()}-{int(time.time())}"  # new id each time, so phones replace the old copy
     style = basemap.build_style("", labels=True, glyph_url="asset://fonts/NotoSans/{range}.pbf")
     # MapLibre on Android reads the tiles straight from the file. The app fills in the folder.
     style["sources"]["hanoi"] = {"type": "vector", "url": "mbtiles://{pack}/hanoi.mbtiles", "attribution": basemap.ATTRIBUTION}
