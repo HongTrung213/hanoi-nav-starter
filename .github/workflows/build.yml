@@ -26,10 +26,16 @@ jobs:
       - name: Build, test and lint
         working-directory: android
         run: sh gradlew assembleDebug testDebugUnitTest lintDebug --no-daemon
+      # The emulator's software OpenGL draws no map text (maplibre-native#4625), so the screenshots use a Vulkan build.
+      - name: Build the emulator-only version
+        run: |
+          mkdir apk && cp android/app/build/outputs/apk/debug/*.apk apk/
+          cd android && sh gradlew assembleDebug -PmapRenderer=vulkan --no-daemon -q
+          mv app/build/outputs/apk/debug/app-x86_64-debug.apk ../vulkan-x86_64.apk
       - uses: actions/upload-artifact@v4
         with:
           name: hanoi-android-debug
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: apk/*.apk
       - name: Prepare the emulator (free disk space, allow KVM)
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/lib/android/sdk/ndk
@@ -41,7 +47,8 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           bash scripts/ci_emulator.sh
-          python3 scripts/android_smoke.py android/app/build/outputs/apk/debug/app-x86_64-debug.apk smoke
+          python3 scripts/android_smoke.py vulkan-x86_64.apk smoke
+          python3 scripts/android_smoke.py apk/app-x86_64-debug.apk smoke/opengl
       - uses: actions/upload-artifact@v4
         if: always()
         with:
