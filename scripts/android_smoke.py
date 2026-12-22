@@ -53,7 +53,7 @@ def nodes():
 
 
 def find(text: str = "", rid: str = ""):
-    for _ in range(4):
+    for _ in range(12):
         found = nodes()
         for n in found:  # the exact label first: "Hủy" is also inside "Xuân Thủy"
             if (text and n.get("text", "").casefold() == text.casefold()) or (rid and n.get("resource-id", "").endswith("/" + rid)):
@@ -86,7 +86,7 @@ wait_log("map ready", 120)
 for _ in range(6):
     fix(21.0287, 105.8522)
     time.sleep(1)
-time.sleep(6)
+time.sleep(15)
 shot("1_map")
 
 tap(text="Xăng")
