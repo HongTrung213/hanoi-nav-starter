@@ -26,7 +26,7 @@ nên không hợp để phát hành ứng dụng.
 | Có tốc độ tối đa | 6.164 | Khoảng 2%, thiếu nhiều |
 | Có số làn | 11.859 | Khoảng 3% |
 | Có mũi tên rẽ theo làn | 650 | Rất ít. Chỗ khác ứng dụng ước đoán và nói rõ |
-| Cấm rẽ | 1.154 | Đã áp dụng khi tìm đường, có loại trừ xe máy |
+| Quy định rẽ | 1.154 | Android áp dụng 674, có loại trừ xe máy. Số còn lại là loại nhiều đoạn đường hoặc nằm ngoài vùng |
 | Đèn giao thông | 1.983 | Khá tốt ở nội thành |
 | Gờ giảm tốc | 3.863 | |
 | Tòa nhà | 255.906 | Khu trung tâm khá dày |
