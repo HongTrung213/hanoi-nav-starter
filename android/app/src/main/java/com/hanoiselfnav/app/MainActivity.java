@@ -802,6 +802,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         // A coarse network fix must not replace a recent GPS fix.
         if (here != null && LocationManager.NETWORK_PROVIDER.equals(l.getProvider()) && LocationManager.GPS_PROVIDER.equals(here.getProvider())
                 && l.getElapsedRealtimeNanos() - here.getElapsedRealtimeNanos() < 10_000_000_000L) return;
+        if (here == null) Log.i(TAG, "first position");
         here = l;
         if (layers == null || demo) return;
         if (screen == Screen.DRIVE) {

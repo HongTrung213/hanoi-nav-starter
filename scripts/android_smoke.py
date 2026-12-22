@@ -94,10 +94,19 @@ adb("logcat", "-c")
 adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
 wait_log("map ready", 120)
 print(wait_log(r"voice ready in \d+ ms", 60))
-for _ in range(6):
-    fix(21.0287, 105.8522)
-    time.sleep(1)
-time.sleep(15)
+for attempt in range(5):
+    for _ in range(8):
+        fix(21.0287, 105.8522)
+        time.sleep(1)
+    if "first position" in log():
+        break
+    # The emulator's own GPS sometimes stops sending after a busy start. Switching location off and on restarts it.
+    print("no position yet, restarting the emulator's GPS")
+    for on in ("false", "true"):
+        adb("shell", "cmd", "location", "set-location-enabled", on, "--user", "0", check=False)
+        time.sleep(3)
+wait_log("first position", 5)
+time.sleep(10)
 shot("1_map")
 
 tap(rid="layersButton")
