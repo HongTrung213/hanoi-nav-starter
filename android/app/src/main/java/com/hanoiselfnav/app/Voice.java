@@ -123,7 +123,7 @@ final class Voice {
             int rate = tts.sampleRate();
             track = new AudioTrack.Builder().setAudioAttributes(SPEECH)
                     .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-                    .setBufferSizeInBytes(Math.max(rate, AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT)))
+                    .setBufferSizeInBytes(Math.max(rate * 2, AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT)))
                     .setTransferMode(AudioTrack.MODE_STREAM).build();
             builtIn = true;
             starting = false;
