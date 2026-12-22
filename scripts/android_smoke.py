@@ -54,9 +54,10 @@ def nodes():
 
 def find(text: str = "", rid: str = ""):
     for n in nodes():
-        if (text and text in n.get("text", "")) or (rid and n.get("resource-id", "").endswith("/" + rid)):
+        if (text and text.casefold() in n.get("text", "").casefold()) or (rid and n.get("resource-id", "").endswith("/" + rid)):
             return n
     shot("failed")
+    (OUT / "logcat.txt").write_text(log(), encoding="utf-8")
     raise SystemExit(f"not on screen: {text or rid}")
 
 

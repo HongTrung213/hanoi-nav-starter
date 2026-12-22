@@ -95,6 +95,8 @@ def build_graph(force: bool = False) -> None:
     VAL_DIR.mkdir(parents=True, exist_ok=True)
     if force:
         print("[INFO] Force rebuild requested; removing previous Valhalla graph outputs.", flush=True)
+        # A running service keeps the old graph file open, and Windows then blocks the new one.
+        run(["docker", "compose", "-f", "docker-compose.yml", "-f", "docker-compose.valhalla.yml", "stop", "valhalla"], check=False)
         clean_build_outputs()
 
     run(["docker", "pull", IMAGE])
