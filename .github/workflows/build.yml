@@ -21,8 +21,9 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       # The same debug key every time, so a new build installs over the old one and keeps saved points.
+      # GitHub sets XDG_CONFIG_HOME, so Gradle keeps the key there and not in ~/.android.
       - uses: actions/cache@v4
-        with: { path: ~/.android/debug.keystore, key: debug-keystore-v1 }
+        with: { path: ~/.config/.android/debug.keystore, key: debug-keystore-v2 }
       - name: Build, test and lint
         working-directory: android
         run: sh gradlew assembleDebug testDebugUnitTest lintDebug --no-daemon
