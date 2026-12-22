@@ -11,7 +11,7 @@
         android:label="Hanoi SelfNav"
         android:supportsRtl="true"
         android:theme="@style/Theme.HanoiSelfNav"
-        android:usesCleartextTraffic="true">
+        android:usesCleartextTraffic="${cleartext}">
 
         <activity
             android:name=".MainActivity"

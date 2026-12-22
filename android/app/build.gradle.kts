@@ -10,8 +10,19 @@ android {
         applicationId = "com.hanoiselfnav.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "0.11.0"
+        versionCode = 12
+        versionName = "0.12.0"
+        // Override with: gradlew assembleDebug -PbackendUrl=https://map.example.vn
+        val backendUrl = providers.gradleProperty("backendUrl").getOrElse("http://10.0.2.2:8088")
+        buildConfigField("String", "BACKEND_URL", "\"$backendUrl\"")
+        manifestPlaceholders["cleartext"] = "false"
+    }
+
+    buildTypes {
+        debug {
+            // Plain HTTP is only for testing against a PC on the same Wi-Fi.
+            manifestPlaceholders["cleartext"] = "true"
+        }
     }
 
     buildFeatures {

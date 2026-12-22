@@ -3,7 +3,7 @@ $Root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $Py = Join-Path $Root ".venv\Scripts\python.exe"
 
 Write-Host "============================================================"
-Write-Host "Hanoi Navigation API v0.10"
+Write-Host "Hanoi Navigation API v0.12"
 Write-Host "- own stack: Valhalla + PostGIS"
 Write-Host "- route + realtime session + Web Map UI + GPS progress + reroute"
 Write-Host "============================================================"

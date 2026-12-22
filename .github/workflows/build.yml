@@ -1,0 +1,41 @@
+name: build
+on:
+  push:
+    paths-ignore: ["docs/**", "*.md"]
+  workflow_dispatch:
+    inputs:
+      backend_url:
+        description: "Server address built into the APK, for example https://map.example.vn"
+        required: false
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - name: Build debug APK
+        working-directory: android
+        env:
+          BACKEND_URL: ${{ inputs.backend_url || 'http://10.0.2.2:8088' }}
+        run: sh gradlew assembleDebug lintDebug --no-daemon "-PbackendUrl=$BACKEND_URL"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hanoi-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start the server image
+        run: |
+          cp deploy/.env.example deploy/.env
+          docker compose -f deploy/docker-compose.yml config -q
+          docker build -f deploy/Dockerfile -t hanoi-api .
+          docker run -d --name api -p 8088:8088 hanoi-api
+          for i in $(seq 1 20); do curl -fs localhost:8088/ui > /dev/null && exit 0; sleep 1; done
+          docker logs api; exit 1

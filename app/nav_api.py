@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 from psycopg.rows import dict_row
 from shapely.geometry import LineString
 
+from app.basemap import router as basemap_router
 from app.polyline6 import decode_polyline6
 
 VALHALLA_URL = os.getenv("VALHALLA_URL", "http://127.0.0.1:8002").rstrip("/")
@@ -29,7 +30,7 @@ DATABASE_URL = os.getenv(
 EVENT_CORRIDOR_M = float(os.getenv("EVENT_CORRIDOR_M", "45"))
 LANE_LOOKBACK_EDGES = int(os.getenv("LANE_LOOKBACK_EDGES", "10"))
 
-APP_VERSION = "0.10.0"
+APP_VERSION = "0.12.0"
 BASE_DIR = Path(__file__).resolve().parent.parent
 WEB_DIR = BASE_DIR / "web"
 
@@ -456,6 +457,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(basemap_router)
 
 if WEB_DIR.exists():
     app.mount("/ui-assets", StaticFiles(directory=WEB_DIR), name="ui-assets")
@@ -962,6 +965,7 @@ def navigation_session_start(req: RouteRequest) -> dict[str, Any]:
     now = time.time()
     session = {
         "session_id": sid,
+        "lock": threading.Lock(),
         "mode": req.mode,
         "language": req.language,
         "destination": req.destination.model_dump(),
@@ -1004,9 +1008,11 @@ def navigation_session_stop(session_id: str) -> dict[str, Any]:
 def navigation_session_location(session_id: str, req: SessionLocationRequest) -> dict[str, Any]:
     with _SESSION_LOCK:
         session = _SESSIONS.get(session_id)
-        if not session:
-            raise HTTPException(status_code=404, detail="Navigation session not found")
+    if not session:
+        raise HTTPException(status_code=404, detail="Navigation session not found")
 
+    # One lock per trip: routing and database calls below must not block other users.
+    with session["lock"]:
         session["last_update_at"] = time.time()
         session["gps_history"].append(req.model_dump())
         rs = session["route_state"]

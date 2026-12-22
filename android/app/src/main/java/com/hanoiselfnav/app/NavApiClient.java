@@ -8,6 +8,7 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -25,16 +26,25 @@ public final class NavApiClient {
     }
 
     public void startSession(String baseUrl, double originLat, double originLon,
-                             double destLat, double destLon, Callback callback) {
+                             double destLat, double destLon, String mode, Callback callback) {
         try {
             JSONObject origin = new JSONObject().put("lat", originLat).put("lon", originLon);
             JSONObject destination = new JSONObject().put("lat", destLat).put("lon", destLon);
             JSONObject body = new JSONObject()
                     .put("origin", origin)
                     .put("destination", destination)
-                    .put("mode", "motorcycle")
+                    .put("mode", mode)
                     .put("language", "vi-VN");
             request("POST", normalize(baseUrl) + "/api/navigation/session/start", body, callback);
+        } catch (Exception e) {
+            callback.onError(e.toString());
+        }
+    }
+
+    public void search(String baseUrl, String query, double lat, double lon, Callback callback) {
+        try {
+            request("GET", normalize(baseUrl) + "/api/search?q=" + URLEncoder.encode(query, "UTF-8")
+                    + "&lat=" + lat + "&lon=" + lon, null, callback);
         } catch (Exception e) {
             callback.onError(e.toString());
         }
@@ -107,7 +117,7 @@ public final class NavApiClient {
         return sb.toString();
     }
 
-    private static String normalize(String baseUrl) {
+    static String normalize(String baseUrl) {
         String s = baseUrl == null ? "" : baseUrl.trim();
         while (s.endsWith("/")) s = s.substring(0, s.length() - 1);
         return s;

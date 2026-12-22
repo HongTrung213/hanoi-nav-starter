@@ -1,0 +1,11 @@
+{$DOMAIN} {
+	encode {
+		zstd
+		gzip
+		match header Content-Type application/vnd.mapbox-vector-tile*
+		match header Content-Type application/json*
+		match header Content-Type text/*
+		match header Content-Type application/x-protobuf*
+	}
+	reverse_proxy api:8088
+}

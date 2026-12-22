@@ -5,6 +5,12 @@ DO $$
 DECLARE
     osm_source_id bigint;
 BEGIN
+    -- A fresh PostGIS container runs this file before any OSM import.
+    IF to_regclass('osm_road_raw') IS NULL THEN
+        RAISE NOTICE 'OSM not imported yet, nothing to transform';
+        RETURN;
+    END IF;
+
     SELECT id INTO osm_source_id FROM data_source WHERE code='OSM';
     IF osm_source_id IS NULL THEN
         RAISE EXCEPTION 'OSM data_source not initialized';

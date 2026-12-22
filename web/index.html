@@ -3,82 +3,60 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#111827" />
-  <title>Hanoi Navigation v0.10</title>
+  <meta name="theme-color" content="#0f5132" />
+  <title>Bản đồ Hà Nội</title>
+  <link rel="manifest" href="/ui-assets/manifest.webmanifest" />
+  <link rel="icon" href="/ui-assets/icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.7.0/dist/maplibre-gl.css" />
   <link rel="stylesheet" href="/ui-assets/style.css" />
 </head>
 <body>
-  <div id="app">
-    <div id="map"></div>
+  <div id="map"></div>
 
-    <header class="topbar">
-      <div>
-        <div class="eyebrow">HANOI NAVIGATION</div>
-        <div class="title">OSM + Valhalla + PostGIS</div>
+  <section id="planner" class="card planner">
+    <form id="searchForm" autocomplete="off">
+      <div class="field"><i class="dot from"></i>
+        <input id="fromInput" type="search" placeholder="Điểm đi" aria-label="Điểm đi" enterkeyhint="search" />
+        <button type="button" id="locateBtn" title="Dùng vị trí của tôi" aria-label="Dùng vị trí của tôi">◎</button>
       </div>
-      <div id="apiStatus" class="status status-warn">API...</div>
-    </header>
-
-    <section id="instructionCard" class="instruction-card hidden">
-      <div class="instruction-main">
-        <span id="maneuverIcon" class="maneuver-icon">↑</span>
-        <div>
-          <div id="nextInstruction" class="instruction-text">Đang tính tuyến...</div>
-          <div id="maneuverDistance" class="instruction-distance">-- m</div>
-        </div>
+      <div class="field"><i class="dot to"></i>
+        <input id="toInput" type="search" placeholder="Tìm địa điểm, đường, trạm xe buýt" aria-label="Điểm đến" enterkeyhint="search" />
+        <button type="button" id="swapBtn" title="Đổi chiều" aria-label="Đổi chiều">⇅</button>
       </div>
-      <div id="speedBadge" class="speed-badge unknown">--</div>
-    </section>
-
-    <aside id="planner" class="planner">
-      <div class="planner-header">
-        <strong>Điểm đi → điểm đến</strong>
-        <button id="collapsePlanner" class="icon-btn" aria-label="Thu gọn">−</button>
+    </form>
+    <ul id="results" class="results" hidden></ul>
+    <div class="modes" role="radiogroup" aria-label="Phương tiện">
+      <button data-mode="motorcycle" class="on">Xe máy</button>
+      <button data-mode="car">Ô tô</button>
+      <button data-mode="bicycle">Xe đạp</button>
+      <button data-mode="walk">Đi bộ</button>
+    </div>
+    <div id="routeBox" hidden>
+      <p class="summary"><b id="routeTime"></b> <span id="routeDist"></span></p>
+      <div class="actions">
+        <button id="goBtn" class="primary">Bắt đầu đi</button>
+        <button id="simulateBtn">Chạy thử</button>
+        <button id="clearBtn">Xóa</button>
       </div>
-      <div id="plannerBody">
-        <div class="grid-2">
-          <label>Origin lat<input id="originLat" type="number" step="0.000001" value="21.072" /></label>
-          <label>Origin lon<input id="originLon" type="number" step="0.000001" value="105.773" /></label>
-          <label>Destination lat<input id="destLat" type="number" step="0.000001" value="21.0285" /></label>
-          <label>Destination lon<input id="destLon" type="number" step="0.000001" value="105.8542" /></label>
-        </div>
-        <label>Chế độ
-          <select id="mode">
-            <option value="motorcycle" selected>Xe máy</option>
-            <option value="car">Ô tô</option>
-            <option value="scooter">Xe tay ga</option>
-            <option value="walk">Đi bộ</option>
-            <option value="bicycle">Xe đạp</option>
-          </select>
-        </label>
-        <div class="button-row">
-          <button id="startBtn" class="primary">Bắt đầu</button>
-          <button id="gpsBtn">GPS thật</button>
-          <button id="simulateBtn">Mô phỏng</button>
-          <button id="stopBtn" class="danger" disabled>Dừng</button>
-        </div>
-        <div class="small-note">GPS trình duyệt hoạt động trên <b>localhost</b> hoặc HTTPS. Bản đồ nền OSM công cộng chỉ dùng cho development; production sẽ self-host tile.</div>
-      </div>
-    </aside>
+    </div>
+  </section>
 
-    <section id="statsPanel" class="stats-panel hidden">
-      <div class="stat"><span>Còn lại</span><strong id="remaining">-- km</strong></div>
-      <div class="stat"><span>ETA</span><strong id="eta">-- phút</strong></div>
-      <div class="stat"><span>Tiến độ</span><strong id="progress">--%</strong></div>
-      <div class="stat"><span>Lệch tuyến</span><strong id="offset">-- m</strong></div>
-    </section>
+  <section id="navCard" class="card nav-card" hidden>
+    <span id="maneuverIcon" class="maneuver">↑</span>
+    <div class="nav-text"><b id="nextInstruction"></b><span id="maneuverDistance"></span><span id="laneInfo"></span></div>
+    <div id="speedBadge" class="speed" hidden></div>
+  </section>
 
-    <section id="roadPanel" class="road-panel hidden">
-      <div><span>Đường hiện tại</span><strong id="roadName">--</strong></div>
-      <div><span>OSM way</span><code id="wayId">--</code></div>
-      <div><span>Làn</span><strong id="laneInfo">Chưa có dữ liệu</strong></div>
-      <div><span>Sự kiện trước mặt</span><strong id="eventInfo">0</strong></div>
-    </section>
+  <section id="stats" class="card stats" hidden>
+    <div><b id="eta">--</b><span>phút</span></div>
+    <div><b id="remaining">--</b><span>km còn lại</span></div>
+    <div class="road"><b id="roadName">--</b><span id="eventInfo"></span></div>
+    <button id="stopBtn" class="danger">Dừng</button>
+  </section>
 
-    <div id="toast" class="toast hidden"></div>
-    <div class="dev-badge">DEV BASEMAP · © OpenStreetMap contributors</div>
-  </div>
+  <button id="view3d" class="card toggle" aria-pressed="true">3D</button>
+  <button id="followBtn" class="card toggle follow" hidden>Về vị trí</button>
+  <div id="toast" class="toast" role="status" hidden></div>
 
   <script type="module" src="/ui-assets/app.js"></script>
 </body>

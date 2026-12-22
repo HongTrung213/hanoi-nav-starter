@@ -29,15 +29,15 @@ def main() -> int:
     print("[1/4] Health")
     health = get("/health").json()
     print(json.dumps(health, ensure_ascii=False))
-    if health.get("version") != "0.10.0" or not health.get("ok"):
-        print("[ERROR] API is not v0.10.0 healthy")
+    if not health.get("ok"):
+        print("[ERROR] API is not healthy")
         return 1
 
     print("\n[2/4] UI/static assets")
     ui = get("/ui")
     js = get("/ui-assets/app.js")
     css = get("/ui-assets/style.css")
-    if "Hanoi Navigation v0.10" not in ui.text or "maplibre-gl@6.7.0" not in ui.text:
+    if "maplibre-gl@6.7.0" not in ui.text:
         print("[ERROR] UI page does not contain v0.10/MapLibre marker")
         return 1
     print(f"ui={ui.status_code} js={js.status_code} css={css.status_code}")

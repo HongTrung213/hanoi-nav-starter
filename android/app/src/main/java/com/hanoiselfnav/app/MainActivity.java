@@ -10,17 +10,23 @@ import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Bundle;
 import android.os.Looper;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.maplibre.android.MapLibre;
 import org.maplibre.android.camera.CameraPosition;
@@ -61,12 +67,8 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private static final String SNAP_LAYER = "nav-snap-layer";
     private static final String PREFS = "hanoi_selfnav";
 
-    // Public OSM raster is development-only. Replace with self-hosted tiles later.
-    private static final String OSM_STYLE_JSON = "{" +
-            "\"version\":8," +
-            "\"sources\":{\"osm\":{\"type\":\"raster\",\"tiles\":[\"https://tile.openstreetmap.org/{z}/{x}/{y}.png\"],\"tileSize\":256,\"attribution\":\"© OpenStreetMap contributors\"}}," +
-            "\"layers\":[{\"id\":\"osm\",\"type\":\"raster\",\"source\":\"osm\"}]" +
-            "}";
+    private static final String[] MODES = {"motorcycle", "car", "bicycle", "walk"};
+    private static final String[] MODE_NAMES = {"Xe máy", "Ô tô", "Xe đạp", "Đi bộ"};
 
     private MapView mapView;
     private MapLibreMap map;
@@ -75,10 +77,14 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private String sessionId;
     private long lastBackendUpdateMs = 0L;
     private boolean gpsStarted = false;
+    private boolean cameraOnUser = false;
 
     private EditText backendUrl;
-    private EditText destinationLat;
-    private EditText destinationLon;
+    private EditText searchText;
+    private Spinner modeSpinner;
+    private View searchPanel;
+    private JSONObject destination;
+    private String loadedStyleUrl;
     private TextView maneuverText;
     private TextView roadText;
     private TextView speedText;
@@ -97,8 +103,10 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         mapView = findViewById(R.id.mapView);
         mapView.onCreate(savedInstanceState);
         backendUrl = findViewById(R.id.backendUrl);
-        destinationLat = findViewById(R.id.destinationLat);
-        destinationLon = findViewById(R.id.destinationLon);
+        searchText = findViewById(R.id.searchText);
+        modeSpinner = findViewById(R.id.modeSpinner);
+        searchPanel = findViewById(R.id.searchPanel);
+        modeSpinner.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, MODE_NAMES));
         maneuverText = findViewById(R.id.maneuverText);
         roadText = findViewById(R.id.roadText);
         speedText = findViewById(R.id.speedText);
@@ -109,7 +117,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         Button stopNav = findViewById(R.id.stopNav);
 
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-        backendUrl.setText(prefs.getString("backend_url", "http://10.0.2.2:8088"));
+        backendUrl.setText(prefs.getString("backend_url", BuildConfig.BACKEND_URL));
 
         permissionLauncher = registerForActivityResult(
                 new ActivityResultContracts.RequestMultiplePermissions(),
@@ -122,11 +130,12 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
 
         mapView.getMapAsync(maplibreMap -> {
             map = maplibreMap;
-            map.setStyle(new Style.Builder().fromJson(OSM_STYLE_JSON), this::initNavigationLayers);
-            map.cameraPosition = new CameraPosition.Builder()
-                    .target(new LatLng(21.0285, 105.8542))
-                    .zoom(11.5)
-                    .build();
+            map.setCameraPosition(new CameraPosition.Builder()
+                    .target(new LatLng(21.0287, 105.8522))
+                    .zoom(15.2)
+                    .tilt(50)
+                    .build());
+            loadStyle();
         });
 
         locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
@@ -135,11 +144,72 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         startNav.setOnClickListener(v -> startNavigation());
         stopNav.setOnClickListener(v -> stopNavigation());
 
+        searchText.setOnEditorActionListener((v, action, event) -> {
+            searchDestination();
+            return true;
+        });
+        findViewById(R.id.searchButton).setOnClickListener(v -> searchDestination());
+        backendUrl.setOnFocusChangeListener((v, focused) -> {
+            if (!focused) loadStyle();
+        });
+
         api.health(currentBaseUrl(), new UiCallback() {
             @Override public void success(JSONObject json) {
                 setStatus("Backend OK v" + json.optString("version", "?"));
             }
         });
+    }
+
+    /** The map comes from the same server as the routes: own tiles, 3D buildings, no public tile server. */
+    private void loadStyle() {
+        if (map == null) return;
+        String url = NavApiClient.normalize(currentBaseUrl()) + "/style.json?platform=android";
+        if (url.equals(loadedStyleUrl)) return;
+        loadedStyleUrl = url;
+        saveBackendUrl();
+        map.setStyle(new Style.Builder().fromUri(url), this::initNavigationLayers);
+    }
+
+    private void saveBackendUrl() {
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("backend_url", currentBaseUrl()).apply();
+    }
+
+    private void searchDestination() {
+        String query = searchText.getText().toString().trim();
+        if (query.length() < 2) return;
+        loadStyle();
+        double lat = latestLocation == null ? 21.0287 : latestLocation.getLatitude();
+        double lon = latestLocation == null ? 105.8522 : latestLocation.getLongitude();
+        api.search(currentBaseUrl(), query, lat, lon, new UiCallback() {
+            @Override public void success(JSONObject json) {
+                JSONArray found = json.optJSONArray("results");
+                if (found == null || found.length() == 0) {
+                    Toast.makeText(MainActivity.this, "Không tìm thấy địa điểm", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                String[] rows = new String[found.length()];
+                for (int i = 0; i < rows.length; i++) {
+                    JSONObject p = found.optJSONObject(i);
+                    String detail = p.isNull("detail") ? "" : p.optString("detail") + ", ";
+                    rows[i] = p.optString("name") + "\n" + detail + humanDistance(p.optDouble("distance_m", 0));
+                }
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("Chọn điểm đến")
+                        .setItems(rows, (dialog, which) -> chooseDestination(found.optJSONObject(which)))
+                        .show();
+            }
+        });
+    }
+
+    private void chooseDestination(JSONObject place) {
+        destination = place;
+        searchText.setText(place.optString("name"));
+        searchText.clearFocus();
+        setStatus("Điểm đến: " + place.optString("name"));
+        if (map != null) {
+            map.animateCamera(CameraUpdateFactory.newLatLngZoom(
+                    new LatLng(place.optDouble("lat"), place.optDouble("lon")), 16.0), 900);
+        }
     }
 
     private void initNavigationLayers(@NonNull Style style) {
@@ -204,24 +274,22 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             Toast.makeText(this, "Chưa có vị trí GPS. Chờ vài giây rồi bấm lại.", Toast.LENGTH_SHORT).show();
             return;
         }
-        double destLat;
-        double destLon;
-        try {
-            destLat = Double.parseDouble(destinationLat.getText().toString().trim());
-            destLon = Double.parseDouble(destinationLon.getText().toString().trim());
-        } catch (Exception e) {
-            Toast.makeText(this, "Tọa độ đích không hợp lệ", Toast.LENGTH_SHORT).show();
+        if (destination == null) {
+            Toast.makeText(this, "Hãy tìm và chọn điểm đến trước", Toast.LENGTH_SHORT).show();
             return;
         }
-        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("backend_url", currentBaseUrl()).apply();
+        saveBackendUrl();
         setStatus("Đang tính route...");
-        api.startSession(currentBaseUrl(), latestLocation.getLatitude(), latestLocation.getLongitude(), destLat, destLon,
+        api.startSession(currentBaseUrl(), latestLocation.getLatitude(), latestLocation.getLongitude(),
+                destination.optDouble("lat"), destination.optDouble("lon"), MODES[modeSpinner.getSelectedItemPosition()],
                 new UiCallback() {
                     @Override public void success(JSONObject json) {
                         sessionId = json.optString("session_id", null);
                         JSONObject route = json.optJSONObject("route");
                         drawRouteFromRouteObject(route, true);
                         maneuverText.setText("Đã bắt đầu dẫn đường");
+                        searchPanel.setVisibility(View.GONE);
+                        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                         setStatus("Session " + shortSession(sessionId) + " đang chạy");
                         sendLocationToBackend(latestLocation, true);
                     }
@@ -231,6 +299,8 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private void stopNavigation() {
         String old = sessionId;
         sessionId = null;
+        searchPanel.setVisibility(View.VISIBLE);
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (old != null) {
             api.stopSession(currentBaseUrl(), old, new UiCallback() {
                 @Override public void success(JSONObject json) {
@@ -250,7 +320,16 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         latestLocation = location;
         updateGpsMarker(location.getLongitude(), location.getLatitude());
         if (map != null) {
-            map.animateCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(location.getLatitude(), location.getLongitude()), 16.5), 700);
+            boolean first = !cameraOnUser;
+            if (sessionId != null || first) {
+                cameraOnUser = true;
+                CameraPosition.Builder camera = new CameraPosition.Builder(map.getCameraPosition())
+                        .target(new LatLng(location.getLatitude(), location.getLongitude()))
+                        .zoom(sessionId != null ? 17.2 : 16.0)
+                        .tilt(sessionId != null ? 60 : 45);
+                if (sessionId != null && location.hasBearing()) camera.bearing(location.getBearing());
+                map.animateCamera(CameraUpdateFactory.newCameraPosition(camera.build()), 700);
+            }
         }
         if (sessionId != null) sendLocationToBackend(location, false);
         else setStatus(String.format(Locale.US, "GPS %.6f, %.6f ±%.0fm", location.getLatitude(), location.getLongitude(), location.getAccuracy()));
