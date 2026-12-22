@@ -199,7 +199,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     }
 
     private void showMap() {
-        if (map == null || pack == null || layers != null) return;
+        if (map == null || pack == null || layers != null || isDestroyed()) return;
         map.setStyle(new Style.Builder().fromJson(pack.style), style -> {
             layers = new MapLayers(style, getResources().getDisplayMetrics().density);
             drawHazards();

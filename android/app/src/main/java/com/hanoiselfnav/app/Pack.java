@@ -31,7 +31,11 @@ final class Pack {
                 .replace("{pack}", dir.getAbsolutePath());
     }
 
-    static Pack open(Context context, Progress progress) throws Exception {
+    private static Pack opened;
+
+    /** One copy per app run: Android can restart the screen while the first one is still unpacking. */
+    static synchronized Pack open(Context context, Progress progress) throws Exception {
+        if (opened != null) return opened;
         String build = new JSONObject(new String(read(context.getAssets().open("pack/pack.json")), StandardCharsets.UTF_8)).getString("build");
         File dir = new File(context.getFilesDir(), "pack-" + build);
         if (!new File(dir, "done").exists()) {
@@ -52,7 +56,7 @@ final class Pack {
             }
             if (!new File(dir, "done").createNewFile()) throw new IOException("Không ghi được dữ liệu");
         }
-        return new Pack(dir);
+        return opened = new Pack(dir);
     }
 
     private static long size(Context context, String file) throws IOException {
