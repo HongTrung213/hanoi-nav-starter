@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Start an Android emulator on a GitHub runner and wait until it is ready. Log: emulator.log
+set -euo pipefail
+IMAGE="system-images;android-34;google_apis;x86_64"
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+TOOLS="$ANDROID_HOME/cmdline-tools/latest/bin"
+"$TOOLS/sdkmanager" "$IMAGE" emulator platform-tools < /dev/null | tail -3
+echo no | "$TOOLS/avdmanager" create avd --force -n phone -k "$IMAGE" -d pixel_6
+printf 'disk.dataPartition.size=4096M\nhw.ramSize=3072\n' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
+nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -cores 4 > emulator.log 2>&1 &
+for _ in $(seq 1 120); do
+  if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then
+    for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 0; done
+    echo "emulator ready"; exit 0
+  fi
+  pgrep -f "avd phone" > /dev/null || { echo "emulator stopped"; tail -30 emulator.log; exit 1; }
+  sleep 3
+done
+echo "emulator did not boot"; tail -30 emulator.log; exit 1

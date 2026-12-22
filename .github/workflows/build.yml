@@ -36,14 +36,9 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Try the app on an emulator with the network off
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          arch: x86_64
-          target: google_apis
-          profile: pixel_6
-          disable-animations: true
-          script: python3 scripts/android_smoke.py android/app/build/outputs/apk/debug/app-x86_64-debug.apk smoke
+        run: |
+          bash scripts/ci_emulator.sh
+          python3 scripts/android_smoke.py android/app/build/outputs/apk/debug/app-x86_64-debug.apk smoke
       - uses: actions/upload-artifact@v4
         if: always()
         with:
