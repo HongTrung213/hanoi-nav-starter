@@ -252,6 +252,13 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
                 toast(phone);
             }
         });
+        findViewById(R.id.callRide).setOnClickListener(v -> {
+            Places.Place to = place;
+            if (to == null) return;
+            new AlertDialog.Builder(this).setTitle("Gọi xe đến " + to.name)
+                    .setItems(RideApps.NAMES, (d, i) -> toast(RideApps.open(this, i, to.name, to.detail, to.lat, to.lon)))
+                    .setNegativeButton("Hủy", null).show();
+        });
         findViewById(R.id.startNav).setOnClickListener(v -> withLocation(() -> {
             if (here == null) toast("Đang chờ GPS, bạn thử lại sau vài giây");
             else planRoute(() -> startDrive(false));

@@ -236,7 +236,15 @@
 
                         <Button android:id="@+id/directions" style="@style/Action" android:text="Chỉ đường" />
                         <Space android:layout_width="8dp" android:layout_height="1dp" />
-                        <Button android:id="@+id/callPlace" style="@style/ActionSoft" android:text="Gọi" />
+                        <Button android:id="@+id/callPlace" style="@style/ActionSoft" android:text="Gọi điện" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <Button android:id="@+id/callRide" style="@style/ActionSoft" android:text="🚕 Gọi xe" />
                         <Space android:layout_width="8dp" android:layout_height="1dp" />
                         <Button android:id="@+id/closePlace" style="@style/ActionSoft" android:text="Đóng" />
                     </LinearLayout>

@@ -127,13 +127,27 @@ function showFound(list) {
 }
 function showDetails(p) {
   const i = p?.info || {}, rows = [[p?.detail, '📍'], [i.hours?.replace('24/7', 'Mở cả ngày'), '🕒'], [i.phone, '📞'], [i.web, '🌐'], [i.levels && `${i.levels} tầng`, '🏢']].filter(([v]) => v);
-  $('place').hidden = !p || !rows.length;
+  const rides = p && matchMedia('(pointer: coarse)').matches ? rideLinks(p) : [];
+  $('place').hidden = !p || !(rows.length || rides.length);
   $('place').replaceChildren(...rows.map(([v, icon]) => {
     const href = icon === '📞' ? `tel:${v.split(';')[0].replace(/[^+\d]/g, '')}` : icon === '🌐' && /^https?:\/\//.test(v) ? v : null;
     const el = document.createElement(href ? 'a' : 'span'); el.textContent = `${icon} ${v}`;
     if (href) { el.href = href; el.target = '_blank'; el.rel = 'noopener'; }
     return el;
-  }));
+  }), ...rides);
+}
+// Ride apps on a phone. The rider books inside the app: none of them has a public booking API.
+// Grab's link is not documented by Grab, so the address is copied as well.
+function rideLinks(p) {
+  const address = [p.name, p.detail].filter(Boolean).join(', ');
+  const row = Object.assign(document.createElement('div'), { className: 'rides' });
+  const grab = `grab://open?screenType=BOOKING&dropOffLatitude=${p.lat}&dropOffLongitude=${p.lon}&dropOffKeywords=${encodeURIComponent(address)}`;
+  for (const [name, href] of [['🚕 Green SM', 'https://vn.greensm.com/3eCA/8li1xfm7'], ['🚕 Grab', grab]]) {
+    const a = Object.assign(document.createElement('a'), { textContent: name, href });
+    a.onclick = () => { navigator.clipboard?.writeText(address).then(() => toast('Đã sao chép điểm đến. Nếu ứng dụng để trống, hãy dán vào.'), () => {}); };
+    row.append(a);
+  }
+  return [row];
 }
 
 let searchSeq = 0, searchTimer;

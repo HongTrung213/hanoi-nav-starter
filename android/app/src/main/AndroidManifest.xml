@@ -23,8 +23,11 @@
         </activity>
     </application>
 
-    <!-- Lets Android 11+ show the app which speech engines are installed. -->
+    <!-- Lets Android 11+ show the app which speech engines and ride apps are installed. -->
     <queries>
+        <package android:name="com.grabtaxi.passenger" />
+        <package android:name="com.gsm.customer" />
+        <package android:name="xyz.be.customer" />
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>

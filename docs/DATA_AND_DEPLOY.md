@@ -111,6 +111,8 @@ Mở http://127.0.0.1:8088/ui. Kiểm tra tự động, khi API đang chạy:
 4. Giọng nói dùng giọng tiếng Việt của máy. Thiếu thì ứng dụng kêu bíp; cài trong Cài đặt, mục chuyển văn bản thành giọng nói.
 
 - **Bắt đầu**: dẫn đường theo GPS. **Chạy thử**: xem trước ở nhà. **Cảnh báo khi lái**: không cần điểm đến.
+- **Gọi xe**: mở Green SM, Grab hoặc be. Grab nhận sẵn điểm đến qua một đường dẫn không có trong tài liệu của Grab, nên có thể ngừng chạy.
+  Hai ứng dụng kia thì điểm đến được sao chép để dán. Người dùng tự xem giá và bấm đặt. Đặt xe tự động cần hợp đồng đối tác với từng hãng.
 - Chỉ chạy khi ứng dụng đang mở trên màn hình.
 - Thời gian đi là ước lượng, chưa tính tắc đường.
 - Ô tô chỉ đi qua phà khi bản đồ ghi rõ phà chở ô tô.

@@ -49,7 +49,7 @@ def check_ui(kind: str, viewport: dict) -> list[str]:
     out: list[str] = []
     with sync_playwright() as p:
         browser = p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
-        page = browser.new_page(viewport=viewport)
+        page = browser.new_page(viewport=viewport, has_touch=kind == "phone", is_mobile=kind == "phone")
         errors: list[str] = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -78,6 +78,8 @@ def check_ui(kind: str, viewport: dict) -> list[str]:
         page.wait_for_selector("#routeBox:not([hidden])")
         page.wait_for_timeout(2500)
         shot("3-route")
+        rides = page.locator(".rides a").count()
+        assert rides == (2 if kind == "phone" else 0), f"ride links: {rides}"
         out.append(f"route: {page.inner_text('#routeBox .summary')}")
         page.click("#simulateBtn")
         page.wait_for_function("document.querySelector('#remaining').textContent !== '--'")
