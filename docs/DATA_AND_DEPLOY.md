@@ -128,7 +128,7 @@ Giọng đọc: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0
 `scripts/get_voice.py` tải hai tệp này khi build. `nav/Speech.java` đổi số, mã đường ra chữ; `assets/voice/syllables.txt` ghi cách phát âm.
 Khi bản đồ có tên đường mới, chạy lại `scripts/build_syllables.py`.
 
-Phát hành bản mới: tăng `versionCode` và `versionName`, rồi đẩy thẻ, ví dụ `git tag v0.14.0` và `git push origin v0.14.0`.
+Phát hành bản mới: tăng `versionCode` và `versionName` rồi đẩy nhánh lên.
 Actions build, chạy thử trên máy ảo, rồi mới đăng APK lên Releases.
 
 - **Bắt đầu**: dẫn đường theo GPS. **Chạy thử**: xem trước ở nhà. **Cảnh báo khi lái**: không cần điểm đến.
