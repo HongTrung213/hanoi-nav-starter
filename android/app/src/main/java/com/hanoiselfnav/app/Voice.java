@@ -12,7 +12,6 @@ import android.speech.tts.TextToSpeech;
 import android.util.Log;
 
 import com.hanoiselfnav.nav.Speech;
-import com.k2fsa.sherpa.onnx.GeneratedAudio;
 import com.k2fsa.sherpa.onnx.GenerationConfig;
 import com.k2fsa.sherpa.onnx.OfflineTts;
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig;
@@ -57,7 +56,9 @@ final class Voice {
     private final Map<String, float[]> spoken = new LinkedHashMap<String, float[]>(32, 0.75f, true) {
         @Override protected boolean removeEldestEntry(Map.Entry<String, float[]> e) { return size() > 24; }
     };
-    private final Map<String, String> sounds = new HashMap<>();
+    // Kept for as long as the app runs: loading takes a moment, and Android restarts the screen on every rotation.
+    private static final Map<String, String> sounds = new HashMap<>();
+    private static OfflineTts engine;
     private final Thread worker = new Thread(this::run, "voice");
     private ToneGenerator tone;
     private volatile TextToSpeech phone;
@@ -115,11 +116,11 @@ final class Voice {
     // ---- The built-in voice, all on its own thread ----------------------------
 
     private void run() {
-        OfflineTts tts = null;
+        OfflineTts tts;
         AudioTrack track = null;
         try {
             long t = System.nanoTime();
-            tts = load();
+            tts = engine(context.getAssets());
             int rate = tts.sampleRate();
             track = new AudioTrack.Builder().setAudioAttributes(SPEECH)
                     .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
@@ -140,12 +141,11 @@ final class Voice {
         } finally {
             audio.abandonAudioFocusRequest(focus);
             if (track != null) track.release();
-            if (tts != null) tts.free();
         }
     }
 
-    private OfflineTts load() throws IOException {
-        AssetManager assets = context.getAssets();
+    private static synchronized OfflineTts engine(AssetManager assets) throws IOException {
+        if (engine != null) return engine;
         try (BufferedReader in = new BufferedReader(new InputStreamReader(assets.open("voice/syllables.txt"), StandardCharsets.UTF_8))) {
             for (String row; (row = in.readLine()) != null; ) {
                 int tab = row.indexOf('\t');
@@ -162,7 +162,7 @@ final class Voice {
         model.setNumThreads(2);
         OfflineTtsConfig config = new OfflineTtsConfig();
         config.setModel(model);
-        return new OfflineTts(assets, config);
+        return engine = new OfflineTts(assets, config);
     }
 
     private void speakNext(OfflineTts tts, AudioTrack track, int rate) throws InterruptedException {
@@ -222,8 +222,10 @@ final class Voice {
         GenerationConfig how = new GenerationConfig();
         how.setSpeed(0.95f);
         how.setPhonemeCodepoints(new int[][]{Normalizer.normalize(b.append('.'), Normalizer.Form.NFD).codePoints().toArray()});
-        GeneratedAudio made = tts.generateWithConfig("", how);
-        float[] wave = made.getSamples();
+        float[] wave;
+        synchronized (Voice.class) {
+            wave = tts.generateWithConfig("", how).getSamples();
+        }
         float peak = 0.05f;
         for (float x : wave) peak = Math.max(peak, Math.abs(x));
         for (int i = 0; i < wave.length; i++) wave[i] *= 0.95f / peak;

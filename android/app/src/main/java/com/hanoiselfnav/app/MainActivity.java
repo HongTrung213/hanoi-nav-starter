@@ -138,6 +138,8 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.overlay), (v, in) -> {
             androidx.core.graphics.Insets i = in.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
             v.setPadding(i.left, i.top, i.right, i.bottom);
+            // With the keyboard open there is only room for the search results.
+            findViewById(R.id.mapButtons).setVisibility(in.isVisible(WindowInsetsCompat.Type.ime()) ? View.GONE : View.VISIBLE);
             return in;
         });
         locations = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
