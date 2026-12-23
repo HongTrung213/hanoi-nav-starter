@@ -59,6 +59,14 @@ Quy tắc nằm ở `app/roads.py` (web) và `LaneAdvisor.java` (Android), cùng
 - Loại địa điểm, màu và biểu tượng nằm ở `app/poi_groups.py`. Sửa xong chạy `scripts/build_sprites.py`. Hình lấy từ [Maki](https://github.com/mapbox/maki) (CC0).
 - Lớp tốc độ chỉ tô đường có biển trên bản đồ. Không có lớp kẹt xe, vì chưa có nguồn dữ liệu.
 
+### 2.2b Xe buýt, metro và mặt bằng tầng
+
+- `scripts/transit.py` đọc tuyến xe buýt và metro trong OpenStreetMap (439 chiều tuyến, 6.095 trạm), ghi `assets/transit.txt`. Cần Docker và Valhalla đang chạy: tuyến vẽ thiếu đoạn thì được dẫn theo đường thật.
+- Không có bảng giờ và không có vị trí xe trực tiếp. Giờ chờ tính bằng nửa khoảng cách giữa hai chuyến, xe chạy khoảng 16 km/h. Nhiều tuyến chưa có giá vé trong OpenStreetMap.
+- Người vẽ bản đồ hay thêm trạm mới vào cuối danh sách; script xếp lại những trạm đó về chỗ ít đường vòng nhất.
+- Điện thoại (`Transit.java`) và web (`app/transit.py`) tính riêng; `scripts/test_transit.py` so 200 chuyến và phải giống nhau.
+- `scripts/indoor.py` lấy mặt bằng tầng: Royal City, Times City, AEON Mall Long Biên, Vincom Smart City, Bảo tàng Hồ Chí Minh. Muốn thêm tòa nhà thì vẽ trong OpenStreetMap (thẻ `indoor`, `level`) rồi thêm một dòng vào `PLACES`. OSM gọi tầng trệt là 0, app ghi là 1.
+
 ### 2.3 Cảnh báo đường đèo
 
 `scripts/mountain.py` nối các đoạn đường thành tuyến rồi tính:
@@ -134,7 +142,7 @@ Giọng đọc: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0
 `scripts/get_voice.py` tải hai tệp này khi build. `nav/Speech.java` đổi số, mã đường ra chữ; `assets/voice/syllables.txt` ghi cách phát âm.
 Khi bản đồ có tên đường mới, chạy lại `scripts/build_syllables.py`.
 
-Phát hành bản mới: tăng `versionCode` và `versionName` rồi đẩy nhánh lên.
+Phát hành bản mới: tăng `versionCode` và `versionName`, đẩy nhánh lên, rồi đẩy thẻ `v<versionName>` trên đúng commit đó (`git tag v0.17.0; git push origin v0.17.0`). Không có thẻ thì Actions chỉ thử, không đăng.
 Actions build, chạy thử trên máy ảo, rồi mới đăng APK lên Releases.
 
 - **Bắt đầu**: dẫn đường theo GPS. **Chạy thử**: xem trước ở nhà. **Cảnh báo khi lái**: không cần điểm đến.
