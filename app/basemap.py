@@ -214,26 +214,27 @@ def _by_zoom(*stops: float) -> list[Any]:
 
 THEMES: dict[str, dict[str, Any]] = {
     "light": {
-        "shadow": "#6b6f66", "land": "#f3f2ee", "water": "#a9d6f0", "river": "#9fd0ee", "water_text": "#3b7ea8",
-        "area": {"park": "#cfe8c3", "wood": "#c3dfb6", "scrub": "#d6e8c6", "wetland": "#cfe4dc", "farm": "#e9efd8", "sand": "#f3e8c4",
+        "shadow": "#6b6f66", "land": "#f7f4e9", "water": "#a3d1f3", "river": "#9accf0", "water_text": "#3b7ea8",
+        "area": {"park": "#cfe9a6", "wood": "#c4e19e", "scrub": "#dcecbf", "wetland": "#cfe4dc", "farm": "#e9efd8", "sand": "#f3e8c4",
                  "industrial": "#e8e5ec", "commercial": "#f4e6e1", "campus": "#f3ead6", "military": "#e8e2dc", "construction": "#ece4d3",
-                 "cemetery": "#d8e3d3", "airport": "#e4e6ee", "worship": "#efe3cc", "parking": "#e3e8f2", "plaza": "#eceae4", "residential": "#efede8"},
+                 "cemetery": "#d8e3d3", "airport": "#e4e6ee", "worship": "#efe3cc", "parking": "#dcdcda", "plaza": "#efece1", "residential": "#f5f1e4"},
         "sport": {"pitch": "#a9d8a0", "stadium": "#c5e3bd", "playground": "#d9ecc4", "pool": "#8fd3ee"},
-        "asphalt": "#ffffff", "path": "#c9b9a6", "minor": ("#ffffff", "#d9dde3"), "tertiary": ("#ffffff", "#c9ced6"),
-        "secondary": ("#fff3c4", "#e3c877"), "primary": ("#ffe08a", "#dfb24a"), "motorway": ("#ffb868", "#d98a35"),
+        "asphalt": "#c6c6c5", "near_road": ("#b7b7b6", "#a5a5a3"), "near_minor": ("#cfcfcd", "#bcbcb9"),
+        "path": "#cdbfa8", "minor": ("#ffffff", "#d8d6cb"), "tertiary": ("#ffffff", "#cbc8bb"),
+        "secondary": ("#fde3ae", "#e0b56b"), "primary": ("#f9cd86", "#d99d45"), "motorway": ("#f5b562", "#cf8630"),
         "divider": "#ffffff", "rail": "#8b8f98", "metro": "#c0392b", "wall": "#b9b2a6", "fence": "#c9c4ba", "hedge": "#9cc48f",
-        "building_low": "#e9e4da", "building": ["#e9e4da", "#dcd6cb", "#c3cbd8", "#9fb2cc", "#7f9cc4"],
-        "building_kind": {"health": "#f0cfca", "school": "#efdcb2", "worship": "#e8c79b", "public": "#d5dbe8", "commercial": "#d3d9ea",
-                          "industrial": "#d9d6e0", "apartments": "#dfd3c4"},
-        "outline": "#c4bfb5", "tree": "#8cc47c",
-        "road_text": "#4b5563", "place_text": "#1f2937", "poi_text": "#5a4632", "house_text": "#8b8172", "halo": "#ffffff"},
+        "building_low": "#e9e5d8", "building": ["#eeeadd", "#e6e1d2", "#e3dfd4", "#d9d9d6", "#cdd2d8"],
+        "building_kind": {"health": "#f3d6cf", "school": "#f2e4bf", "worship": "#ecd3a6", "public": "#dfe0e0", "commercial": "#dfe3ee",
+                          "industrial": "#dedcd9", "apartments": "#fbf3dc"},
+        "outline": "#cdc8b8", "tree": "#93bf6a",
+        "road_text": "#3d3d3b", "place_text": "#1f2937", "poi_text": "#5a4632", "house_text": "#77736a", "halo": "#ffffff"},
     "dark": {
         "shadow": "#05070a", "land": "#1b212b", "water": "#143a56", "river": "#1a4767", "water_text": "#7fb4d6",
         "area": {"park": "#1f3a2c", "wood": "#1c3528", "scrub": "#213629", "wetland": "#1d3738", "farm": "#232d2a", "sand": "#38342a",
                  "industrial": "#252936", "commercial": "#2c2830", "campus": "#2d2b28", "military": "#292729", "construction": "#2f2b26",
                  "cemetery": "#22302a", "airport": "#262d3d", "worship": "#322c25", "parking": "#26304a", "plaza": "#262c36", "residential": "#1f2530"},
         "sport": {"pitch": "#28503a", "stadium": "#234434", "playground": "#2a4534", "pool": "#1f5a7a"},
-        "asphalt": "#39424f", "path": "#4d5563", "minor": ("#39424f", "#171c24"), "tertiary": ("#434d5c", "#171c24"),
+        "asphalt": "#39424f", "near_road": ("#4a5464", "#171c24"), "near_minor": ("#39424f", "#171c24"), "path": "#4d5563", "minor": ("#39424f", "#171c24"), "tertiary": ("#434d5c", "#171c24"),
         "secondary": ("#5b5640", "#171c24"), "primary": ("#7a6636", "#171c24"), "motorway": ("#8f5f2d", "#171c24"),
         "divider": "#8d97a5", "rail": "#6b7482", "metro": "#e0685a", "wall": "#4a4f59", "fence": "#3d434d", "hedge": "#35573f",
         "building_low": "#2c3442", "building": ["#2c3442", "#323b4a", "#3b4a62", "#46608a", "#5478b0"],
@@ -263,14 +264,28 @@ def _match(field: str, colors: dict[str, str], other: str) -> list[Any]:
     return ["match", ["get", field], *[v for pair in colors.items() for v in pair], other]
 
 
-def _road(id_: str, classes: list[str], colors: tuple[str, str], width: list[Any],
+# Close up a road is as wide as its lanes, on the ground 3.2 m each; the map counts 11.5 px for that at zoom 18.
+LANES = ["min", 8, ["coalesce", ["get", "lanes"], ["match", ["get", "class"], ["residential", "unclassified", "road"], 1.6,
+                                                   ["service", "living_street"], 1.1, 2]]]
+NEAR = 15.6  # from here roads are grey with lane marks, further out they are coloured by importance
+
+
+def _road_width(*far: float, edge: float = 0) -> list[Any]:
+    def near(lane: float) -> list[Any]:
+        return ["+", ["*", LANES, lane], edge * 2]
+    return ["interpolate", ["exponential", 1.8], ["zoom"], *far, 18, near(11.5), 19, near(23)]
+
+
+def _road(id_: str, classes: list[str], far: tuple[str, str], near: tuple[str, str], width: list[Any],
           case_width: list[Any], minzoom: int) -> list[dict[str, Any]]:
+    def color(i: int) -> list[Any]:
+        return ["interpolate", ["linear"], ["zoom"], NEAR - 0.8, far[i], NEAR, near[i]]
     common = {"type": "line", "source": "hanoi", "source-layer": "road", "minzoom": minzoom,
               "filter": ["in", ["get", "class"], ["literal", classes]],
               "layout": {"line-cap": "round", "line-join": "round"}}
     return [
-        {"id": f"{id_}-casing", **common, "paint": {"line-color": colors[1], "line-width": case_width}},
-        {"id": id_, **common, "paint": {"line-color": colors[0], "line-width": width}},
+        {"id": f"{id_}-casing", **common, "paint": {"line-color": color(1), "line-width": case_width}},
+        {"id": id_, **common, "paint": {"line-color": color(0), "line-width": width}},
     ]
 
 
@@ -282,15 +297,15 @@ def build_style(base: str, labels: bool, glyph_url: str | None, theme: str = "li
     c = THEMES[theme]
     roads = [
         _road("road-minor", ["residential", "unclassified", "living_street", "service", "road"],
-              c["minor"], _by_zoom(12, 0.4, 15, 3, 18, 13), _by_zoom(12, 0.8, 15, 4, 18, 15), 12),
+              c["minor"], c["near_minor"], _road_width(12, 0.4, 15, 3), _road_width(12, 0.8, 15, 4, edge=1), 12),
         _road("road-tertiary", ["tertiary", "tertiary_link"],
-              c["tertiary"], _by_zoom(11, 0.6, 15, 5, 18, 18), _by_zoom(11, 1, 15, 6.5, 18, 21), 11),
+              c["tertiary"], c["near_road"], _road_width(11, 0.6, 15, 5), _road_width(11, 1, 15, 6.5, edge=1), 11),
         _road("road-secondary", ["secondary", "secondary_link", "primary_link", "trunk_link", "motorway_link"],
-              c["secondary"], _by_zoom(10, 0.8, 15, 6, 18, 21), _by_zoom(10, 1.2, 15, 7.5, 18, 24), 10),
+              c["secondary"], c["near_road"], _road_width(10, 0.8, 15, 6), _road_width(10, 1.2, 15, 7.5, edge=1), 10),
         _road("road-primary", ["primary", "trunk"],
-              c["primary"], _by_zoom(5, 0.5, 9, 1.2, 15, 8, 18, 26), _by_zoom(5, 0.9, 9, 1.8, 15, 10, 18, 29), 5),
+              c["primary"], c["near_road"], _road_width(5, 0.5, 9, 1.2, 15, 7), _road_width(5, 0.9, 9, 1.8, 15, 8.5, edge=1), 5),
         _road("road-motorway", ["motorway"],
-              c["motorway"], _by_zoom(5, 1, 9, 1.8, 15, 9, 18, 28), _by_zoom(5, 1.6, 9, 2.6, 15, 11, 18, 31), 5),
+              c["motorway"], c["near_road"], _road_width(5, 1, 9, 1.8, 15, 8), _road_width(5, 1.6, 9, 2.6, 15, 9.5, edge=1), 5),
     ]
     b = c["building"]
     limit_color = ["step", ["get", "limit"], "#7b3fc4", 31, "#d92d20", 41, "#ee7d1a", 51, "#e0b400", 61, "#3fa34d", 81, "#1b7fd6"]
@@ -321,9 +336,12 @@ def build_style(base: str, labels: bool, glyph_url: str | None, theme: str = "li
          "filter": ["in", ["get", "class"], ["literal", ["footway", "path", "pedestrian", "steps", "cycleway", "track"]]],
          "paint": {"line-color": c["path"], "line-width": 1.2, "line-dasharray": [2, 1.5]}},
         *[pair[0] for pair in roads], *[pair[1] for pair in roads],
-        {"id": "road-divider", "type": "line", **src, "source-layer": "road", "minzoom": 16.5,
-         "filter": ["all", ["in", ["get", "class"], ["literal", BIG_ROADS]], [">=", ["coalesce", ["get", "lanes"], 0], 2]],
-         "paint": {"line-color": c["divider"], "line-width": _by_zoom(16.5, 0.8, 19, 2.4), "line-dasharray": [5, 5]}},
+        *[{"id": f"road-divider-{k}", "type": "line", **src, "source-layer": "road", "minzoom": 16.3,
+           "filter": ["all", ["in", ["get", "class"], ["literal", [*BIG_ROADS, "residential", "unclassified"]]], [">", LANES, k],
+                      ["any", ["has", "lanes"], ["!", ["in", ["get", "class"], ["literal", ["residential", "unclassified"]]]]]],
+           "paint": {"line-color": c["divider"], "line-width": _by_zoom(16.3, 0.7, 19, 2.2), "line-dasharray": [6, 7],
+                     "line-offset": ["interpolate", ["exponential", 1.8], ["zoom"], 16.3, ["*", ["-", k, ["/", LANES, 2]], 3.8],
+                                     18, ["*", ["-", k, ["/", LANES, 2]], 11.5], 19, ["*", ["-", k, ["/", LANES, 2]], 23]]}} for k in range(1, 6)],
         {"id": "limit-line", "type": "line", **src, "source-layer": "road", "minzoom": 11, "filter": ["has", "limit"],
          "layout": {"line-cap": "round", "line-join": "round"},
          "paint": {"line-color": limit_color, "line-width": _by_zoom(11, 1.2, 15, 4.5, 18, 12), "line-opacity": 0.85}},
@@ -353,7 +371,7 @@ def build_style(base: str, labels: bool, glyph_url: str | None, theme: str = "li
                                       ["interpolate", ["linear"], ["get", "height"], 0, b[0], 20, b[1], 60, b[2], 150, b[3], 340, b[4]]],
              "fill-extrusion-height": ["interpolate", ["linear"], ["zoom"], 14, 0, 15, ["get", "height"]],
              "fill-extrusion-base": ["interpolate", ["linear"], ["zoom"], 14, 0, 15, ["get", "min_height"]],
-             "fill-extrusion-opacity": 0.88, "fill-extrusion-vertical-gradient": True}},
+             "fill-extrusion-opacity": 0.95, "fill-extrusion-vertical-gradient": True}},
         {"id": "tree", "type": "fill-extrusion", **src, "source-layer": "tree", "minzoom": 15.5,
          "paint": {"fill-extrusion-color": c["tree"], "fill-extrusion-height": ["get", "height"], "fill-extrusion-base": 2,
                    "fill-extrusion-opacity": 0.8}},
@@ -379,17 +397,20 @@ def build_style(base: str, labels: bool, glyph_url: str | None, theme: str = "li
         def halo(color: str) -> dict[str, Any]:
             return {"text-color": color, "text-halo-color": c["halo"], "text-halo-width": 1.4}
 
+        tone = {n: g["color"] if theme == "light" else g["dark"] for n, g in GROUPS.items()}
+        poi_color = _match("group", tone, c["poi_text"])
+
         def poi(rank: int, minzoom: float) -> dict[str, Any]:
             icon = {"icon-image": ["concat", "poi-", ["get", "group"]], "icon-size": 0.95, "text-anchor": "top",
                     "text-offset": [0, 0.95], "text-optional": True} if sprite else {}
             return {"id": f"poi-{rank}", "type": "symbol", **src, "source-layer": "label", "minzoom": minzoom,
                     "filter": ["all", ["==", ["get", "kind"], "poi"], ["==", ["get", "rank"], rank],
                                ["!", ["in", ["get", "group"], ["literal", list(PLAIN)]]]],
-                    "layout": text(12 if rank == 1 else 11, **{"text-max-width": 8, **icon}), "paint": halo(c["poi_text"])}
+                    "layout": text(12 if rank == 1 else 11, **{"text-max-width": 8, **icon}), "paint": halo(poi_color)}
 
         layers += [
-            {"id": "house-number", "type": "symbol", **src, "source-layer": "house", "minzoom": 17,
-             "layout": text(10, "n", **{"text-padding": 1}), "paint": {**halo(c["house_text"]), "text-halo-width": 1}},
+            {"id": "house-number", "type": "symbol", **src, "source-layer": "house", "minzoom": 16.6,
+             "layout": text(_by_zoom(16.6, 10, 19, 14), "n", **{"text-padding": 1}), "paint": {**halo(c["house_text"]), "text-halo-width": 1}},
             {"id": "building-label", "type": "symbol", **src, "source-layer": "label", "minzoom": 16.5,
              "filter": ["all", ["==", ["get", "kind"], "poi"], ["in", ["get", "group"], ["literal", ["building", "residential"]]]],
              "layout": text(10.5, **{"text-max-width": 8}), "paint": halo(c["house_text"])},
@@ -404,7 +425,7 @@ def build_style(base: str, labels: bool, glyph_url: str | None, theme: str = "li
              "paint": {"text-color": "#1265ad", "text-halo-color": "#ffffff", "text-halo-width": 2}},
             {"id": "road-label", "type": "symbol", **src, "source-layer": "road", "minzoom": 13,
              "filter": ["has", "name"],
-             "layout": text(_by_zoom(13, 10, 18, 15), **{"symbol-placement": "line", "symbol-spacing": 320}),
+             "layout": text(_by_zoom(13, 10.5, 18, 17), **{"symbol-placement": "line", "symbol-spacing": 320}),
              "paint": halo(c["road_text"])},
             {"id": "road-ref", "type": "symbol", **src, "source-layer": "road", "minzoom": 7, "maxzoom": 16, "filter": ["has", "ref"],
              "layout": text(_by_zoom(7, 9.5, 14, 12), "ref", **{"symbol-placement": "line", "symbol-spacing": 380, "text-rotation-alignment": "viewport", "text-max-angle": 180, "text-padding": 12}),

@@ -1,4 +1,4 @@
-"""Draw the map icons (white Maki symbols on coloured discs, arrow, zebra crossing) into sprite sheets.
+"""Draw the map icons (coloured Maki symbols on white discs, arrow, zebra crossing) into sprite sheets.
 
 Maki by Mapbox is CC0. Needs Playwright. Run it only when the icons change; the result is committed.
 """
@@ -34,9 +34,9 @@ def main() -> None:
         paths = list(pool.map(fetch, [g["icon"] for g in GROUPS.values()]))
     items = {}
     for (name, g), path in zip(GROUPS.items(), paths):
-        items[f"poi-{name}"] = (f'<circle cx="12" cy="12" r="11" fill="#fff"/><circle cx="12" cy="12" r="9.6" fill="{g["color"]}"/>'
-                                f'<g transform="translate(5.6 5.6) scale(.853)" fill="#fff">{path}</g>')
-    items["oneway"] = '<path d="M4 12h13M12.5 7.5 17.5 12l-5 4.5" fill="none" stroke="#7b8794" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+        items[f"poi-{name}"] = (f'<circle cx="12" cy="12" r="11.2" fill="#000" opacity=".16"/><circle cx="12" cy="12" r="10.6" fill="#fff"/>'
+                                f'<g transform="translate(5.2 5.2) scale(.907)" fill="{g["color"]}">{path}</g>')
+    items["oneway"] = '<path d="M4 12h13M12.5 7.5 17.5 12l-5 4.5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
     items["zebra"] = "".join(f'<rect x="{1 + i * 4.6}" y="7" width="2.6" height="10" fill="#fff" stroke="#c3c8cf" stroke-width=".4"/>' for i in range(5))
     rows = -(-len(items) // COLS)
     sheet = "".join(cell(n, x, i) for i, (n, x) in enumerate(items.items()))
