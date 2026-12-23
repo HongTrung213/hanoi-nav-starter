@@ -27,6 +27,14 @@ def shot(name: str) -> None:
     (OUT / f"{name}.png").write_bytes(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=60).stdout)
 
 
+def keep_logs() -> None:
+    """Why did it stop? The app's lines, crashes, and what the system killed."""
+    (OUT / "logcat.txt").write_text(log(), encoding="utf-8")
+    (OUT / "crash.txt").write_text(adb("logcat", "-d", "-b", "crash", check=False), encoding="utf-8")
+    system = adb("logcat", "-d", "-b", "main,system,events", check=False).splitlines()
+    (OUT / "system.txt").write_text("\n".join([x for x in system if re.search(r"hanoiselfnav|lowmemorykiller|am_kill|am_proc_died|am_crash|am_anr|DEBUG|Force finishing", x)][-400:]), encoding="utf-8")
+
+
 def log() -> str:
     return adb("logcat", "-d", "-v", "raw", "-s", "HanoiNav:*")
 
@@ -38,7 +46,7 @@ def wait_log(pattern: str, seconds: int, since: int = 0) -> str:
             return m[0]
         time.sleep(0.5)
     shot("failed")
-    (OUT / "logcat.txt").write_text(adb("logcat", "-d"), encoding="utf-8")
+    keep_logs()
     raise SystemExit(f"never logged: {pattern}\n{log()[-1500:]}")
 
 
@@ -64,7 +72,7 @@ def find(text: str = "", rid: str = ""):
                 return n
         time.sleep(1.5)
     shot("failed")
-    (OUT / "logcat.txt").write_text(log(), encoding="utf-8")
+    keep_logs()
     raise SystemExit(f"not on screen: {text or rid}")
 
 
@@ -217,6 +225,6 @@ for i in range(8):  # west along Tràng Thi
     time.sleep(1.1)
 shot("9_free")
 crash = adb("logcat", "-d", "-b", "crash")
-(OUT / "logcat.txt").write_text(log(), encoding="utf-8")
+keep_logs()
 assert APP not in crash, crash[:3000]
 print("[OK] Android app works offline")
