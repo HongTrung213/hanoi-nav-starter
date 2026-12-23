@@ -13,6 +13,7 @@ from typing import Any
 FILE = Path(__file__).resolve().parent.parent / "android" / "app" / "src" / "main" / "assets" / "transit.txt"
 WALK = 75.0 / 1.3        # metres in a straight line per minute on foot, streets being longer than that
 REACH, CHANGE = 1200.0, 350.0   # how far to walk to a stop, and between two stops
+LESS_REACH, LESS_CHANGE = 450.0, 120.0  # the same when the rider wants to walk less
 RIDES, CHANGE_COST = 3, 4.0     # most vehicles in one trip; a change must save this many minutes
 UNKNOWN_EVERY = 30.0
 CELL = 0.01
@@ -90,7 +91,7 @@ class Network:
         early = line.first - t
         return early if 0 < early <= 45 else None
 
-    def _search(self, a: list, b: dict[int, float], clock: float, banned: set) -> list[tuple[float, list]]:
+    def _search(self, a: list, b: dict[int, float], clock: float, banned: set, change: float) -> list[tuple[float, list]]:
         inf = float("inf")
         n = len(self.lat)
         ready = [[inf] * n for _ in range(RIDES + 1)]
@@ -119,7 +120,7 @@ class Network:
             for s, t in list(touched.items()):
                 if ready[k][s] != t or came[k][s][3] != s:
                     continue  # reached sooner on foot from another stop
-                for q, d in self.near(self.lat[s], self.lon[s], CHANGE):
+                for q, d in self.near(self.lat[s], self.lon[s], change):
                     if q != s and t + d / WALK < ready[k][q]:
                         ready[k][q] = t + d / WALK
                         came[k][q] = came[k][s]
@@ -138,14 +139,15 @@ class Network:
                 limit = best - CHANGE_COST
         return found
 
-    def plan(self, lat1: float, lon1: float, lat2: float, lon2: float, clock: float) -> list[dict[str, Any]]:
+    def plan(self, lat1: float, lon1: float, lat2: float, lon2: float, clock: float, less_walking: bool = False) -> list[dict[str, Any]]:
         """Up to four trips, quickest first. clock = minutes after midnight."""
-        a, b = self.near(lat1, lon1, REACH), dict(self.near(lat2, lon2, REACH))
+        reach = LESS_REACH if less_walking else REACH
+        a, b = self.near(lat1, lon1, reach), dict(self.near(lat2, lon2, reach))
         if not a or not b:
-            return []
+            return self.plan(lat1, lon1, lat2, lon2, clock) if less_walking else []
         out, seen, banned = [], set(), set()
         for _ in range(4):
-            found = self._search(a, b, clock, banned)
+            found = self._search(a, b, clock, banned, LESS_CHANGE if less_walking else CHANGE)
             if not found:
                 break
             for _t, rides in found:
@@ -156,6 +158,8 @@ class Network:
                     out.append(j)
             longest = max(found[-1][1], key=lambda r: self.lines[r[0]].ride[r[2]] - self.lines[r[0]].ride[r[1]])
             banned |= {(self.lines[x].kind, self.lines[x].ref) for x in self.together(*longest)}
+        if less_walking and not out:
+            return self.plan(lat1, lon1, lat2, lon2, clock)
         out.sort(key=lambda j: j["minutes"])
         return [j for j in out if j["minutes"] <= out[0]["minutes"] * 1.6 + 10][:4]
 

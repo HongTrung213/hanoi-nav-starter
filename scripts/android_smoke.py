@@ -174,6 +174,79 @@ for _ in range(14):
 tap(text="Xăng")
 time.sleep(4)
 shot("2_fuel")
+adb("shell", "input", "keyevent", "BACK")
+time.sleep(1)
+
+# Floor plans: the picker appears near a mall and goes away again.
+tap(rid="searchText")
+adb("shell", "input", "text", "aeon%small%slong%sbien")
+time.sleep(5)
+start = len(log())
+tap(text="AEON Mall Long Biên")
+wait_log("inside AEON Mall Long Biên", 30, start)
+time.sleep(8)
+shot("2d_indoor")
+tap(text="2")
+wait_log("floor 1", 10, start)
+time.sleep(4)
+shot("2e_indoor_floor2")
+
+# Keep it as home, then ask for the way home.
+tap(rid="savePlace")
+tap(text="Đặt làm nhà")
+wait_log("saved 1", 10, start)
+for _ in range(2):
+    adb("shell", "input", "keyevent", "BACK")
+    time.sleep(1.5)
+for _ in range(3):
+    adb("shell", "input", "swipe", "60", y, "600", y, "200")
+start = len(log())
+tap(text="Nhà")
+print("home:", wait_log(r"route \d+ m in \d+ ms", 60, start), wait_log(r"bus \d+ trips in \d+ ms", 60, start))
+wait_log("also 4: ", 60, start)
+time.sleep(4)
+shot("2f_modes")
+
+
+BUSES = r"bus [1-4] trips" if 6 <= (time.gmtime().tm_hour + 7) % 24 <= 20 else r"bus \d trips"  # few lines run at night
+
+
+def tap_mode(n: int) -> None:
+    row = [x for x in find(rid="modes")]
+    x0, y0, x1, y1 = map(int, re.findall(r"\d+", row[n].get("bounds")))
+    adb("shell", "input", "tap", str((x0 + x1) // 2), str((y0 + y1) // 2))
+    time.sleep(1.5)
+
+
+tap_mode(2)
+find(text="không phải đổi xe") if "bus 0" not in log()[start:] else None
+time.sleep(6)
+shot("2g_bus")
+tap(text="Chi tiết")
+time.sleep(5)
+find(text="Đến nơi khoảng")
+shot("2h_bus_steps")
+tap(text="Chi tiết")
+tap(rid="swapTrip")
+wait_log(rf"{BUSES}(?s:.*){BUSES}", 40, start)
+time.sleep(6)
+shot("2i_bus_back")
+tap(rid="tripFrom")
+time.sleep(2)
+shot("2j_pick_start")
+adb("shell", "input", "text", "royal%scity")
+time.sleep(5)
+start = len(log())
+tap(text="Royal City")
+wait_log(BUSES, 40, start)
+time.sleep(5)
+shot("2k_bus_change")
+tap_mode(0)
+wait_log("screen ROUTE", 10, start)
+adb("shell", "input", "keyevent", "BACK")
+adb("shell", "input", "keyevent", "BACK")
+time.sleep(2)
+
 tap(rid="searchText")
 adb("shell", "input", "text", "sa%spa")
 time.sleep(5)
@@ -234,7 +307,8 @@ adb("shell", "input", "keyevent", "BACK")
 adb("shell", "input", "keyevent", "BACK")
 adb("shell", "input", "keyevent", "BACK")
 time.sleep(2)
-tap(text="Cảnh báo khi lái")
+shot("8b_home")
+tap(text="Lái xe")
 for i in range(8):  # west along Tràng Thi
     fix(21.0282, 105.8500 - i * 0.00012, 15)
     time.sleep(1.1)

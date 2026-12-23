@@ -22,12 +22,12 @@ def questions() -> list[tuple]:
     out = []
     for lat, lon, size, n in CITIES:
         out += [(round(r.gauss(lat, size / 2), 5), round(r.gauss(lon, size / 2), 5), round(r.gauss(lat, size / 2), 5), round(r.gauss(lon, size / 2), 5),
-                 r.choice((390, 480, 720, 1050, 1230, 1320, 180))) for _ in range(n)]
+                 r.choice((390, 480, 720, 1050, 1230, 1320, 180)), int(r.random() < 0.3)) for _ in range(n)]
     return out
 
 
 def answer(q: tuple) -> tuple[str, list[str]]:
-    trips, wrong = network().plan(*q), []
+    trips, wrong = network().plan(*q[:5], bool(q[5])), []
     text = []
     for t in trips:
         parts = [f"{t['minutes']:.0f}/{t['fare']}"]

@@ -21,10 +21,10 @@ public final class TransitCheck {
         try (BufferedReader in = new BufferedReader(new InputStreamReader(new FileInputStream(a[1]), StandardCharsets.UTF_8))) {
             for (String row; (row = in.readLine()) != null; n++) {
                 String[] f = row.split(" ");
-                double[] v = new double[5];
-                for (int i = 0; i < 5; i++) v[i] = Double.parseDouble(f[i]);
+                double[] v = new double[6];
+                for (int i = 0; i < 6; i++) v[i] = Double.parseDouble(f[i]);
                 List<String> trips = new ArrayList<>();
-                for (Transit.Trip p : t.plan(v[0], v[1], v[2], v[3], v[4])) {
+                for (Transit.Trip p : t.plan(v[0], v[1], v[2], v[3], v[4], v[5] > 0)) {
                     StringBuilder s = new StringBuilder(String.format(Locale.ROOT, "%.0f/%d", p.minutes, p.fare));
                     for (Transit.Leg g : p.legs) {
                         List<String> refs = new ArrayList<>(g.refs);

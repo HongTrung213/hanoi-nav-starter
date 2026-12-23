@@ -18,6 +18,7 @@ import java.util.Set;
 public final class Transit {
     private static final double WALK = 75.0 / 1.3;  // metres in a straight line per minute on foot
     private static final double REACH = 1200, CHANGE = 350, CHANGE_COST = 4, UNKNOWN_EVERY = 30, CELL = 0.01, INF = Double.POSITIVE_INFINITY;
+    private static final double LESS_REACH = 450, LESS_CHANGE = 120;  // the same when the rider wants to walk less
     private static final int RIDES = 3;
 
     /** One part of a trip: on foot, or in one vehicle. */
@@ -174,7 +175,7 @@ public final class Transit {
 
     private static String key(Line l) { return (l.metro ? "m" : "b") + l.ref; }
 
-    private List<Found> search(List<double[]> from, List<double[]> to, double clock, Set<String> banned) {
+    private List<Found> search(List<double[]> from, List<double[]> to, double clock, Set<String> banned, double change) {
         int n = lat.length;
         double[][] ready = new double[RIDES + 1][n];
         int[][][] came = new int[RIDES + 1][n][];  // {line, board position, leave position, stop where the ride ended}
@@ -212,7 +213,7 @@ public final class Transit {
             for (Map.Entry<Integer, Double> e : touched.entrySet()) {
                 int s = e.getKey();
                 if (ready[k][s] != e.getValue() || came[k][s][3] != s) continue;  // reached sooner on foot from another stop
-                for (double[] q : near(lat[s], lon[s], CHANGE)) {
+                for (double[] q : near(lat[s], lon[s], change)) {
                     int x = (int) q[0];
                     double t = e.getValue() + q[1] / WALK;
                     if (x == s || t >= ready[k][x]) continue;
@@ -245,13 +246,14 @@ public final class Transit {
     }
 
     /** Up to four trips, quickest first. clock = minutes after midnight. */
-    public List<Trip> plan(double lat1, double lon1, double lat2, double lon2, double clock) {
-        List<double[]> a = near(lat1, lon1, REACH), b = near(lat2, lon2, REACH);
+    public List<Trip> plan(double lat1, double lon1, double lat2, double lon2, double clock, boolean lessWalking) {
+        double reach = lessWalking ? LESS_REACH : REACH;
+        List<double[]> a = near(lat1, lon1, reach), b = near(lat2, lon2, reach);
         List<Trip> out = new ArrayList<>();
-        if (a.isEmpty() || b.isEmpty()) return out;
+        if (a.isEmpty() || b.isEmpty()) return lessWalking ? plan(lat1, lon1, lat2, lon2, clock, false) : out;
         Set<String> seen = new HashSet<>(), banned = new HashSet<>();
         for (int round = 0; round < 4; round++) {
-            List<Found> found = search(a, b, clock, banned);
+            List<Found> found = search(a, b, clock, banned, lessWalking ? LESS_CHANGE : CHANGE);
             if (found.isEmpty()) break;
             for (Found f : found) {
                 Trip t = trip(f.rides, lat1, lon1, lat2, lon2, clock);
@@ -271,6 +273,7 @@ public final class Transit {
             }
             for (int x : together(longest[0], longest[1], longest[2])) banned.add(key(lines.get(x)));
         }
+        if (lessWalking && out.isEmpty()) return plan(lat1, lon1, lat2, lon2, clock, false);
         out.sort((x, y) -> Double.compare(x.minutes, y.minutes));
         double most = out.isEmpty() ? 0 : out.get(0).minutes * 1.6 + 10;
         List<Trip> good = new ArrayList<>();

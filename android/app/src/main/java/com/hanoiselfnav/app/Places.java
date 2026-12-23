@@ -24,7 +24,7 @@ import java.util.Set;
 /** Place search in the offline database. Accents are optional. */
 final class Places {
     static final class Place {
-        String kind = "", type = "", name = "", detail = "";
+        String kind = "", type = "", name = "", detail = "", mark = "";  // mark: shown before the name in a list
         JSONObject info = new JSONObject();
         double lat, lon, metres, score;
 

@@ -9,10 +9,12 @@ import android.graphics.Path;
 import com.google.gson.JsonObject;
 import com.hanoiselfnav.nav.Hazard;
 import com.hanoiselfnav.nav.Route;
+import com.hanoiselfnav.nav.Transit;
 
 import org.maplibre.android.maps.Style;
 import org.maplibre.android.style.expressions.Expression;
 import org.maplibre.android.style.layers.CircleLayer;
+import org.maplibre.android.style.layers.FillLayer;
 import org.maplibre.android.style.layers.LineLayer;
 import org.maplibre.android.style.layers.Property;
 import org.maplibre.android.style.layers.SymbolLayer;
@@ -30,10 +32,14 @@ import static org.maplibre.android.style.layers.PropertyFactory.*;
 /** Everything drawn on top of the base map: route, warnings, search results, own position. */
 final class MapLayers {
     private final GeoJsonSource route = new GeoJsonSource("route"), hazards = new GeoJsonSource("hazards"),
-            pins = new GeoJsonSource("pins"), me = new GeoJsonSource("me");
+            pins = new GeoJsonSource("pins"), me = new GeoJsonSource("me"),
+            trip = new GeoJsonSource("trip"), indoor = new GeoJsonSource("indoor");
+    private final FillLayer rooms;
+    private final LineLayer walls;
+    private final SymbolLayer shops;
 
-    MapLayers(Style style, float density) {
-        for (GeoJsonSource s : new GeoJsonSource[]{route, hazards, pins, me}) style.addSource(s);
+    MapLayers(Style style, float density, boolean dark) {
+        for (GeoJsonSource s : new GeoJsonSource[]{route, hazards, pins, me, trip, indoor}) style.addSource(s);
         for (int kind = Hazard.SIGNAL; kind <= Hazard.STEEP; kind++) {
             Hazard h = new Hazard(kind, 2, "Cấm", 0, 0);
             style.addImage("hz" + kind, badge(h.icon(), kind == Hazard.CAMERA || kind == Hazard.SPEED_CAMERA ? 0xFFD92D20 : 0xFFE09B00, density));
@@ -58,6 +64,36 @@ final class MapLayers {
             style.addLayer(under);
             style.addLayer(over);
         }
+        Expression kind = Expression.get("kind");
+        rooms = new FillLayer("indoor-rooms", "indoor").withProperties(fillColor(Expression.match(kind, Expression.color(dark ? 0xFF39424F : 0xFFDCE6F6),
+                Expression.stop("hall", Expression.color(dark ? 0xFF252C37 : 0xFFF7F4EC)),
+                Expression.stop("food", Expression.color(dark ? 0xFF54432F : 0xFFFBE2C4)),
+                Expression.stop("large", Expression.color(dark ? 0xFF2F4A39 : 0xFFD6EED9)),
+                Expression.stop("service", Expression.color(dark ? 0xFF2F3540 : 0xFFE4E4E7)))));
+        walls = new LineLayer("indoor-walls", "indoor").withProperties(lineColor(dark ? 0xFF5B6675 : 0xFFB3BAC6), lineWidth(1f));
+        shops = new SymbolLayer("indoor-names", "indoor").withProperties(iconImage(Expression.coalesce(Expression.get("icon"), Expression.literal(""))), iconSize(0.8f),
+                textField(Expression.coalesce(Expression.get("name"), Expression.literal(""))), textFont(new String[]{"Noto Sans Regular"}), textSize(12f),
+                textOffset(new Float[]{0f, 1.1f}), textAnchor(Property.TEXT_ANCHOR_TOP), textOptional(true), textMaxWidth(7f),
+                textColor(dark ? 0xFFE8ECF2 : 0xFF2B3442), textHaloColor(dark ? 0xFF1B212B : 0xFFFFFFFF), textHaloWidth(1.2f));
+        style.addLayer(rooms);
+        style.addLayer(walls);
+        style.addLayer(shops);
+
+        Expression walk = Expression.eq(Expression.get("what"), Expression.literal("walk")), ride = Expression.eq(Expression.get("what"), Expression.literal("ride"));
+        LineLayer onFoot = new LineLayer("trip-walk", "trip").withProperties(lineColor(dark ? 0xFFB8C2D0 : 0xFF5B6675), lineWidth(5f), lineCap(Property.LINE_CAP_ROUND), lineDasharray(new Float[]{0.1f, 1.7f}));
+        onFoot.setFilter(walk);
+        LineLayer edge = new LineLayer("trip-edge", "trip").withProperties(lineColor(Color.WHITE), lineWidth(10f), lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND));
+        edge.setFilter(ride);
+        LineLayer riding = new LineLayer("trip-ride", "trip").withProperties(lineColor(Expression.toColor(Expression.get("colour"))), lineWidth(6.5f), lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND));
+        riding.setFilter(ride);
+        CircleLayer stops = new CircleLayer("trip-stops", "trip").withProperties(circleRadius(6f), circleColor(Color.WHITE), circleStrokeWidth(3f), circleStrokeColor(Expression.toColor(Expression.get("colour"))));
+        stops.setFilter(Expression.eq(Expression.get("what"), Expression.literal("stop")));
+        SymbolLayer refs = new SymbolLayer("trip-names", "trip").withProperties(textField(Expression.get("text")), textFont(new String[]{"Noto Sans Regular"}), textSize(14f),
+                textOffset(new Float[]{0f, 0.9f}), textAnchor(Property.TEXT_ANCHOR_TOP), textMaxWidth(12f), textColor(dark ? 0xFFFFFFFF : 0xFF1A2230),
+                textHaloColor(dark ? 0xFF1B212B : 0xFFFFFFFF), textHaloWidth(2f));
+        refs.setFilter(Expression.eq(Expression.get("what"), Expression.literal("stop")));
+        for (org.maplibre.android.style.layers.Layer l : new org.maplibre.android.style.layers.Layer[]{onFoot, edge, riding, stops, refs}) style.addLayer(l);
+
         SymbolLayer cameras = new SymbolLayer("cameras", "hazards").withProperties(iconImage(Expression.get("icon")),
                 iconSize(Expression.interpolate(Expression.linear(), Expression.zoom(), Expression.stop(12, 0.5f), Expression.stop(16, 1f))),
                 iconAllowOverlap(true));
@@ -82,6 +118,53 @@ final class MapLayers {
         List<Point> line = new ArrayList<>();
         for (int i = 0; i < r.lat.length; i++) line.add(Point.fromLngLat(r.lon[i], r.lat[i]));
         route.setGeoJson(Feature.fromGeometry(LineString.fromLngLats(line)));
+    }
+
+    static int colour(Transit.Leg g) {
+        try {
+            if (!g.colour.isEmpty()) return Color.parseColor(g.colour);
+        } catch (IllegalArgumentException ignored) {
+            // A colour name Android does not know: use the usual one.
+        }
+        return g.metro ? 0xFFC2410C : 0xFF1B8F4A;
+    }
+
+    /** One trip by bus and metro, or none. */
+    void trip(Transit.Trip t) {
+        List<Feature> out = new ArrayList<>();
+        if (t != null) {
+            for (Transit.Leg g : t.legs) {
+                List<Point> line = new ArrayList<>();
+                for (int i = 0; i < g.lat.length; i++) line.add(Point.fromLngLat(g.lon[i], g.lat[i]));
+                String colour = String.format("#%06X", colour(g) & 0xFFFFFF);
+                JsonObject p = new JsonObject();
+                p.addProperty("what", g.walk ? "walk" : "ride");
+                p.addProperty("colour", colour);
+                if (line.size() > 1) out.add(Feature.fromGeometry(LineString.fromLngLats(line), p));
+                if (g.walk || line.isEmpty()) continue;
+                for (int end = 0; end < 2; end++) {
+                    JsonObject s = new JsonObject();
+                    s.addProperty("what", "stop");
+                    s.addProperty("colour", colour);
+                    s.addProperty("text", end == 0 ? (g.metro ? "Metro " : "Xe ") + String.join(", ", g.refs) + "\n" + g.board : g.alight);
+                    out.add(Feature.fromGeometry(line.get(end == 0 ? 0 : line.size() - 1), s));
+                }
+            }
+        }
+        trip.setGeoJson(FeatureCollection.fromFeatures(out));
+    }
+
+    /** The floor plan of one building, or none. */
+    void indoor(Indoor.Building b) {
+        if (b == null) indoor.setGeoJson(FeatureCollection.fromFeatures(new ArrayList<>()));
+        else indoor.setGeoJson(b.features);
+    }
+
+    void floor(int level) {
+        Expression only = Expression.eq(Expression.get("level"), Expression.literal(level));
+        rooms.setFilter(only);
+        walls.setFilter(only);
+        shops.setFilter(only);
     }
 
     /** Slow for a whole region: call it away from the screen thread. */

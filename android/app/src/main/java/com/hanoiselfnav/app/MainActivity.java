@@ -48,6 +48,7 @@ import com.hanoiselfnav.nav.Navigator;
 import com.hanoiselfnav.nav.RoadGraph;
 import com.hanoiselfnav.nav.Route;
 import com.hanoiselfnav.nav.Router;
+import com.hanoiselfnav.nav.Transit;
 
 import org.maplibre.android.MapLibre;
 import org.maplibre.android.camera.CameraPosition;
@@ -61,6 +62,8 @@ import org.maplibre.geojson.Feature;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -70,12 +73,16 @@ import java.util.concurrent.Executors;
 /** Map, search, routing and warnings. Everything runs on the phone: no server and no internet needed. */
 public class MainActivity extends AppCompatActivity implements LocationListener {
     private static final String TAG = "HanoiNav";
-    private static final int[] MODES = {RoadGraph.MOTO, RoadGraph.CAR, RoadGraph.BIKE, RoadGraph.FOOT};
-    private static final String[] MODE_NAMES = {"🛵 Xe máy", "🚗 Ô tô", "🚲 Xe đạp", "🚶 Đi bộ"};
+    private static final int BUS = 0;  // not a road mode: the trip comes from Transit
+    private static final int[] MODES = {RoadGraph.MOTO, RoadGraph.CAR, BUS, RoadGraph.FOOT, RoadGraph.BIKE};
+    private static final String[] MODE_NAMES = {"Xe máy", "Ô tô", "Xe buýt, metro", "Đi bộ", "Xe đạp"};
+    private static final int[] MODE_ICONS = {R.drawable.ic_moto, R.drawable.ic_car, R.drawable.ic_bus, R.drawable.ic_walk, R.drawable.ic_bike};
+    private static final double INDOOR_ZOOM = 16.2, ALL_MODES_WITHIN = 40_000;
     private static final LatLng CENTER = new LatLng(21.0287, 105.8522);
     private static final int DEMO_STEP_MS = 400;
 
     private enum Screen { BROWSE, PLACE, ROUTE, DRIVE }
+    private enum Pick { NONE, FROM, TO }
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -98,7 +105,23 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private Location here;
     private boolean gpsOn, follow, centred, tilted = true;
     private int mode;
-    private int searchTicket, routeTicket;
+    private int searchTicket;
+    private volatile int routeTicket;
+    private Transit transit;
+    private Saved saved;
+    private Indoor indoor;
+    private Indoor.Building building;
+    private int floor;
+    /** Where the trip begins, or null for the rider's own position. */
+    private Places.Place start;
+    private Pick pick = Pick.NONE;
+    /** What has been worked out for this trip, one per way of travelling. */
+    private final Route[] routes = new Route[MODES.length];
+    private final boolean[] tried = new boolean[MODES.length];
+    private List<Transit.Trip> trips = new ArrayList<>();
+    private int chosenTrip;
+    private String tripKey = "";
+    private int leaveAt = -1;  // minutes after midnight, or -1 for now
     private List<Places.Place> found = new ArrayList<>();
     private Places.Place place;
     private Route route;
@@ -112,7 +135,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private ListView results;
     private LaneView turnIcon, laneView;
     private LimitView limitView;
-    private LinearLayout warnings, categories, modes;
+    private LinearLayout warnings, categories, modes, tabs, floors, tripCards;
     private TextView turnDistance, turnText, laneText, speedText, driveMain, driveSub, muteButton;
 
     @Override
@@ -132,6 +155,9 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         warnings = findViewById(R.id.warnings);
         categories = findViewById(R.id.categories);
         modes = findViewById(R.id.modes);
+        tabs = findViewById(R.id.tabs);
+        floors = findViewById(R.id.floors);
+        tripCards = findViewById(R.id.trips);
         turnDistance = findViewById(R.id.turnDistance);
         turnText = findViewById(R.id.turnText);
         speedText = findViewById(R.id.speedText);
@@ -142,7 +168,9 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             androidx.core.graphics.Insets i = in.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
             v.setPadding(i.left, i.top, i.right, i.bottom);
             // With the keyboard open there is only room for the search results.
-            findViewById(R.id.mapButtons).setVisibility(in.isVisible(WindowInsetsCompat.Type.ime()) ? View.GONE : View.VISIBLE);
+            boolean typing = in.isVisible(WindowInsetsCompat.Type.ime());
+            findViewById(R.id.mapButtons).setVisibility(typing ? View.GONE : View.VISIBLE);
+            tabs.setVisibility(typing ? View.GONE : View.VISIBLE);
             return in;
         });
         locations = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
@@ -151,7 +179,8 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         SharedPreferences prefs = getPreferences(MODE_PRIVATE);
         panel = new LayerPanel(this, prefs, this::loadStyle);
         setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
-        mode = Math.min(prefs.getInt("mode", 0), MODES.length - 1);
+        mode = Math.min(prefs.getInt("travel", 0), MODES.length - 1);
+        saved = new Saved(prefs);
         voice.muted = prefs.getBoolean("muted", false);
         muteButton.setText(voice.muted ? "🔇" : "🔊");
         permission = registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), r -> {
@@ -175,7 +204,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             map.getUiSettings().setLogoEnabled(false);
             map.getUiSettings().setAttributionGravity(android.view.Gravity.TOP | android.view.Gravity.START);
             map.getUiSettings().setAttributionMargins(dp(8), dp(44), 0, 0);
-            map.getUiSettings().setCompassMargins(0, dp(48), dp(12), 0);
+            map.getUiSettings().setCompassMargins(0, dp(108), dp(12), 0);
             map.addOnMapClickListener(this::tapped);
             map.addOnMapLongClickListener(p -> {
                 dropPin(p);
@@ -184,6 +213,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             map.addOnCameraMoveStartedListener(reason -> {
                 if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) follow = false;
             });
+            map.addOnCameraIdleListener(this::lookInside);
             showMap();
         });
         ProgressBar bar = findViewById(R.id.loadingBar);
@@ -192,11 +222,15 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
                 Pack p = Pack.open(getApplicationContext(), percent -> ui.post(() -> bar.setProgress(percent)));
                 Router r = new Router(p.graph);
                 LowEmission z = new LowEmission(new java.io.InputStreamReader(getAssets().open("low_emission.txt"), java.nio.charset.StandardCharsets.UTF_8));
+                Transit t = new Transit(new java.io.InputStreamReader(getAssets().open("transit.txt"), java.nio.charset.StandardCharsets.UTF_8));
+                Indoor in = new Indoor(new String(Pack.read(getAssets().open("indoor.json")), java.nio.charset.StandardCharsets.UTF_8));
                 r.setReports(reports.items);
                 ui.post(() -> {
                     pack = p;
                     router = r;
                     lowEmission = z;
+                    transit = t;
+                    indoor = in;
                     showMap();
                 });
             } catch (Exception e) {
@@ -227,10 +261,13 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         }
         map.setStyle(new Style.Builder().fromJson(json), style -> {
             boolean first = layers == null;
-            layers = new MapLayers(style, getResources().getDisplayMetrics().density);
+            layers = new MapLayers(style, getResources().getDisplayMetrics().density, panel.dark());
             panel.attach(style, json);
             drawHazards();
             layers.route(route);
+            layers.trip(shownTrip());
+            building = null;
+            lookInside();
             layers.pins(place != null ? Collections.singletonList(place) : found);
             if (here != null) layers.me(here.getLatitude(), here.getLongitude(), here.hasBearing() ? here.getBearing() : 0);
             if (!first) {
@@ -260,18 +297,52 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     // ---- Buttons and screens -----------------------------------------------
 
     private void bindControls() {
-        chip(categories, "🛡️ Cảnh báo khi lái", v -> withLocation(this::startFreeDrive));
+        chip(categories, "🏠 Nhà", v -> goTo("home", "nhà"));
+        chip(categories, "💼 Cơ quan", v -> goTo("work", "cơ quan"));
         for (String[] c : Places.CATEGORIES) chip(categories, c[0], v -> showCategory(c));
         chip(categories, "♻️ Vùng phát thải thấp", v -> showZones());
-        findViewById(R.id.vehicle).setOnClickListener(v -> chooseVehicle(this::planRoute));
+        findViewById(R.id.vehicle).setOnClickListener(v -> chooseVehicle(() -> {
+            tripKey = "";
+            planRoute();
+        }));
         for (int i = 0; i < MODES.length; i++) {
             int k = i;
-            chip(modes, MODE_NAMES[i], v -> {
+            tile(modes, MODE_ICONS[i], "–", R.drawable.mode_tile, v -> {
                 mode = k;
-                getPreferences(MODE_PRIVATE).edit().putInt("mode", k).apply();
+                getPreferences(MODE_PRIVATE).edit().putInt("travel", k).apply();
                 planRoute();
-            });
+            }).setContentDescription(MODE_NAMES[i]);
         }
+        tile(tabs, R.drawable.ic_search, "Tìm kiếm", 0, v -> {
+            searchText.requestFocus();
+            ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(searchText, 0);
+        }).setSelected(true);
+        tile(tabs, R.drawable.ic_route, "Chỉ đường", 0, v -> pick(Pick.TO));
+        tile(tabs, R.drawable.ic_drive, "Lái xe", 0, v -> withLocation(this::startFreeDrive));
+        tile(tabs, R.drawable.ic_saved, "Đã lưu", 0, v -> showSaved());
+        findViewById(R.id.tripFrom).setOnClickListener(v -> pick(Pick.FROM));
+        findViewById(R.id.tripTo).setOnClickListener(v -> pick(Pick.TO));
+        findViewById(R.id.swapTrip).setOnClickListener(v -> {
+            Places.Place from = start == null ? myPlace() : start;
+            start = place;
+            place = from;
+            if (layers != null) layers.pins(Collections.singletonList(place));
+            planRoute();
+        });
+        findViewById(R.id.savePlace).setOnClickListener(v -> savePlace());
+        LinearLayout options = findViewById(R.id.busOptions);
+        chip(options, "", v -> chooseTime());
+        chip(options, "Ít đi bộ", v -> {
+            v.setSelected(!v.isSelected());
+            tripKey = "";
+            planRoute();
+        });
+        chip(options, "Chi tiết", v -> {
+            v.setSelected(!v.isSelected());
+            findViewById(R.id.stepScroll).setVisibility(v.isSelected() ? View.VISIBLE : View.GONE);
+            if (shownTrip() != null) fit(shownTrip());
+        });
+        showTime();
         searchText.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
@@ -287,7 +358,10 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         });
         findViewById(R.id.directions).setOnClickListener(v -> planRoute());
         findViewById(R.id.closePlace).setOnClickListener(v -> back());
-        findViewById(R.id.closeRoute).setOnClickListener(v -> back());
+        findViewById(R.id.closeRoute).setOnClickListener(v -> {
+            back();
+            if (screen == Screen.PLACE) back();
+        });
         findViewById(R.id.callPlace).setOnClickListener(v -> {
             String phone = place == null ? "" : place.info.optString("phone").split(";")[0].trim();
             try {
@@ -305,7 +379,10 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         });
         findViewById(R.id.startNav).setOnClickListener(v -> withLocation(() -> {
             if (here == null) toast("Đang chờ GPS, bạn thử lại sau vài giây");
-            else planRoute(() -> startDrive(false));
+            else {
+                start = null;  // driving begins where the rider is
+                planRoute(() -> startDrive(false));
+            }
         }));
         findViewById(R.id.startDemo).setOnClickListener(v -> startDrive(true));
         findViewById(R.id.stopDrive).setOnClickListener(v -> back());
@@ -351,8 +428,34 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         row.addView(t, p);
     }
 
+    /** One of several equal tiles in a row: a picture with a word below. */
+    private TextView tile(LinearLayout row, int icon, String text, int back, View.OnClickListener click) {
+        TextView t = new TextView(this);
+        android.content.res.ColorStateList tint = androidx.core.content.ContextCompat.getColorStateList(this, R.color.tab_tint);
+        t.setText(text);
+        t.setTextSize(12);
+        t.setTextColor(tint);
+        t.setMaxLines(1);
+        t.setGravity(android.view.Gravity.CENTER);
+        t.setPadding(0, dp(5), 0, dp(4));
+        android.graphics.drawable.Drawable d = androidx.core.content.ContextCompat.getDrawable(this, icon);
+        if (d != null) {
+            d = d.mutate();
+            d.setTintList(tint);
+            d.setBounds(0, 0, dp(24), dp(24));
+        }
+        t.setCompoundDrawables(null, d, null, null);
+        if (back != 0) t.setBackgroundResource(back);
+        t.setOnClickListener(click);
+        row.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
+        return t;
+    }
+
     private void show(Screen s) {
         screen = s;
+        if (s != Screen.BROWSE) endPick();
+        findViewById(R.id.tripPanel).setVisibility(s == Screen.ROUTE ? View.VISIBLE : View.GONE);
+        findViewById(R.id.layersButton).setVisibility(s == Screen.BROWSE || s == Screen.PLACE ? View.VISIBLE : View.GONE);
         findViewById(R.id.browsePanel).setVisibility(s == Screen.BROWSE ? View.VISIBLE : View.GONE);
         findViewById(R.id.placePanel).setVisibility(s == Screen.PLACE ? View.VISIBLE : View.GONE);
         findViewById(R.id.routePanel).setVisibility(s == Screen.ROUTE ? View.VISIBLE : View.GONE);
@@ -364,6 +467,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         warnings.removeAllViews();
         if (s == Screen.DRIVE) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        lookInside();
         Log.i(TAG, "screen " + s);
     }
 
@@ -377,8 +481,19 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             case ROUTE:
                 routeTicket++;
                 route = null;
-                if (layers != null) layers.route(null);
-                if (place != null) show(Screen.PLACE); else show(Screen.BROWSE);
+                start = null;
+                trips = new ArrayList<>();
+                tripKey = "";
+                if (layers != null) {
+                    layers.route(null);
+                    layers.trip(null);
+                }
+                if (place != null && !place.kind.equals("here")) showPlace(place);
+                else {
+                    place = null;
+                    if (layers != null) layers.pins(found);
+                    show(Screen.BROWSE);
+                }
                 break;
             case PLACE:
                 place = null;
@@ -386,7 +501,12 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
                 show(Screen.BROWSE);
                 break;
             default:
-                if (searchText.length() > 0 || results.getVisibility() == View.VISIBLE) {
+                if (pick != Pick.NONE) {
+                    endPick();
+                    searchText.setText("");
+                    showResults(new ArrayList<>());
+                    if (place != null) planRoute();
+                } else if (searchText.length() > 0 || results.getVisibility() == View.VISIBLE) {
                     searchText.setText("");
                     showResults(new ArrayList<>());
                 } else {
@@ -407,7 +527,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         int ticket = ++searchTicket;
         if (pack == null) return;
         if (text.trim().length() < 2) {
-            showResults(new ArrayList<>());
+            showResults(pick == Pick.FROM ? Collections.singletonList(myPlace()) : new ArrayList<>());
             return;
         }
         double[] at = near();
@@ -442,13 +562,15 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         });
     }
 
-    private void showResults(List<Places.Place> list) {
+    private void showResults(List<Places.Place> list) { showResults(list, "Không tìm thấy. Thử viết ngắn hơn, có dấu hay không đều được.", false); }
+
+    private void showResults(List<Places.Place> list, String none, boolean always) {
         found = list;
-        boolean asked = searchText.getText().toString().trim().length() >= 2 || !list.isEmpty();
+        boolean asked = always || searchText.getText().toString().trim().length() >= 2 || !list.isEmpty();
         results.setVisibility(asked ? View.VISIBLE : View.GONE);
         List<String> rows = new ArrayList<>();
-        for (Places.Place p : list) rows.add(p.name);
-        if (list.isEmpty()) rows.add("Không tìm thấy. Thử viết ngắn hơn, có dấu hay không đều được.");
+        for (Places.Place p : list) rows.add(p.mark + p.name);
+        if (list.isEmpty()) rows.add(none);
         results.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_list_item_2, android.R.id.text1, rows) {
             @NonNull @Override public View getView(int i, View old, @NonNull ViewGroup parent) {
                 View v = super.getView(i, old, parent);
@@ -457,7 +579,8 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
                     sub.setText("");
                 } else {
                     Places.Place p = list.get(i);
-                    sub.setText(String.join(" · ", p.typeName(), distance(p.metres)) + (p.detail.isEmpty() ? "" : " · " + p.detail));
+                    if (p.kind.equals("here")) sub.setText(here == null ? "Chưa có GPS, tính từ Hồ Gươm" : "Theo GPS của máy");
+                    else sub.setText(String.join(" · ", p.typeName(), distance(p.metres)) + (p.detail.isEmpty() ? "" : " · " + p.detail));
                 }
                 return v;
             }
@@ -465,8 +588,95 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         if (layers != null) layers.pins(list);
     }
 
+    // ---- Choosing the two ends of a trip, and kept places ------------------------
+
+    private Places.Place myPlace() {
+        double[] at = here != null ? near() : new double[]{CENTER.getLatitude(), CENTER.getLongitude()};
+        Places.Place p = new Places.Place();
+        p.kind = "here";
+        p.name = here != null ? "Vị trí của tôi" : "Hồ Gươm (chưa có GPS)";
+        p.lat = at[0];
+        p.lon = at[1];
+        return p;
+    }
+
+    /** The next place chosen from the search or on the map becomes this end of the trip. */
+    private void pick(Pick what) {
+        routeTicket++;
+        route = null;
+        if (layers != null) {
+            layers.route(null);
+            layers.trip(null);
+        }
+        show(Screen.BROWSE);
+        pick = what;
+        searchText.setHint(what == Pick.FROM ? "Tìm điểm đi, hoặc giữ tay trên bản đồ" : "Bạn muốn đến đâu?");
+        searchText.setText("");
+        search("");
+        searchText.requestFocus();
+        ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(searchText, 0);
+    }
+
+    private void endPick() {
+        pick = Pick.NONE;
+        searchText.setHint("Tìm đường, địa điểm miền Bắc");
+    }
+
+    private void goTo(String key, String name) {
+        Places.Place p = saved.get(key);
+        if (p == null) {
+            toast("Chưa lưu " + name + ". Tìm địa điểm hoặc giữ tay trên bản đồ, rồi bấm Lưu.");
+            return;
+        }
+        place = p;
+        if (layers != null) layers.pins(Collections.singletonList(p));
+        planRoute();
+    }
+
+    private void showSaved() {
+        List<Places.Place> all = saved.list();
+        for (String key : new String[]{"work", "home"}) {
+            Places.Place p = saved.get(key);
+            if (p == null) continue;
+            p.mark = key.equals("home") ? "🏠 " : "💼 ";
+            all.add(0, p);
+        }
+        double[] at = near();
+        for (Places.Place p : all) p.metres = Geo.distance(at[0], at[1], p.lat, p.lon);
+        hideKeyboard();
+        searchText.setText("");
+        searchTicket++;
+        showResults(all, "Chưa có địa điểm nào. Mở một địa điểm rồi bấm Lưu.", true);
+    }
+
+    private void savePlace() {
+        Places.Place p = place;
+        if (p == null) return;
+        boolean kept = saved.has(p);
+        String[] rows = {kept ? "⭐ Bỏ khỏi danh sách đã lưu" : "⭐ Thêm vào danh sách đã lưu", "🏠 Đặt làm nhà", "💼 Đặt làm cơ quan"};
+        new AlertDialog.Builder(this).setTitle(p.name).setItems(rows, (d, i) -> {
+            if (i == 0) saved.toggle(p); else saved.set(i == 1 ? "home" : "work", p);
+            Log.i(TAG, "saved " + i);
+            toast(i == 0 && kept ? "Đã bỏ lưu" : "Đã lưu trên máy này");
+        }).setNegativeButton("Hủy", null).show();
+    }
+
     private void showPlace(Places.Place p) {
         hideKeyboard();
+        if (pick == Pick.FROM) {
+            start = p.kind.equals("here") ? null : p;
+            endPick();
+            if (place != null) {
+                planRoute();
+                return;
+            }
+        } else if (pick == Pick.TO) {
+            endPick();
+            place = p;
+            if (layers != null) layers.pins(Collections.singletonList(p));
+            planRoute();
+            return;
+        }
         place = p;
         ((TextView) findViewById(R.id.placeName)).setText(p.name);
         StringBuilder s = new StringBuilder(p.typeName());
@@ -494,7 +704,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             toast(f.getStringProperty("title"));
             return true;
         }
-        for (Feature f : map.queryRenderedFeatures(box, "pins", "poi-1", "poi-2", "poi-3", "poi-4", "building-label", "lake-label")) {
+        for (Feature f : map.queryRenderedFeatures(box, "pins", "poi-1", "poi-2", "poi-3", "poi-4", "building-label", "lake-label", "indoor-names")) {
             if (!f.hasProperty("name")) continue;
             Places.Place x = pack.places.near(at.getLatitude(), at.getLongitude(), f.getStringProperty("name"), 250);
             if (x != null) {
@@ -513,8 +723,52 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         p.detail = close != null ? road : "";
         p.lat = at.getLatitude();
         p.lon = at.getLongitude();
-        if (screen == Screen.ROUTE && layers != null) layers.route(null);
+        if (screen == Screen.ROUTE && layers != null) {
+            routeTicket++;
+            layers.route(null);
+            layers.trip(null);
+        }
         showPlace(p);
+    }
+
+    // ---- Floor plans ----------------------------------------------------------------
+
+    /** Close to a building with a plan the floor picker appears, and it goes away when the map moves on. */
+    private void lookInside() {
+        if (indoor == null || layers == null || map == null || map.getCameraPosition().target == null) return;
+        CameraPosition c = map.getCameraPosition();
+        Indoor.Building b = c.zoom < INDOOR_ZOOM || screen == Screen.DRIVE || screen == Screen.ROUTE ? null : indoor.at(c.target.getLatitude(), c.target.getLongitude());
+        if (b != building) {
+            boolean change = (b == null) != (building == null);
+            building = b;
+            layers.indoor(b);
+            if (change) panel.inside(b != null);
+            floors.removeAllViews();
+            if (b != null) {
+                floor = b.firstLevel();
+                layers.floor(floor);
+                for (int i = b.levels.length - 1; i >= 0; i--) {
+                    int level = b.levels[i];
+                    TextView t = new TextView(this);
+                    t.setText(Indoor.floorName(level));
+                    t.setContentDescription("Tầng " + Indoor.floorName(level));
+                    t.setTextSize(17);
+                    t.setTextColor(getColor(R.color.ink));
+                    t.setGravity(android.view.Gravity.CENTER);
+                    t.setBackgroundResource(R.drawable.floor);
+                    t.setSelected(level == floor);
+                    t.setOnClickListener(v -> {
+                        floor = level;
+                        layers.floor(level);
+                        for (int k = 0; k < floors.getChildCount(); k++) floors.getChildAt(k).setSelected(floors.getChildAt(k) == v);
+                        Log.i(TAG, "floor " + level);
+                    });
+                    floors.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)));
+                }
+                Log.i(TAG, "inside " + b.name);
+            }
+        }
+        floors.setVisibility(building == null ? View.GONE : View.VISIBLE);
     }
 
     // ---- Low-emission zones ----------------------------------------------------
@@ -576,31 +830,279 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private void planRoute(Runnable then) {
         if (place == null || router == null) return;
         int ticket = ++routeTicket;
-        for (int i = 0; i < modes.getChildCount(); i++) modes.getChildAt(i).setSelected(i == mode);
-        double[] from = here != null ? near() : new double[]{CENTER.getLatitude(), CENTER.getLongitude()};
+        double[] from = start != null ? new double[]{start.lat, start.lon} : here != null ? near() : new double[]{CENTER.getLatitude(), CENTER.getLongitude()};
         double lat = place.lat, lon = place.lon;
-        int m = MODES[mode];
-        LowEmission.Vehicle v = vehicle(m);
-        List<LowEmission.Closed> closed = closedZones(m, from[0], from[1]);
+        // Going back to a way of travelling already worked out must not search again.
+        String key = String.format(Locale.ROOT, "%.3f %.3f %.5f %.5f", from[0], from[1], lat, lon);
+        if (then != null || !key.equals(tripKey)) {
+            tripKey = key;
+            Arrays.fill(routes, null);
+            Arrays.fill(tried, false);
+            trips = new ArrayList<>();
+        }
+        ((TextView) findViewById(R.id.tripFrom)).setText(getString(R.string.trip_from, (start == null ? myPlace() : start).name));
+        ((TextView) findViewById(R.id.tripTo)).setText(getString(R.string.trip_to, place.name));
+        boolean bus = MODES[mode] == BUS;
+        LowEmission.Vehicle v = vehicle(MODES[mode]);
         TextView own = findViewById(R.id.vehicle);
         own.setVisibility(v == null ? View.GONE : View.VISIBLE);
         if (v != null) own.setText(getString(R.string.vehicle, v.name));
+        findViewById(R.id.busPanel).setVisibility(bus ? View.VISIBLE : View.GONE);
+        findViewById(R.id.routeActions).setVisibility(bus ? View.GONE : View.VISIBLE);
         route = null;
+        layers.route(null);
+        layers.trip(null);
+        tripCards.removeAllViews();
         findViewById(R.id.startNav).setEnabled(false);
         findViewById(R.id.startDemo).setEnabled(false);
+        findViewById(R.id.routeSummary).setVisibility(View.VISIBLE);
+        findViewById(R.id.routeDetail).setVisibility(View.GONE);
         ((TextView) findViewById(R.id.routeSummary)).setText("Đang tìm đường…");
-        ((TextView) findViewById(R.id.routeDetail)).setText("");
         show(Screen.ROUTE);
-        worker.execute(() -> {
-            long t = SystemClock.elapsedRealtime();
-            router.setClosed(closed);
-            Route r = router.route(from[0], from[1], Double.NaN, lat, lon, m);
-            Log.i(TAG, "route " + (r == null ? "none" : Math.round(r.length) + " m") + " in " + (SystemClock.elapsedRealtime() - t) + " ms");
-            ui.post(() -> {
+        showTimes();
+        List<Integer> order = new ArrayList<>();
+        order.add(mode);
+        if (then == null && Geo.distance(from[0], from[1], lat, lon) < ALL_MODES_WITHIN) for (int i = 0; i < MODES.length; i++) if (i != mode) order.add(i);
+        for (int i : order) {
+            boolean main = i == mode;
+            if (tried[i]) {
+                if (main) showMode(then);
+                continue;
+            }
+            if (MODES[i] == BUS) {
+                int clock = clock();
+                boolean less = ((LinearLayout) findViewById(R.id.busOptions)).getChildAt(1).isSelected();
+                worker.execute(() -> {
+                    if (ticket != routeTicket) return;
+                    long t = SystemClock.elapsedRealtime();
+                    List<Transit.Trip> found = transit.plan(from[0], from[1], lat, lon, clock, less);
+                    for (Transit.Trip x : found) onStreets(x);
+                    found.sort((x, y) -> Double.compare(x.minutes, y.minutes));
+                    Log.i(TAG, "bus " + found.size() + " trips in " + (SystemClock.elapsedRealtime() - t) + " ms");
+                    ui.post(() -> {
+                        if (ticket != routeTicket) return;
+                        trips = found;
+                        chosenTrip = 0;
+                        done(i, main, then);
+                    });
+                });
+                continue;
+            }
+            int m = MODES[i];
+            List<LowEmission.Closed> closed = closedZones(m, from[0], from[1]);
+            worker.execute(() -> {
                 if (ticket != routeTicket) return;
-                showRoute(r);
-                if (r != null && then != null) then.run();
+                long t = SystemClock.elapsedRealtime();
+                router.setClosed(closed);
+                Route r = router.route(from[0], from[1], Double.NaN, lat, lon, m);
+                Log.i(TAG, (main ? "route " : "also " + m + ": ") + (r == null ? "none" : Math.round(r.length) + " m") + " in " + (SystemClock.elapsedRealtime() - t) + " ms");
+                ui.post(() -> {
+                    if (ticket != routeTicket) return;
+                    routes[i] = r;
+                    done(i, main, then);
+                });
             });
+        }
+    }
+
+    private void done(int i, boolean main, Runnable then) {
+        tried[i] = true;
+        showTimes();
+        if (main) showMode(then);
+    }
+
+    private void showMode(Runnable then) {
+        if (MODES[mode] == BUS) {
+            showTrips();
+            return;
+        }
+        showRoute(routes[mode]);
+        if (route != null && then != null) then.run();
+    }
+
+    /** The time below each way of travelling. */
+    private void showTimes() {
+        for (int i = 0; i < MODES.length; i++) {
+            TextView t = (TextView) modes.getChildAt(i);
+            t.setSelected(i == mode);
+            double min = MODES[i] == BUS ? (trips.isEmpty() ? 0 : trips.get(0).minutes) : routes[i] == null ? 0 : routes[i].seconds / 60;
+            t.setText(min == 0 ? (tried[i] ? "không có" : "–") : shortTime(min));
+        }
+    }
+
+    private static String shortTime(double minutes) {
+        long m = Math.max(1, Math.round(minutes));
+        return m < 60 ? m + " ph" : m / 60 + "g " + m % 60 + "ph";
+    }
+
+    // ---- Bus and metro ---------------------------------------------------------------
+
+    private static Calendar vietnamNow() { return Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh")); }
+
+    private int clock() {
+        if (leaveAt >= 0) return leaveAt;
+        Calendar c = vietnamNow();
+        return c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE);
+    }
+
+    private static String clockText(double minutes) {
+        long m = Math.round(minutes) % 1440;
+        return String.format(Locale.ROOT, "%d:%02d", m / 60, m % 60);
+    }
+
+    private void showTime() {
+        ((TextView) ((LinearLayout) findViewById(R.id.busOptions)).getChildAt(0)).setText("Đi lúc: " + (leaveAt < 0 ? "bây giờ" : clockText(leaveAt)));
+    }
+
+    private void chooseTime() {
+        int c = clock();
+        android.app.TimePickerDialog d = new android.app.TimePickerDialog(this, (v, h, m) -> leave(h * 60 + m), c / 60, c % 60, true);
+        d.setButton(android.content.DialogInterface.BUTTON_NEUTRAL, "Bây giờ", (x, w) -> leave(-1));
+        d.show();
+    }
+
+    private void leave(int minutes) {
+        leaveAt = minutes;
+        showTime();
+        tripKey = "";
+        planRoute();
+    }
+
+    /** Walks follow real streets. Runs on the worker, like every use of the router. */
+    private void onStreets(Transit.Trip t) {
+        for (Transit.Leg g : t.legs) {
+            if (!g.walk || g.metres < 60) continue;
+            Route r = router.route(g.lat[0], g.lon[0], Double.NaN, g.lat[1], g.lon[1], RoadGraph.FOOT);
+            if (r == null || r.length > g.metres * 3 + 150) continue;  // the map lacks a path there
+            int n = r.lat.length;
+            double[] y = new double[n + 2], x = new double[n + 2];
+            y[0] = g.lat[0];
+            x[0] = g.lon[0];
+            y[n + 1] = g.lat[1];
+            x[n + 1] = g.lon[1];
+            System.arraycopy(r.lat, 0, y, 1, n);
+            System.arraycopy(r.lon, 0, x, 1, n);
+            double metres = r.length + Geo.distance(y[0], x[0], y[1], x[1]) + Geo.distance(y[n], x[n], y[n + 1], x[n + 1]);
+            t.minutes += metres / 75 - g.minutes;
+            g.minutes = metres / 75;
+            g.metres = metres;
+            g.lat = y;
+            g.lon = x;
+        }
+    }
+
+    private Transit.Trip shownTrip() {
+        return screen == Screen.ROUTE && MODES[mode] == BUS && chosenTrip < trips.size() ? trips.get(chosenTrip) : null;
+    }
+
+    private void showTrips() {
+        tripCards.removeAllViews();
+        TextView main = findViewById(R.id.routeSummary);
+        main.setVisibility(trips.isEmpty() ? View.VISIBLE : View.GONE);
+        findViewById(R.id.busNote).setVisibility(trips.isEmpty() ? View.GONE : View.VISIBLE);
+        if (trips.isEmpty()) {
+            main.setText("Không có tuyến phù hợp");
+            TextView sub = findViewById(R.id.routeDetail);
+            sub.setVisibility(View.VISIBLE);
+            sub.setText("Có thể đã hết giờ chạy, hoặc không có trạm nào trong khoảng đi bộ. Thử đổi giờ đi.");
+            return;
+        }
+        for (int i = 0; i < trips.size(); i++) {
+            int k = i;
+            View card = card(trips.get(i));
+            card.setOnClickListener(v -> chooseTrip(k));
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            p.setMarginEnd(dp(8));
+            tripCards.addView(card, p);
+        }
+        findViewById(R.id.tripScroll).scrollTo(0, 0);
+        chooseTrip(0);
+    }
+
+    private void chooseTrip(int k) {
+        chosenTrip = k;
+        Transit.Trip t = trips.get(k);
+        for (int i = 0; i < tripCards.getChildCount(); i++) tripCards.getChildAt(i).setSelected(i == k);
+        layers.trip(t);
+        ((TextView) findViewById(R.id.steps)).setText(steps(t));
+        fit(t);
+    }
+
+    private View card(Transit.Trip t) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackgroundResource(R.drawable.trip_card);
+        box.setPadding(dp(14), dp(10), dp(14), dp(12));
+        box.setMinimumWidth(dp(190));
+        TextView time = new TextView(this);
+        time.setText(getString(R.string.trip_time, duration(t.minutes * 60), clockText(clock() + t.minutes)));
+        time.setTextSize(18);
+        time.setTypeface(null, android.graphics.Typeface.BOLD);
+        time.setTextColor(getColor(R.color.ink));
+        box.addView(time);
+        TextView about = new TextView(this);
+        about.setText(t.changes == 0 ? getString(R.string.trip_direct, fare(t)) : getString(R.string.trip_changes, fare(t), t.changes));
+        about.setTextSize(14);
+        about.setTextColor(getColor(R.color.muted));
+        box.addView(about);
+        LinearLayout bar = new LinearLayout(this);
+        for (Transit.Leg g : t.legs) {
+            if (g.walk && g.minutes < 1.5 && t.legs.size() > 3) continue;
+            TextView x = new TextView(this);
+            x.setText(g.walk ? "🚶" + Math.max(1, Math.round(g.minutes)) : String.join(" ", g.refs.subList(0, Math.min(3, g.refs.size()))));
+            x.setTextSize(14);
+            x.setGravity(android.view.Gravity.CENTER);
+            x.setTextColor(g.walk ? getColor(R.color.ink) : 0xFFFFFFFF);
+            x.setPadding(dp(9), 0, dp(9), 0);
+            android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+            d.setCornerRadius(dp(8));
+            d.setColor(g.walk ? 0xFFE8EBF0 : MapLayers.colour(g));
+            x.setBackground(d);
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30));
+            p.setMarginEnd(dp(4));
+            bar.addView(x, p);
+        }
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        p.topMargin = dp(8);
+        box.addView(bar, p);
+        return box;
+    }
+
+    private static String fare(Transit.Trip t) { return t.fare > 0 ? String.format(Locale.ROOT, "%,d đ", t.fare).replace(',', '.') : "chưa rõ giá vé"; }
+
+    private String steps(Transit.Trip t) {
+        StringBuilder s = new StringBuilder();
+        double at = clock();
+        for (Transit.Leg g : t.legs) {
+            if (s.length() > 0) s.append("\n\n");
+            if (g.walk) {
+                s.append("🚶 Đi bộ ").append(distance(g.metres)).append(", ").append(duration(g.minutes * 60));
+            } else {
+                s.append(g.metro ? "🚇 Metro " : "🚌 Xe ").append(String.join(" hoặc ", g.refs)).append(" lúc khoảng ").append(clockText(at + g.wait));
+                s.append("\nLên: ").append(g.board).append("\nXuống: ").append(g.alight).append(" (").append(g.stops).append(" trạm, ").append(duration(g.minutes * 60)).append(")");
+                if (g.every > 0) s.append("\n").append(g.refs.get(0)).append(" chạy ").append(g.every).append(" phút một chuyến, chuyến cuối rời bến ").append(clockText(g.last));
+            }
+            at += g.minutes + g.wait;
+        }
+        return s.append("\n\n🏁 Đến nơi khoảng ").append(clockText(at)).toString();
+    }
+
+    private void fit(Transit.Trip t) {
+        LatLngBounds.Builder b = new LatLngBounds.Builder();
+        for (Transit.Leg g : t.legs) for (int i = 0; i < g.lat.length; i++) b.include(new LatLng(g.lat[i], g.lon[i]));
+        fit(b);
+    }
+
+    /** Shows this whole area in the part of the map the panels leave free. */
+    private void fit(LatLngBounds.Builder b) {
+        follow = false;
+        LatLngBounds area = b.build();
+        View bottom = findViewById(R.id.sheet), top = findViewById(R.id.tripPanel);
+        bottom.post(() -> {
+            if (map == null || isDestroyed()) return;
+            int below = Math.min(bottom.getHeight() + dp(40), mapView.getHeight() * 6 / 10);
+            CameraPosition flat = map.getCameraForLatLngBounds(area, new int[]{dp(40), top.getHeight() + dp(80), dp(70), below}, 0, 0);
+            if (flat != null) map.animateCamera(CameraUpdateFactory.newCameraPosition(flat));
         });
     }
 
@@ -608,6 +1110,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         route = r;
         layers.route(r);
         TextView main = findViewById(R.id.routeSummary), sub = findViewById(R.id.routeDetail);
+        sub.setVisibility(View.VISIBLE);
         findViewById(R.id.startNav).setEnabled(r != null);
         findViewById(R.id.startDemo).setEnabled(r != null);
         if (r == null) {
@@ -624,13 +1127,11 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             else if (h.kind == Hazard.ZONE) zones.append("\n🚫 Tuyến phải vào ").append(h.note);
         }
         main.setText(duration(r.seconds) + " · " + distance(r.length));
-        sub.setText((here == null ? "Tính từ Hồ Gươm vì chưa có GPS\n" : "") + "📷 " + cameras + " điểm camera   🚦 " + lights + " đèn   ⛔ " + signs + " biển cấm rẽ" + zones);
+        sub.setText("📷 " + cameras + " điểm camera   🚦 " + lights + " đèn   ⛔ " + signs + " biển cấm rẽ" + zones);
         LatLngBounds.Builder b = new LatLngBounds.Builder();
         for (int i = 0; i < r.lat.length; i++) b.include(new LatLng(r.lat[i], r.lon[i]));
         b.include(new LatLng(r.lat[0] + 0.0005, r.lon[0] + 0.0005));
-        follow = false;
-        CameraPosition flat = map.getCameraForLatLngBounds(b.build(), new int[]{dp(40), dp(90), dp(70), dp(260)}, 0, 0);
-        if (flat != null) map.animateCamera(CameraUpdateFactory.newCameraPosition(flat));
+        fit(b);
     }
 
     private void startDrive(boolean asDemo) {

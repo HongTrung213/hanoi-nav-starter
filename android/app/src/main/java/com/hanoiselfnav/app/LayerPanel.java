@@ -39,6 +39,7 @@ final class LayerPanel {
     private final Runnable themeChanged;
     private final List<Group> groups = new ArrayList<>();
     private Style style;
+    private boolean inside;
 
     LayerPanel(Context context, SharedPreferences prefs, Runnable themeChanged) {
         this.context = context;
@@ -73,9 +74,15 @@ final class LayerPanel {
         for (Group g : groups) apply(g);
     }
 
+    /** While a floor plan is shown, buildings are flat and the places of other floors are hidden. */
+    void inside(boolean on) {
+        inside = on;
+        for (Group g : groups) apply(g);
+    }
+
     private void apply(Group g) {
-        for (String id : g.layers) show(id, g.on);
-        if (g.id.equals("buildings")) show("building-flat", !g.on);
+        for (String id : g.layers) show(id, g.on && !(inside && (id.equals("building-3d") || id.matches("poi-\\d"))));
+        if (g.id.equals("buildings")) show("building-flat", !g.on || inside);
     }
 
     private void show(String id, boolean on) {
