@@ -3,7 +3,7 @@ package com.hanoiselfnav.nav;
 /** Something ahead worth a warning. Kind numbers match scripts/build_offline_pack.py. */
 public final class Hazard {
     public static final int SIGNAL = 1, BUMP = 2, RAIL = 3, TOLL = 4, HEIGHT = 5, CAMERA = 6, SPEED_CAMERA = 7,
-            SIGN_SPEED = 8, SIGN = 9, CURVE = 10, STEEP = 11;
+            SIGN_SPEED = 8, SIGN = 9, CURVE = 10, STEEP = 11, ZONE = 12;
 
     public final int kind, value;
     public final String note;
@@ -29,7 +29,7 @@ public final class Hazard {
 
     /** Warn this many metres ahead at the given speed. */
     public double lead(double kmh) {
-        double base = kind == CAMERA || kind == SPEED_CAMERA ? 200 : kind == BUMP ? 60 : kind == TOLL ? 400 : kind == STEEP ? 250 : kind == CURVE ? 150 : 120;
+        double base = kind == CAMERA || kind == SPEED_CAMERA ? 200 : kind == BUMP ? 60 : kind == TOLL ? 400 : kind == ZONE ? 300 : kind == STEEP ? 250 : kind == CURVE ? 150 : 120;
         return Math.max(base, kmh / 3.6 * (kind == BUMP ? 6 : 10));
     }
 
@@ -47,6 +47,7 @@ public final class Hazard {
             case SIGN_SPEED: return "Tốc độ tối đa " + value;
             case CURVE: return value > 1 ? value + " khúc cua gấp trong " + km() : "Khúc cua gấp";
             case STEEP: return "Dốc xuống " + value + "%, dài " + km();
+            case ZONE: return note.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + note.substring(1);
             default: return note;
         }
     }
@@ -64,6 +65,7 @@ public final class Hazard {
             case SIGN_SPEED: return "⏱️";
             case CURVE: return "↩️";
             case STEEP: return "⛰️";
+            case ZONE: return "🚫";
             default: return note.startsWith("Cấm") ? "⛔" : "⚠️";
         }
     }
@@ -81,6 +83,7 @@ public final class Hazard {
             case BUMP: return "Sắp có gờ giảm tốc";
             case CURVE: return value > 1 ? "Đoạn " + spokenKm() + " sắp tới có nhiều khúc cua gấp, đi chậm" : where + "khúc cua gấp";
             case STEEP: return where + "dốc xuống dài " + spokenKm() + ", về số thấp";
+            case ZONE: return where + note;
             default: return where + title().toLowerCase(java.util.Locale.ROOT);
         }
     }

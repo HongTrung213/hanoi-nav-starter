@@ -16,6 +16,7 @@ from fastapi import APIRouter, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
 from psycopg.rows import dict_row
 
+from app import low_emission
 from app.poi_groups import GROUPS, PLAIN
 from app.region import BBOX
 
@@ -246,6 +247,7 @@ THEMES: dict[str, dict[str, Any]] = {
 LAYER_GROUPS = [
     {"id": "cameras", "icon": "📷", "name": "Camera phạt nguội", "on": True, "layers": []},
     {"id": "signs", "icon": "🚦", "name": "Đèn, biển báo, gờ", "on": True, "layers": []},
+    {"id": "zones", "icon": "♻️", "name": "Vùng phát thải thấp", "on": True, "layers": ["zone-fill", "zone-line", "zone-later", "zone-label"]},
     {"id": "limits", "icon": "⏱️", "name": "Giới hạn tốc độ", "on": False, "layers": ["limit-line", "limit-label"]},
     {"id": "transit", "icon": "🚌", "name": "Xe buýt, metro", "on": False, "layers": ["bus-line", "metro-casing", "metro-line", "bus-label", "bus-stop"]},
     {"id": "parking", "icon": "🅿️", "name": "Bãi đỗ xe", "on": False, "layers": ["parking"]},
@@ -338,6 +340,12 @@ def build_style(base: str, labels: bool, glyph_url: str | None, theme: str = "li
         {"id": "building-flat", "type": "fill", **src, "source-layer": "building", "minzoom": 14,
          "layout": {"visibility": "none"},
          "paint": {"fill-color": _match("kind", c["building_kind"], c["building_low"]), "fill-outline-color": c["outline"]}},
+        {"id": "zone-fill", "type": "fill", "source": "low-emission", "minzoom": 10, "filter": ["==", ["get", "id"], "3"],
+         "paint": {"fill-color": "#12a150", "fill-opacity": 0.1}},
+        {"id": "zone-line", "type": "line", "source": "low-emission", "minzoom": 10, "filter": ["!=", ["get", "id"], "ring1"],
+         "layout": {"line-join": "round"}, "paint": {"line-color": "#0c8a43", "line-width": _by_zoom(10, 1, 16, 4), "line-opacity": 0.75}},
+        {"id": "zone-later", "type": "line", "source": "low-emission", "minzoom": 10, "filter": ["==", ["get", "id"], "ring1"],
+         "paint": {"line-color": "#0c8a43", "line-width": _by_zoom(10, 1, 16, 3), "line-opacity": 0.6, "line-dasharray": [3, 3]}},
         {"id": "building-3d", "type": "fill-extrusion", **src, "source-layer": "building", "minzoom": 14,
          "paint": {
              "fill-extrusion-color": ["case", ["all", ["has", "kind"], ["<", ["get", "height"], 60]],
@@ -401,6 +409,10 @@ def build_style(base: str, labels: bool, glyph_url: str | None, theme: str = "li
             {"id": "road-ref", "type": "symbol", **src, "source-layer": "road", "minzoom": 7, "maxzoom": 16, "filter": ["has", "ref"],
              "layout": text(_by_zoom(7, 9.5, 14, 12), "ref", **{"symbol-placement": "line", "symbol-spacing": 380, "text-rotation-alignment": "viewport", "text-max-angle": 180, "text-padding": 12}),
              "paint": {"text-color": "#ffffff", "text-halo-color": "#2563a8", "text-halo-width": 2.5}},
+            {"id": "zone-label", "type": "symbol", "source": "low-emission", "minzoom": 12.5,
+             "layout": {"text-field": ["match", ["get", "id"], "ring1", "Vành đai 1: vùng phát thải thấp từ 2028", ["concat", "Vùng phát thải thấp, khu vực ", ["get", "id"]]],
+                        "text-font": [FONT], "text-size": 12, "symbol-placement": "line", "symbol-spacing": 500, "text-offset": [0, -1.1], "text-max-angle": 40},
+             "paint": {"text-color": "#0a7a3b", "text-halo-color": "#ffffff", "text-halo-width": 2}},
             {"id": "lake-label", "type": "symbol", **src, "source-layer": "label", "minzoom": 14,
              "filter": ["all", ["==", ["get", "kind"], "poi"], ["==", ["get", "group"], "lake"]],
              "layout": text(12, **{"text-max-width": 7}), "paint": halo(c["water_text"])},
@@ -424,6 +436,7 @@ def build_style(base: str, labels: bool, glyph_url: str | None, theme: str = "li
         "metadata": {"theme": theme, "groups": [{**g, "layers": [x for x in g["layers"] if x in ids]} for g in LAYER_GROUPS]},
         "sources": {"dem": {"type": "raster-dem", "tiles": [f"{base}/dem/{{z}}/{{x}}/{{y}}.png"], "encoding": "terrarium", "tileSize": 256,
                             "minzoom": DEM_ZOOM[0], "maxzoom": DEM_ZOOM[1], "bounds": list(BBOX), "attribution": DEM_ATTRIBUTION},
+                    "low-emission": {"type": "geojson", "data": low_emission.geojson()},
                     "hanoi": {"type": "vector", "tiles": [f"{base}/tiles/{{z}}/{{x}}/{{y}}.pbf?v={build_id()}"],
                               "minzoom": MIN_ZOOM, "maxzoom": MAX_ZOOM, "bounds": list(BBOX),
                               "attribution": ATTRIBUTION}},

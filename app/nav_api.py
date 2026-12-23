@@ -8,6 +8,7 @@ import uuid
 from pathlib import Path
 from collections import deque
 from contextlib import asynccontextmanager
+from datetime import datetime
 from typing import Any, Literal
 
 import psycopg
@@ -20,7 +21,7 @@ from pydantic import BaseModel, Field
 from psycopg.rows import dict_row
 from shapely.geometry import LineString
 
-from app import roads
+from app import low_emission, roads
 from app.basemap import router as basemap_router
 from app.polyline6 import decode_polyline6
 
@@ -29,7 +30,7 @@ DATABASE_URL = os.getenv(
     "DATABASE_URL", "postgresql://nav:navpass@127.0.0.1:5432/hanoi_nav"
 )
 
-APP_VERSION = "0.15.0"
+APP_VERSION = "0.16.0"
 BASE_DIR = Path(__file__).resolve().parent.parent
 WEB_DIR = BASE_DIR / "web"
 
@@ -47,6 +48,8 @@ class RouteRequest(BaseModel):
     mode: Mode = "motorcycle"
     language: str = "vi-VN"
     alternatives: int = Field(default=0, ge=0, le=2)
+    vehicle: str | None = Field(default=None, max_length=20)  # for the low-emission zones: see seed/low_emission_rules.json
+    depart_at: datetime | None = None
 
 
 class GPSPoint(Point):
@@ -475,7 +478,18 @@ def _build_navigation_route(req: RouteRequest) -> tuple[dict[str, Any], dict[str
     if req.alternatives:
         payload["alternates"] = req.alternatives
 
-    raw = post_valhalla("route", payload)
+    now = req.depart_at or datetime.now(low_emission.VN)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=low_emission.VN)
+    vehicle = (req.vehicle or low_emission.default_vehicle(req.mode)) if low_emission.default_vehicle(req.mode) else None
+    shut = low_emission.closed(vehicle, now, req.origin.lon, req.origin.lat)
+    rings = low_emission.outlines(shut)
+    try:
+        raw = post_valhalla("route", {**payload, "exclude_polygons": rings} if rings else payload)
+    except HTTPException:
+        if not rings:
+            raise
+        raw = post_valhalla("route", payload)  # the trip starts or ends inside: go in, with a warning
     route_length_m, time_s, maneuvers, encoded_shape = _summarize_trip(raw)
     coords = decode_polyline6(encoded_shape)
     route_wkt = _linestring_wkt(coords)
@@ -489,6 +503,11 @@ def _build_navigation_route(req: RouteRequest) -> tuple[dict[str, Any], dict[str
     speed_profile, speed_changes, speed_coverage = _speed_profile(edges, route_length_m)
     lanes = _lane_guidance_for_maneuvers(edges, maneuvers, tags, req.mode)
     events = _event_rows(route_wkt, route_length_m, req.mode)
+    entered = low_emission.entries(coords, shut)
+    for z in entered:
+        events.append({"id": f"zone-{z['zone']}", "kind": "ZONE", "icon": "🚫", "title": z["text"][0].upper() + z["text"][1:], "note": "", "lon": z["lon"],
+                       "lat": z["lat"], "sure": True, "route_offset_m": 0.0, "distance_from_start_m": round(min(z["at"], route_length_m), 1)})
+    events.sort(key=lambda e: e["distance_from_start_m"])
 
     response = {
         "mode": req.mode,
@@ -503,6 +522,8 @@ def _build_navigation_route(req: RouteRequest) -> tuple[dict[str, Any], dict[str
         "speed_limits": speed_changes,
         "speed_profile": speed_profile,
         "events": events,
+        "low_emission": {"vehicle": vehicle, "entered": [z["text"] for z in entered],
+                         "closed": sorted({r["text"] for _, r in shut})},
         "route_edges": {
             "count": len(edges),
             "unique_osm_way_ids": len(set(int(x) for x in route_way_ids)),
@@ -522,6 +543,11 @@ def _build_navigation_route(req: RouteRequest) -> tuple[dict[str, Any], dict[str
         "route_way_ids": [int(x) for x in route_way_ids],
     }
     return response, internal
+
+
+@app.get("/api/low-emission")
+def low_emission_rules() -> dict[str, Any]:
+    return {k: v for k, v in low_emission.DATA.items() if k != "zones"}
 
 
 @app.post("/api/navigation/route")
@@ -944,6 +970,7 @@ def navigation_session_start(req: RouteRequest) -> dict[str, Any]:
         "lock": threading.Lock(),
         "mode": req.mode,
         "language": req.language,
+        "vehicle": req.vehicle,
         "destination": req.destination.model_dump(),
         "created_at": now,
         "last_update_at": now,
@@ -1022,6 +1049,7 @@ def navigation_session_location(session_id: str, req: SessionLocationRequest) ->
                 destination=Point(**session["destination"]),
                 mode=session["mode"],
                 language=session["language"],
+                vehicle=session["vehicle"],
             )
             new_route, new_internal = _build_navigation_route(reroute_req)
             rs = _prepare_session_route(new_route, new_internal)

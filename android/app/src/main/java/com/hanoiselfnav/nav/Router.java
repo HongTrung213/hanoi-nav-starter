@@ -23,6 +23,7 @@ public final class Router {
     private float[] key = new float[4096];
     private int heapSize;
     private final List<Hazard> extra = new ArrayList<>();
+    private List<LowEmission.Closed> closed = new ArrayList<>();
 
     public Router(RoadGraph graph) {
         g = graph;
@@ -35,6 +36,15 @@ public final class Router {
     public void setReports(List<Hazard> reports) {
         extra.clear();
         extra.addAll(reports);
+    }
+
+    /** Zones this vehicle may not enter on the next trip. Used only when the trip starts or ends inside, or nothing goes round. */
+    public void setClosed(List<LowEmission.Closed> zones) { closed = zones; }
+
+    private boolean shut(int e, int mode) {
+        if (closed.isEmpty() || (mode != RoadGraph.CAR && mode != RoadGraph.MOTO)) return false;
+        int n = g.points(e), k = n / 2;
+        return LowEmission.at(closed, (g.lat(e, k - 1) + g.lat(e, k)) / 2, (g.lon(e, k - 1) + g.lon(e, k)) / 2) != null;
     }
 
     private double speed(int e, int mode) {
@@ -57,6 +67,7 @@ public final class Router {
 
     private double weight(int e, int mode) {
         double w = seconds(e, mode);
+        if (shut(e, mode)) w *= 40;
         return (g.flags(e) & RoadGraph.F_PRIVATE) != 0 ? w * 4 : w;
     }
 
@@ -448,6 +459,7 @@ public final class Router {
             }
             if (i > 0) bannedTurns(edges[i - 1], start[i], mode, found);
         }
+        if (mode == RoadGraph.CAR || mode == RoadGraph.MOTO) zones(r, found);
         found.sort((x, y) -> Double.compare(x.at, y.at));
         for (Hazard h : found) {
             boolean repeat = false;
@@ -456,6 +468,24 @@ public final class Router {
                 if (p.kind == h.kind && p.title().equals(h.title())) repeat = true;
             }
             if (!repeat) r.hazards.add(h);
+        }
+    }
+
+    /** Where the trip goes into a closed zone. */
+    private void zones(Route r, List<Hazard> out) {
+        if (closed.isEmpty()) return;
+        List<String> said = new ArrayList<>();
+        LowEmission.Closed before = null;
+        for (double at = 0; at <= r.length; at += 15) {
+            double[] p = r.pointAt(at);
+            LowEmission.Closed c = LowEmission.at(closed, p[0], p[1]);
+            if (c != null && c != before && !said.contains(c.text)) {
+                Hazard h = new Hazard(Hazard.ZONE, 1, c.text, p[0], p[1]);
+                h.at = at;
+                out.add(h);
+                said.add(c.text);
+            }
+            before = c;
         }
     }
 

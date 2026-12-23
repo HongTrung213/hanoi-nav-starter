@@ -132,6 +132,22 @@ time.sleep(3)
 adb("shell", "input", "keyevent", "BACK")
 time.sleep(2)
 
+x0, y0, x1, y1 = map(int, re.findall(r"\d+", find(text="Xăng").get("bounds")))
+y = str((y0 + y1) // 2)
+for _ in range(4):
+    adb("shell", "input", "swipe", "600", y, "60", y, "200")
+tap(text="Vùng phát thải thấp")
+time.sleep(5)
+shot("1e_zones")
+tap(text="Đổi loại xe")
+tap(text="Xe máy xăng chạy ứng dụng")
+wait_log("vehicle moto_app", 10)
+find(text="Vùng phát thải thấp Hà Nội")
+tap(text="Đóng")
+shot("1f_zones_map")
+for _ in range(4):
+    adb("shell", "input", "swipe", "60", y, "600", y, "200")
+
 tap(text="Xăng")
 time.sleep(4)
 shot("2_fuel")

@@ -443,6 +443,25 @@ def build_places(conn, target: Path) -> int:
     return len(rows)
 
 
+def write_styles(tmp: Path) -> None:
+    for theme in basemap.THEMES:
+        style = basemap.build_style("", labels=True, glyph_url="asset://fonts/NotoSans/{range}.pbf", theme=theme, sprite="asset://sprites/hanoi")
+        # MapLibre on Android reads the tiles straight from the file. The app fills in the folder.
+        style["sources"]["hanoi"] = {"type": "vector", "url": "mbtiles://{pack}/hanoi.mbtiles", "attribution": basemap.ATTRIBUTION}
+        style["sources"]["dem"] = {"type": "raster-dem", "url": "mbtiles://{pack}/dem.mbtiles", "encoding": "terrarium", "tileSize": 256,
+                                   "attribution": basemap.DEM_ATTRIBUTION}
+        (tmp / f"style-{theme}.json").write_text(json.dumps(style, ensure_ascii=False), encoding="utf-8")
+
+
+def styles_only() -> None:
+    """After a change in app/basemap.py or the low-emission zones: new styles, same data, new build number."""
+    info = json.loads((PACK / "pack.json").read_text(encoding="utf-8"))
+    write_styles(PACK)
+    info["build"] = f"{info['build'].rsplit('-', 1)[0]}-{int(time.time())}"
+    (PACK / "pack.json").write_text(json.dumps(info), encoding="utf-8")
+    print("styles written, build", info["build"])
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     t0 = time.time()
@@ -468,13 +487,7 @@ def main() -> int:
             info["tiles"] = tiles.result()
     info["height_tiles"] = mountain.build_dem_tiles(tmp / "dem.mbtiles", basemap.DEM_ZOOM)
     info["build"] = f"{basemap.build_id()}-{int(time.time())}"  # new id each time, so phones replace the old copy
-    for theme in basemap.THEMES:
-        style = basemap.build_style("", labels=True, glyph_url="asset://fonts/NotoSans/{range}.pbf", theme=theme, sprite="asset://sprites/hanoi")
-        # MapLibre on Android reads the tiles straight from the file. The app fills in the folder.
-        style["sources"]["hanoi"] = {"type": "vector", "url": "mbtiles://{pack}/hanoi.mbtiles", "attribution": basemap.ATTRIBUTION}
-        style["sources"]["dem"] = {"type": "raster-dem", "url": "mbtiles://{pack}/dem.mbtiles", "encoding": "terrarium", "tileSize": 256,
-                                   "attribution": basemap.DEM_ATTRIBUTION}
-        (tmp / f"style-{theme}.json").write_text(json.dumps(style, ensure_ascii=False), encoding="utf-8")
+    write_styles(tmp)
     (tmp / "pack.json").write_text(json.dumps(info), encoding="utf-8")
     if PACK.exists():
         shutil.rmtree(PACK)
@@ -486,4 +499,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(styles_only() if "--styles" in sys.argv else main())

@@ -43,6 +43,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.hanoiselfnav.nav.FreeDrive;
 import com.hanoiselfnav.nav.Geo;
 import com.hanoiselfnav.nav.Hazard;
+import com.hanoiselfnav.nav.LowEmission;
 import com.hanoiselfnav.nav.Navigator;
 import com.hanoiselfnav.nav.RoadGraph;
 import com.hanoiselfnav.nav.Route;
@@ -86,6 +87,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private Pack pack;
     private Router router;
     private Reports reports;
+    private LowEmission lowEmission;
     private Voice voice;
     private boolean vietnamese = true;
     private LocationManager locations;
@@ -104,6 +106,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private FreeDrive freeDrive;
     private boolean rerouting, demo;
     private double demoAt;
+    private long zonesAt;
 
     private EditText searchText;
     private ListView results;
@@ -188,10 +191,12 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             try {
                 Pack p = Pack.open(getApplicationContext(), percent -> ui.post(() -> bar.setProgress(percent)));
                 Router r = new Router(p.graph);
+                LowEmission z = new LowEmission(new java.io.InputStreamReader(getAssets().open("low_emission.txt"), java.nio.charset.StandardCharsets.UTF_8));
                 r.setReports(reports.items);
                 ui.post(() -> {
                     pack = p;
                     router = r;
+                    lowEmission = z;
                     showMap();
                 });
             } catch (Exception e) {
@@ -249,6 +254,8 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private void bindControls() {
         chip(categories, "🛡️ Cảnh báo khi lái", v -> withLocation(this::startFreeDrive));
         for (String[] c : Places.CATEGORIES) chip(categories, c[0], v -> showCategory(c));
+        chip(categories, "♻️ Vùng phát thải thấp", v -> showZones());
+        findViewById(R.id.vehicle).setOnClickListener(v -> chooseVehicle(this::planRoute));
         for (int i = 0; i < MODES.length; i++) {
             int k = i;
             chip(modes, MODE_NAMES[i], v -> {
@@ -502,6 +509,58 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         showPlace(p);
     }
 
+    // ---- Low-emission zones ----------------------------------------------------
+
+    private List<LowEmission.Vehicle> vehicles(int m) {
+        String name = m == RoadGraph.CAR ? "car" : m == RoadGraph.MOTO ? "motorcycle" : "";
+        List<LowEmission.Vehicle> out = new ArrayList<>();
+        for (LowEmission.Vehicle v : lowEmission.vehicles) if (v.mode.equals(name)) out.add(v);
+        return out;
+    }
+
+    /** The rider's own kind of vehicle, or null on foot or by bicycle. The first in the list is the usual one. */
+    private LowEmission.Vehicle vehicle(int m) {
+        List<LowEmission.Vehicle> list = vehicles(m);
+        String id = getPreferences(MODE_PRIVATE).getString("vehicle_" + m, "");
+        for (LowEmission.Vehicle v : list) if (v.id.equals(id)) return v;
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+    private List<LowEmission.Closed> closedZones(int m, double lat, double lon) {
+        LowEmission.Vehicle v = vehicle(m);
+        return v == null ? new ArrayList<>() : lowEmission.closed(v.id, System.currentTimeMillis(), lat, lon);
+    }
+
+    private void chooseVehicle(Runnable then) {
+        int m = MODES[mode] == RoadGraph.CAR ? RoadGraph.CAR : RoadGraph.MOTO;
+        List<LowEmission.Vehicle> list = vehicles(m);
+        String[] names = new String[list.size()];
+        for (int i = 0; i < names.length; i++) names[i] = list.get(i).name;
+        new AlertDialog.Builder(this).setTitle("Xe của bạn")
+                .setSingleChoiceItems(names, list.indexOf(vehicle(m)), (d, i) -> {
+                    getPreferences(MODE_PRIVATE).edit().putString("vehicle_" + m, list.get(i).id).apply();
+                    Log.i(TAG, "vehicle " + list.get(i).id);
+                    d.dismiss();
+                    then.run();
+                }).setNegativeButton("Hủy", null).show();
+    }
+
+    private void showZones() {
+        if (lowEmission == null || map == null) return;
+        hideKeyboard();
+        follow = false;
+        LatLngBounds.Builder b = new LatLngBounds.Builder();
+        for (LowEmission.Zone z : lowEmission.zones) {
+            if (z.id.equals("3")) for (int i = 0; i < z.lat.length; i++) b.include(new LatLng(z.lat[i], z.lon[i]));
+        }
+        map.animateCamera(CameraUpdateFactory.newLatLngBounds(b.build(), dp(30), dp(90), dp(70), dp(260)));
+        LowEmission.Vehicle v = vehicle(MODES[mode] == RoadGraph.CAR ? RoadGraph.CAR : RoadGraph.MOTO);
+        new AlertDialog.Builder(this).setTitle("Vùng phát thải thấp Hà Nội")
+                .setMessage(getString(R.string.zone_rules, v == null ? "" : v.name))
+                .setPositiveButton("Đổi loại xe", (d, w) -> chooseVehicle(this::showZones))
+                .setNegativeButton("Đóng", null).show();
+    }
+
     // ---- Routes and driving --------------------------------------------------
 
     private void planRoute() { planRoute(null); }
@@ -513,6 +572,11 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         double[] from = here != null ? near() : new double[]{CENTER.getLatitude(), CENTER.getLongitude()};
         double lat = place.lat, lon = place.lon;
         int m = MODES[mode];
+        LowEmission.Vehicle v = vehicle(m);
+        List<LowEmission.Closed> closed = closedZones(m, from[0], from[1]);
+        TextView own = findViewById(R.id.vehicle);
+        own.setVisibility(v == null ? View.GONE : View.VISIBLE);
+        if (v != null) own.setText(getString(R.string.vehicle, v.name));
         route = null;
         findViewById(R.id.startNav).setEnabled(false);
         findViewById(R.id.startDemo).setEnabled(false);
@@ -521,6 +585,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         show(Screen.ROUTE);
         worker.execute(() -> {
             long t = SystemClock.elapsedRealtime();
+            router.setClosed(closed);
             Route r = router.route(from[0], from[1], Double.NaN, lat, lon, m);
             Log.i(TAG, "route " + (r == null ? "none" : Math.round(r.length) + " m") + " in " + (SystemClock.elapsedRealtime() - t) + " ms");
             ui.post(() -> {
@@ -543,13 +608,15 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             return;
         }
         int cameras = 0, lights = 0, signs = 0;
+        StringBuilder zones = new StringBuilder();
         for (Hazard h : r.hazards) {
             if ((h.kind == Hazard.CAMERA && h.value > 0) || h.kind == Hazard.SPEED_CAMERA) cameras++;
             else if (h.kind == Hazard.SIGNAL) lights++;
             else if (h.kind == Hazard.SIGN) signs++;
+            else if (h.kind == Hazard.ZONE) zones.append("\n🚫 Tuyến phải vào ").append(h.note);
         }
         main.setText(duration(r.seconds) + " · " + distance(r.length));
-        sub.setText((here == null ? "Tính từ Hồ Gươm vì chưa có GPS\n" : "") + "📷 " + cameras + " điểm camera   🚦 " + lights + " đèn   ⛔ " + signs + " biển cấm rẽ");
+        sub.setText((here == null ? "Tính từ Hồ Gươm vì chưa có GPS\n" : "") + "📷 " + cameras + " điểm camera   🚦 " + lights + " đèn   ⛔ " + signs + " biển cấm rẽ" + zones);
         LatLngBounds.Builder b = new LatLngBounds.Builder();
         for (int i = 0; i < r.lat.length; i++) b.include(new LatLng(r.lat[i], r.lon[i]));
         b.include(new LatLng(r.lat[0] + 0.0005, r.lon[0] + 0.0005));
@@ -582,6 +649,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         route = null;
         demo = false;
         freeDrive = new FreeDrive(pack.graph, reports.items, MODES[mode] == RoadGraph.CAR ? RoadGraph.CAR : RoadGraph.MOTO);
+        zonesAt = 0;
         follow = true;
         show(Screen.DRIVE);
         driveMain.setText("Cảnh báo khi lái");
@@ -616,6 +684,10 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         speedText.setText(String.format(Locale.ROOT, "%d\nkm/h", Math.round(kmh)));
         if (navigator == null) {
             if (freeDrive == null) return;
+            if (SystemClock.elapsedRealtime() - zonesAt > 60_000 || zonesAt == 0) {  // the hours of a zone can begin while driving
+                zonesAt = SystemClock.elapsedRealtime();
+                freeDrive.setClosed(closedZones(MODES[mode] == RoadGraph.CAR ? RoadGraph.CAR : RoadGraph.MOTO, lat, lon));
+            }
             FreeDrive.State s = freeDrive.update(lat, lon, course, kmh, SystemClock.elapsedRealtime());
             limitView.show(s.limit, s.limitPosted, s.overspeed);
             driveSub.setText(s.road.isEmpty() ? "Đường chưa có tên" : s.road);
@@ -661,7 +733,9 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         double[] end = {place.lat, place.lon};
         int m = MODES[mode];
         voice.say(Collections.singletonList("Đang tìm lại đường"));
+        List<LowEmission.Closed> closed = closedZones(m, lat, lon);
         worker.execute(() -> {
+            router.setClosed(closed);
             Route r = router.route(lat, lon, course, end[0], end[1], m);
             ui.post(() -> {
                 // Wait a little before another try, so a rider in a car park is not spammed.
@@ -755,6 +829,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         List<Hazard> copy = new ArrayList<>(reports.items);
         worker.execute(() -> router.setReports(copy));
         if (freeDrive != null) freeDrive = new FreeDrive(pack.graph, copy, MODES[mode] == RoadGraph.CAR ? RoadGraph.CAR : RoadGraph.MOTO);
+        zonesAt = 0;
         drawHazards();
     }
 

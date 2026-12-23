@@ -1,0 +1,28 @@
+{
+  "decision": "Quyết định 3273/QĐ-UBND ngày 29/6/2026",
+  "checked": "2026-12-23",
+  "sources": [
+    "https://vietnamnet.vn/ha-noi-mo-rong-vung-phat-thai-thap-tu-1-1-2027-2587466.html",
+    "https://tienphong.vn/tu-112027-ha-noi-mo-rong-vung-phat-thai-thap-cam-xe-may-cong-nghe-chay-xang-post1905289.tpo",
+    "https://daibieunhandan.vn/de-an-vung-phat-thai-thap-trong-vanh-dai-1-thanh-pho-ha-noi-ho-tro-truoc-han-che-theo-lo-trinh-cong-khai-minh-bach-vi-ha-noi-xanh-sach-dep-10422328.html",
+    "https://laodong.vn/du-lich/tin-tuc/chi-tiet-11-tuyen-pho-du-kien-cam-xe-may-xang-o-ha-noi-tu-17-1690266.html"
+  ],
+  "vehicles": {
+    "motorcycle": [["moto", "Xe máy xăng cá nhân"], ["moto_app", "Xe máy xăng chạy ứng dụng"], ["moto_old", "Xe máy xăng, khí thải dưới mức 3"], ["moto_ev", "Xe máy điện"]],
+    "car": [["car", "Ô tô khí thải mức 4 trở lên"], ["car_old", "Ô tô khí thải dưới mức 4"], ["car_ev", "Ô tô điện"]]
+  },
+  "rules": [
+    {"zones": ["1"], "vehicles": ["moto", "moto_app", "moto_old", "moto_ev", "car", "car_old", "car_ev"], "from": "2026-07-01", "to": "2027-12-31", "days": [5, 6, 7], "hours": [19, 24],
+     "text": "khu phố đi bộ Hồ Gươm, cấm xe từ 19 giờ đến 24 giờ thứ sáu, thứ bảy, chủ nhật"},
+    {"zones": ["1", "2", "3"], "vehicles": ["moto_app"], "from": "2027-01-01", "to": "2027-12-31", "days": [1, 2, 3, 4, 5, 6, 7], "hours": [0, 24],
+     "text": "vùng phát thải thấp, xe máy xăng chạy ứng dụng không được vào"},
+    {"zones": ["1", "2", "3"], "vehicles": ["car_old"], "from": "2027-01-01", "to": "2027-12-31", "days": [1, 2, 3, 4, 5, 6, 7], "hours": [0, 24],
+     "text": "vùng phát thải thấp, ô tô khí thải dưới mức 4 không được vào"},
+    {"zones": ["ring1"], "vehicles": ["moto_app"], "from": "2028-01-01", "to": "2029-12-31", "days": [1, 2, 3, 4, 5, 6, 7], "hours": [0, 24],
+     "text": "vùng phát thải thấp, xe máy xăng chạy ứng dụng không được vào"},
+    {"zones": ["ring1"], "vehicles": ["moto_old"], "from": "2028-01-01", "to": "2029-12-31", "days": [1, 2, 3, 4, 5, 6, 7], "hours": [0, 24],
+     "text": "vùng phát thải thấp, xe máy khí thải dưới mức 3 không được vào"},
+    {"zones": ["ring1"], "vehicles": ["car_old"], "from": "2028-01-01", "to": "2029-12-31", "days": [1, 2, 3, 4, 5, 6, 7], "hours": [0, 24],
+     "text": "vùng phát thải thấp, ô tô khí thải dưới mức 4 không được vào"}
+  ]
+}

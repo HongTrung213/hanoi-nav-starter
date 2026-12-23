@@ -209,13 +209,26 @@ $('swapBtn').onclick = guard(async () => {
 });
 for (const b of document.querySelectorAll('.modes button')) {
   b.onclick = guard(async () => {
-    document.querySelector('.modes .on').classList.remove('on'); b.classList.add('on'); state.mode = b.dataset.mode;
+    document.querySelector('.modes .on').classList.remove('on'); b.classList.add('on'); state.mode = b.dataset.mode; showVehicles();
     if (state.from && state.to) await planRoute();
   });
 }
 
+// Which petrol or electric vehicle, for the low-emission zones.
+let vehicles = {};
+function showVehicles() {
+  const list = vehicles[state.mode] || [];
+  $('vehicleBox').hidden = !list.length;
+  $('vehicle').replaceChildren(...list.map(([id, name]) => new Option(name, id, false, localStorage[`vehicle_${state.mode}`] === id)));
+}
+$('vehicle').onchange = guard(async () => {
+  localStorage[`vehicle_${state.mode}`] = $('vehicle').value;
+  if (state.from && state.to) await planRoute();
+});
+api('/api/low-emission').then((d) => { vehicles = d.vehicles; showVehicles(); }).catch(() => { $('vehicleBox').hidden = true; });
+
 // ---- Route and navigation --------------------------------------------------
-const routeBody = () => ({ origin: { lat: state.from.lat, lon: state.from.lon }, destination: { lat: state.to.lat, lon: state.to.lon }, mode: state.mode, language: 'vi-VN' });
+const routeBody = () => ({ origin: { lat: state.from.lat, lon: state.from.lon }, destination: { lat: state.to.lat, lon: state.to.lon }, mode: state.mode, language: 'vi-VN', vehicle: $('vehicle').value || null });
 
 function showRoute(route) { state.coords = decodePolyline6(route.shape.encoded); drawRoute(); }
 
@@ -228,6 +241,9 @@ async function planRoute() {
   $('routeTime').textContent = `${Math.max(1, Math.round(route.summary.duration_s / 60))} phút`;
   const count = (k) => route.events.filter((e) => e.kind === k).length;
   $('routeDist').textContent = `${(route.summary.distance_m / 1000).toFixed(1)} km, chưa tính tắc đường · 📷 ${count('CAMERA')} camera · 🚦 ${count('SIGNAL')} đèn`;
+  const z = route.low_emission;
+  $('zoneInfo').hidden = !z.entered.length;
+  $('zoneInfo').textContent = z.entered.length ? `🚫 Điểm đi hoặc đến nằm trong ${z.entered.join('; ')}` : '';
   $('routeBox').hidden = false;
   const box = state.coords.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(state.coords[0], state.coords[0]));
   const wide = innerWidth > 760;
@@ -292,7 +308,7 @@ function speakState(d, m, lane, speedKmh) {
   }
   const cams = d.events_ahead.filter((e) => e.kind === 'CAMERA');
   for (const e of d.events_ahead) {
-    if (e.kind === 'SIGNAL' || e.distance_m < 10 || e.distance_m > (e.kind === 'CAMERA' ? 200 : e.kind === 'BUMP' ? 60 : 120) || voice.said.has(e.id)) continue;
+    if (e.kind === 'SIGNAL' || e.distance_m < 10 || e.distance_m > (e.kind === 'ZONE' ? 300 : e.kind === 'CAMERA' ? 200 : e.kind === 'BUMP' ? 60 : 120) || voice.said.has(e.id)) continue;
     // Several cameras close together are announced once.
     const run = e.kind === 'CAMERA' ? cams.filter((c, i) => c.distance_m >= e.distance_m && (i === 0 || c.distance_m - cams[i - 1].distance_m < 700)) : [e];
     if (run.length > 2) {

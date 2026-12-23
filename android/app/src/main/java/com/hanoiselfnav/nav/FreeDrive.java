@@ -20,6 +20,8 @@ public final class FreeDrive {
     private final int mode;
     private final List<Hazard> all;
     private final Map<Hazard, Long> said = new HashMap<>();
+    private List<LowEmission.Closed> closed = new ArrayList<>();
+    private final Map<String, Long> zoneSaid = new HashMap<>();
     private double heading = Double.NaN;
     private int lastPosted = -1, overCount;
     private long lastCurve = Long.MIN_VALUE / 2;
@@ -31,6 +33,9 @@ public final class FreeDrive {
         all = graph.hazards();
         all.addAll(reports);
     }
+
+    /** Zones this vehicle may not enter now. */
+    public void setClosed(List<LowEmission.Closed> zones) { closed = zones; }
 
     /** @param course direction of travel in degrees, or NaN when unknown */
     public State update(double lat, double lon, double course, double speedKmh, long timeMs) {
@@ -64,6 +69,20 @@ public final class FreeDrive {
                     if (h.kind != Hazard.CURVE || timeMs - lastCurve > (h.value > 1 ? 40_000 : 60_000)) s.say.add(h.speech(d));
                     if (h.kind == Hazard.CURVE) lastCurve = timeMs;
                 }
+            }
+            for (double d = 30; !closed.isEmpty() && LowEmission.at(closed, lat, lon) == null && d <= 300; d += 30) {
+                double r = Math.toRadians(heading), y = lat + d * Math.cos(r) / 111_195, x = lon + d * Math.sin(r) / (111_195 * Math.cos(Math.toRadians(lat)));
+                LowEmission.Closed c = LowEmission.at(closed, y, x);
+                if (c == null) continue;
+                Hazard h = new Hazard(Hazard.ZONE, 1, c.text, y, x);
+                h.at = d;
+                s.ahead.add(h);
+                Long before = zoneSaid.get(c.text);
+                if (before == null || timeMs - before > 600_000) {
+                    zoneSaid.put(c.text, timeMs);
+                    s.say.add(h.speech(d));
+                }
+                break;
             }
             s.ahead.sort((a, b) -> Double.compare(a.at, b.at));
         }

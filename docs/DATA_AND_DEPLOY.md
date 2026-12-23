@@ -189,3 +189,11 @@ Chưa có đăng nhập và giới hạn lượt gọi; cần thêm trước khi
   không phải bản đồ cả nước và không vẽ đường biên giới. Trước khi phát hành công khai cần hỏi lại việc này. Nghị định 228/2026/NĐ-CP sửa mức phạt về đo đạc và bản đồ.
 - Vị trí người dùng là dữ liệu cá nhân: cần xin đồng ý, nói rõ mục đích và thời gian lưu. API hiện không ghi vị trí xuống đĩa.
 - Phần này là danh sách cần hỏi, không phải tư vấn pháp lý.
+
+## Vùng phát thải thấp Hà Nội
+
+- Luật nằm trong `seed/low_emission_rules.json` (khu vực, loại xe, ngày, giờ). Nguồn: báo chí về Quyết định 3273/QĐ-UBND ngày 29/6/2026; chưa đọc được văn bản gốc và bản đồ kèm theo.
+- `scripts/low_emission.py` dò ranh giới theo tên phố, ghi ra `seed/low_emission_hanoi.json` (web) và `android/app/src/main/assets/low_emission.txt` (điện thoại).
+- Đổi luật hoặc tên phố: chạy `scripts/low_emission.py`, `scripts/build_offline_pack.py --styles`, `scripts/test_low_emission.py --web`.
+- Khu vực 1 tính cả các phố bao quanh. Khu vực 2, 3 và Vành đai 1 coi phố bao quanh là đi được; báo chí không nói rõ điểm này.
+- Hết ngày 31/12/2029 thì chưa có luật nào trong tệp, phải cập nhật.
