@@ -111,7 +111,11 @@ scripts\RUN_VALHALLA_REBUILD.bat
 Lần đầu tiên, tải độ cao trước: `.venv\Scripts\python.exe scripts\get_elevation.py`. Cần thêm các gói `duckdb pyshp rasterio pillow scipy`.
 
 Lệnh cuối tạo `data/pack` cho Android và bảng cảnh báo cho web. Để APK mới dùng dữ liệu mới, đẩy `data/pack` lên nhánh `data-pack`
-(nén gzip `hanoi.nav` và `places.db`, tệp trên 95 MB cắt thành `.part-aa`, `.part-ab`) rồi chạy lại Actions.
+(trừ `dem.mbtiles`; nén gzip `hanoi.nav` và `places.db`, tệp trên 95 MB cắt thành `.part-aa`, `.part-ab`) rồi chạy lại Actions.
+
+App đọc `hanoi.nav` (đường, `scripts/pack_nav.py`) và `hanoi.tiles` (bản đồ, `scripts/pack_tiles.py`) ngay trong APK, chỉ chép `places.db` ra máy.
+Phần tìm đường nằm ở `rust/navcore`, Actions build cho từng loại chip. `nav/Router.java` giữ bản Java làm dự phòng và để đối chiếu:
+đổi cách tính thì sửa cả hai, job `core` trên Actions so 400 chuyến và báo lỗi nếu khác nhau.
 
 ### Mở rộng ra cả nước
 
@@ -134,8 +138,8 @@ Mở http://127.0.0.1:8088/ui. Kiểm tra tự động, khi API đang chạy:
 Ứng dụng mang sẵn bản đồ, tìm kiếm, đường đi và cảnh báo. Không có máy chủ, không xin quyền mạng.
 
 1. Mở mục [Releases](https://github.com/HongTrung213/hanoi-nav-starter/releases) trên GitHub, tải `HanoiNav-….apk`. Tệp `may-cu` chỉ dành cho máy 32-bit đời cũ.
-2. Chép vào điện thoại, mở tệp, cho phép cài từ nguồn này. Cần Android 8 trở lên và khoảng 1,2 GB trống.
-3. Lần mở đầu chép dữ liệu mất một lúc. Cho phép quyền vị trí chính xác.
+2. Chép vào điện thoại, mở tệp, cho phép cài từ nguồn này. Cần Android 8 trở lên và khoảng 700 MB trống lúc cài (cài xong chiếm khoảng 400 MB).
+3. Cho phép quyền vị trí chính xác.
 4. Giọng đọc tiếng Việt có sẵn trong ứng dụng, không cần cài gì thêm. Âm lượng theo nút âm lượng đa phương tiện.
 
 Giọng đọc: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0) và giọng Piper huấn luyện từ bộ VAIS-1000 (CC BY 4.0, phải ghi nguồn).

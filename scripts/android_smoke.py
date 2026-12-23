@@ -82,6 +82,20 @@ def tap(**kw: str) -> None:
     time.sleep(1.5)
 
 
+def write(text: str) -> None:
+    """Types into the search box. A busy emulator sometimes drops a key, so look and try again."""
+    for _ in range(4):
+        adb("shell", "input", "text", text.replace(" ", "%s"))
+        time.sleep(3)
+        got = find(rid="searchText").get("text", "")
+        if got == text:
+            return
+        print(f"typed {text!r}, got {got!r}")
+        adb("shell", "input", "keyevent", "KEYCODE_MOVE_END")
+        adb("shell", "input", "keyevent", *["DEL"] * (len(got) + 2))
+        time.sleep(1)
+
+
 def stop_driving() -> None:
     """The map moves all the time while driving and uiautomator cannot read it, so tap by position."""
     start = len(log())
@@ -181,7 +195,7 @@ time.sleep(1)
 
 # Floor plans: the picker appears near a mall and goes away again.
 tap(rid="searchText")
-adb("shell", "input", "text", "aeon%small%slong%sbien")
+write("aeon mall long bien")
 time.sleep(5)
 start = len(log())
 tap(text="AEON Mall Long Biên")
@@ -236,7 +250,7 @@ shot("2i_bus_back")
 tap(rid="tripFrom")
 time.sleep(2)
 shot("2j_pick_start")
-adb("shell", "input", "text", "royal%scity")
+write("royal city")
 time.sleep(5)
 start = len(log())
 tap(text="Royal City")
@@ -250,7 +264,7 @@ adb("shell", "input", "keyevent", "BACK")
 time.sleep(2)
 
 tap(rid="searchText")
-adb("shell", "input", "text", "sa%spa")
+write("sa pa")
 time.sleep(5)
 shot("2b_search_far")
 tap(text="Sa Pa")
@@ -264,7 +278,7 @@ for _ in range(3):  # route, place, search text
     adb("shell", "input", "keyevent", "BACK")
     time.sleep(1)
 tap(rid="searchText")
-adb("shell", "input", "text", "xuan%sthuy")
+write("xuan thuy")
 time.sleep(4)
 shot("3_search")
 tap(text="Xuân Thủy")

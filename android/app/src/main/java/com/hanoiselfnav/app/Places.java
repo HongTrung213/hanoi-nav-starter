@@ -84,7 +84,7 @@ final class Places {
                 if (!norm.contains(words[0])) continue;  // the name comes first, then the commune or province
                 double metres = Geo.distance(lat, lon, c.getDouble(7), c.getDouble(8));
                 double score = c.getDouble(6) - Math.min(metres / 60000, 0.4) - Math.min(metres / 1_000_000, 0.3)
-                        + (norm.equals(q) || (q.startsWith(norm + " ") && !c.isNull(9) && c.getString(9).contains(q.substring(norm.length() + 1))) ? 1.2 : padded.startsWith(" " + q + " ") ? 0.9 : padded.contains(" " + q + " ") ? 0.7 : norm.contains(q) ? 0.4 : 0);
+                        + (norm.equals(q) || (q.startsWith(norm + " ") && !c.isNull(9) && c.getString(9).contains(q.substring(norm.length() + 1))) ? 1.2 : padded.startsWith(" " + q + " ") ? 0.9 : norm.startsWith(q) ? 0.8 : padded.contains(" " + q + " ") ? 0.7 : norm.contains(q) ? 0.4 : 0);
                 for (String w : words) if (padded.contains(" " + w + " ")) score += 0.3 / words.length;
                 if (top.size() == limit * 4) {
                     if (score <= top.peek().score) continue;
