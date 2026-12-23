@@ -1072,7 +1072,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         return box;
     }
 
-    private static String fare(Transit.Trip t) { return t.fare > 0 ? String.format(Locale.ROOT, "%,d đ", t.fare).replace(',', '.') : "chưa rõ giá vé"; }
+    private static String fare(Transit.Trip t) { return t.fare > 0 ? String.format(Locale.ROOT, "%,d đ", t.fare).replace(',', '.') : "chưa rõ giá"; }
 
     private String steps(Transit.Trip t) {
         StringBuilder s = new StringBuilder();

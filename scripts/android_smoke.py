@@ -109,7 +109,8 @@ def fix(lat: float, lon: float, knots: float = 0) -> None:
     adb("emu", "geo", "fix", str(lon), str(lat), "10", "9", str(knots))
 
 
-adb("install", "-r", "-g", APK)
+adb("uninstall", APP, check=False)  # no saved home from the run before
+adb("install", "-g", APK)
 adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
 fix(21.0287, 105.8522)
 adb("logcat", "-c")
@@ -184,8 +185,11 @@ wait_log("vehicle moto_app", 10)
 find(text="Vùng phát thải thấp Hà Nội")
 tap(text="Đóng")
 shot("1f_zones_map")
-for _ in range(14):
-    adb("shell", "input", "swipe", "60", y, "600", y, "200")
+for _ in range(14):  # from the middle: a slow phone may take the start of a swipe for a tap, and the first button plans a trip
+    adb("shell", "input", "swipe", "300", y, "700", y, "200")
+    if any(n.get("text", "").endswith("Xăng") for n in nodes()):
+        break
+time.sleep(1)
 
 tap(text="Xăng")
 time.sleep(4)
@@ -235,7 +239,7 @@ def tap_mode(n: int) -> None:
 
 
 tap_mode(2)
-find(text="không phải đổi xe") if "bus 0" not in log()[start:] else None
+find(text="không đổi xe") if "bus 0" not in log()[start:] else None
 time.sleep(6)
 shot("2g_bus")
 tap(text="Chi tiết")
