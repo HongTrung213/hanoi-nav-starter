@@ -29,7 +29,7 @@ DATABASE_URL = os.getenv(
     "DATABASE_URL", "postgresql://nav:navpass@127.0.0.1:5432/hanoi_nav"
 )
 
-APP_VERSION = "0.14.0"
+APP_VERSION = "0.15.0"
 BASE_DIR = Path(__file__).resolve().parent.parent
 WEB_DIR = BASE_DIR / "web"
 
@@ -359,7 +359,8 @@ def _lane_guidance_for_maneuvers(edges: list[dict[str, Any]], maneuvers: list[di
 # kind number in nav_hazard: (name, icon, title, metres from the route line that still count)
 HAZARDS = {1: ("SIGNAL", "🚦", "Đèn giao thông", 11), 2: ("BUMP", "⚠️", "Gờ giảm tốc", 6), 3: ("RAIL", "🚆", "Giao đường sắt", 11),
            4: ("TOLL", "🎫", "Trạm thu phí", 15), 5: ("HEIGHT", "🚧", "Giới hạn chiều cao", 6), 6: ("CAMERA", "📷", "Camera phạt nguội", 40),
-           7: ("CAMERA", "📸", "Camera bắn tốc độ", 25), 8: ("SIGN", "⏱️", "Biển tốc độ tối đa", 11), 9: ("SIGN", "⛔", "", 11)}
+           7: ("CAMERA", "📸", "Camera bắn tốc độ", 25), 8: ("SIGN", "⏱️", "Biển tốc độ tối đa", 11), 9: ("SIGN", "⛔", "", 11),
+           10: ("CURVE", "↩️", "Khúc cua gấp", 11), 11: ("STEEP", "⛰️", "Dốc xuống dài", 11)}
 
 
 def _hazard_title(kind: int, value: int, note: str) -> str:
@@ -369,6 +370,10 @@ def _hazard_title(kind: int, value: int, note: str) -> str:
         return f"Giới hạn chiều cao {value / 10:g} m".replace(".", ",")
     if kind == 8:
         return f"Tốc độ tối đa {value}"
+    if kind == 10 and value > 1:
+        return f"{value} khúc cua gấp trong {note} km".replace(".0 ", " ").replace(".", ",")
+    if kind == 11:
+        return f"Dốc xuống {value}%, dài {note} km".replace(".0 ", " ").replace(".", ",")
     return note if kind == 9 else HAZARDS[kind][2]
 
 
@@ -380,12 +385,17 @@ def _event_rows(route_wkt: str, route_length_m: float, mode: str) -> list[dict[s
             return []  # scripts/build_offline_pack.py has not been run yet
         rows = conn.execute(
             """
-            WITH r AS (SELECT ST_GeomFromText(%s, 4326) AS geom)
-            SELECT h.id, h.kind, h.value, h.note, ST_X(h.geom) AS lon, ST_Y(h.geom) AS lat,
+            WITH r AS (SELECT ST_GeomFromText(%s, 4326) AS geom), x AS (
+            SELECT h.id, h.kind, h.value, h.note, h.bearing, ST_X(h.geom) AS lon, ST_Y(h.geom) AS lat,
                    ST_Distance(h.geom::geography, ST_ClosestPoint(r.geom, h.geom)::geography) AS off,
-                   ST_LineLocatePoint(r.geom, h.geom) AS f
+                   ST_LineLocatePoint(r.geom, h.geom) AS f, ST_Length(r.geom) AS len, r.geom AS route
             FROM nav_hazard h, r
-            WHERE ST_DWithin(h.geom, r.geom, 0.0005) AND NOT (h.kind = 6 AND h.value = 0) ORDER BY f, h.id
+            WHERE ST_DWithin(h.geom, r.geom, 0.0005) AND NOT (h.kind = 6 AND h.value = 0))
+            SELECT id, kind, value, note, lon, lat, off, f FROM x
+            WHERE bearing IS NULL  -- one-way warnings: compare with the direction of this trip there
+               OR cos(radians(bearing) - ST_Azimuth(ST_LineInterpolatePoint(route, greatest(0, f - 0.00014 / len)),
+                                                    ST_LineInterpolatePoint(route, least(1, f + 0.00014 / len)))) > 0.34
+            ORDER BY f, id
             """, (route_wkt,)).fetchall()
     out: list[dict[str, Any]] = []
     for r in rows:
@@ -864,8 +874,8 @@ def _nearest_road(lat: float, lon: float) -> dict[str, Any] | None:
       SELECT ST_SetSRID(ST_MakePoint(%s, %s), 4326) AS geom
     ), nearest AS (
       SELECT r.id, r.osm_way_id, r.name, r.highway, r.maxspeed_kmh, r.geom
-      FROM road_segment r, p
-      ORDER BY r.geom <-> p.geom
+      FROM road_segment r  -- the point must be written out here, or the spatial index is not used
+      ORDER BY r.geom <-> ST_SetSRID(ST_MakePoint(%s, %s), 4326)
       LIMIT 1
     )
     SELECT n.id, n.osm_way_id, n.name, n.highway, n.maxspeed_kmh,
@@ -875,7 +885,7 @@ def _nearest_road(lat: float, lon: float) -> dict[str, Any] | None:
     try:
         with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
             with conn.cursor() as cur:
-                cur.execute(sql, (lon, lat))
+                cur.execute(sql, (lon, lat, lon, lat))
                 row = cur.fetchone()
         if not row:
             return None

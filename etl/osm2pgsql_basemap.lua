@@ -61,6 +61,15 @@ local route_way = osm2pgsql.define_table({ name = 'route_way', schema = S,
         { column = 'colour', type = 'text' },
     } })
 
+-- Provinces (4) and communes (6), to tell apart places with the same name.
+local admin = osm2pgsql.define_table({ name = 'admin', schema = S,
+    ids = { type = 'any', id_column = 'osm_id', type_column = 'osm_type' },
+    columns = {
+        { column = 'name', type = 'text', not_null = true },
+        { column = 'level', type = 'int', not_null = true },
+        { column = 'geom', type = 'geometry', projection = 4326, not_null = true },
+    } })
+
 local POI_KEYS = { 'amenity', 'shop', 'tourism', 'leisure', 'healthcare', 'office',
                    'historic', 'railway', 'aeroway' }
 local SKIP = { bench = true, waste_basket = true, parking_space = true, yes = true, no = true }
@@ -188,6 +197,9 @@ end
 function osm2pgsql.process_relation(o)
     local t = o.tags
     if t.type == 'multipolygon' then do_area(t, o:as_multipolygon()) end
+    if t.type == 'boundary' and t.boundary == 'administrative' and t.name and (t.admin_level == '4' or t.admin_level == '6') then
+        admin:insert({ name = t.name, level = tonumber(t.admin_level), geom = o:as_multipolygon() })
+    end
     if t.type == 'route' and (t.route == 'bus' or t.route == 'subway' or t.route == 'light_rail') then
         for _, m in ipairs(o.members) do
             if m.type == 'w' and not m.role:find('platform') and not m.role:find('stop') then

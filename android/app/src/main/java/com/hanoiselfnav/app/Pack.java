@@ -18,7 +18,7 @@ import java.nio.charset.StandardCharsets;
 final class Pack {
     interface Progress { void at(int percent); }
 
-    private static final String[] FILES = {"hanoi.nav", "hanoi.mbtiles", "places.db", "style-light.json", "style-dark.json"};
+    private static final String[] FILES = {"hanoi.nav", "hanoi.mbtiles", "dem.mbtiles", "places.db", "style-light.json", "style-dark.json"};
 
     final RoadGraph graph;
     final Places places;

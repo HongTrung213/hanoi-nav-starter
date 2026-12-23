@@ -71,7 +71,8 @@ def main() -> None:
                 words.update(onset + s for s in spellings(rime, tone))
     url = os.environ.get("DATABASE_URL", "postgresql://nav:navpass@127.0.0.1:5432/hanoi_nav")
     with psycopg.connect(url) as conn:
-        names = [r[0] for r in conn.execute("SELECT DISTINCT name FROM road_segment WHERE name IS NOT NULL")]
+        names = [r[0] for r in conn.execute("SELECT DISTINCT name FROM road_segment WHERE name IS NOT NULL UNION "
+                                              "SELECT DISTINCT tags->>'destination' FROM road_segment WHERE tags ? 'destination'")]
     road_words = {w for n in names for w in re.findall(r"[^\W\d_]+", unicodedata.normalize("NFC", n).lower())}
     odd = road_words - words
     print(f"{len(words)} syllables, {len(odd)} other words in {len(names)} road names: {sorted(odd)[:40]}")

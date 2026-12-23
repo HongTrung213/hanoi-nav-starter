@@ -12,8 +12,11 @@ from pathlib import Path
 import requests
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from app.region import PBF as PBF_NAME  # noqa: E402
+
 OSM_DIR = ROOT / "data" / "osm"
-PBF = OSM_DIR / "hanoi-pilot.osm.pbf"
+PBF = OSM_DIR / PBF_NAME
 VAL_DIR = ROOT / "data" / "valhalla"
 TILES_DIR = VAL_DIR / "valhalla_tiles"
 CONFIG = VAL_DIR / "valhalla.json"
@@ -89,7 +92,7 @@ def generate_config() -> None:
 def build_graph(force: bool = False) -> None:
     if not PBF.exists():
         raise FileNotFoundError(
-            f"Missing {PBF}. Run RUN_OSM_AUTO.bat first; do not download Vietnam again if hanoi-pilot.osm.pbf already exists."
+            f"Missing {PBF}. Run scripts\\RUN_NORTH.bat first."
         )
 
     VAL_DIR.mkdir(parents=True, exist_ok=True)
@@ -114,14 +117,14 @@ def build_graph(force: bool = False) -> None:
     docker_tool(["sh", "-lc", "valhalla_build_timezones > /custom_files/timezones.sqlite"])
 
     print("[STEP] Build admin database ...", flush=True)
-    docker_tool(["valhalla_build_admins", "-c", "/custom_files/valhalla.json", "/osm/hanoi-pilot.osm.pbf"])
+    docker_tool(["valhalla_build_admins", "-c", "/custom_files/valhalla.json", f"/osm/{PBF_NAME}"])
 
-    print("[STEP] Build routing tiles from hanoi-pilot.osm.pbf ...", flush=True)
+    print(f"[STEP] Build routing tiles from {PBF_NAME} ...", flush=True)
     # Build inside the container and copy out one finished file: many threads writing tiles
     # straight to a Windows folder left cut-off tiles.
     docker_tool(["sh", "-ec",
                  "sed 's#/custom_files/valhalla_tiles#/tmp/valhalla_tiles#g' /custom_files/valhalla.json > /tmp/v.json; "
-                 "valhalla_build_tiles -c /tmp/v.json /osm/hanoi-pilot.osm.pbf; "
+                 "valhalla_build_tiles -c /tmp/v.json /osm/" + PBF_NAME + "; "
                  "valhalla_build_extract -c /tmp/v.json -v; "
                  "cp /tmp/valhalla_tiles.tar /custom_files/valhalla_tiles.tar"])
 
@@ -195,7 +198,7 @@ def main() -> int:
     print("=" * 60)
     print("Hanoi Valhalla Auto v0.6")
     print("- own stack: OSM + Valhalla")
-    print("- reuses data/osm/hanoi-pilot.osm.pbf")
+    print("- reuses data/osm/north.osm.pbf")
     print("- NO Vietnam download")
     print("- pinned Valhalla 3.8.3")
     print("=" * 60, flush=True)

@@ -1,6 +1,6 @@
 {
-  "name": "Bản đồ Hà Nội",
-  "short_name": "Hà Nội",
+  "name": "Bản đồ miền Bắc",
+  "short_name": "Miền Bắc",
   "lang": "vi",
   "start_url": "/ui",
   "scope": "/",

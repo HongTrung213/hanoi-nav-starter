@@ -34,6 +34,14 @@ def road_class(tags: dict[str, str]) -> str | None:
     return c if c in CLASSES else None
 
 
+def guide_name(tags: dict[str, str]) -> str:
+    """What to call the road when turning into it. A slip road is known by where its sign points."""
+    if tags.get("highway", "").endswith("_link") and tags.get("destination"):
+        return "hướng " + ", ".join(x.strip() for x in tags["destination"].split(";")[:2])
+    name = tags.get("name") or tags.get("ref") or ""
+    return "hướng " + name[3:] if name.startswith("Đi ") else name  # "Đi Quốc lộ 10" on a slip road
+
+
 def oneway(tags: dict[str, str]) -> int:
     v = tags.get("oneway", "").lower()
     if v in ("yes", "1", "true"):

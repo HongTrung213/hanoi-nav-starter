@@ -1,6 +1,6 @@
-# Bản đồ và dẫn đường Hà Nội
+# Bản đồ và dẫn đường miền Bắc
 
-Bản đồ 3D, tìm kiếm, dẫn đường theo làn và cảnh báo camera, biển báo cho Hà Nội.
+Bản đồ 3D, tìm kiếm, dẫn đường theo làn và cảnh báo camera, biển báo và đường đèo cho 25 tỉnh thành miền Bắc.
 Web chạy với máy chủ của dự án. Android chạy ngay trên điện thoại, không cần mạng.
 
 - Chạy: `scripts\RUN_NAV_API.bat`, rồi mở http://127.0.0.1:8088/ui

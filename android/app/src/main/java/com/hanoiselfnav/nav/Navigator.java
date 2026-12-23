@@ -31,6 +31,7 @@ public final class Navigator {
     private double progress;
     private int offCount, overCount;
     private long lastOverspeed = Long.MIN_VALUE / 2;
+    private long lastCurve = Long.MIN_VALUE / 2;
     private int lastPosted = -1;
     private long lastTime = -1;
     /** Cameras that open a run of nearby ones, with how many follow and how far the run goes. */
@@ -136,10 +137,13 @@ public final class Navigator {
                 double[] run = runs.get(h);
                 if (run != null) s.say.add("Đoạn " + spokenDistance(run[1]) + " sắp tới " + (run[2] > 0 ? "có " : "có thể có ") + (int) run[0] + " điểm camera phạt nguội");
                 else if (insideRun.contains(h)) s.beep = true;
-                else s.say.add(h.speech(d));
+                else if (h.kind != Hazard.CURVE || now - lastCurve > (h.value > 1 ? 40_000 : 60_000)) s.say.add(h.speech(d));
+                if (h.kind == Hazard.CURVE) lastCurve = now;  // one reminder a minute is enough on a pass
             }
         }
-        if (s.limitPosted && s.limit != lastPosted) {
+        // A piece of road shorter than this has a different number too often by mistake.
+        Route.Stretch soon = route.stretchAt(Math.min(route.length, s.progress + 120));
+        if (s.limitPosted && s.limit != lastPosted && soon.limit == s.limit) {
             if (lastPosted > 0) s.say.add("Tốc độ tối đa " + s.limit);
             lastPosted = s.limit;
         }

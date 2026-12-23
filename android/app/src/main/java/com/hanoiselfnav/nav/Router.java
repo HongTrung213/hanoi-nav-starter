@@ -9,6 +9,9 @@ public final class Router {
     // Order of CLASSES in app/roads.py. Average door-to-door km/h, not limits.
     private static final int[] KMH_MOTO = {30, 38, 32, 29, 26, 22, 18, 14, 13, 10, 8, 5, 5, 3, 10, 30, 30, 26, 25, 22, 15, 7};
     private static final int[] KMH_CAR = {80, 42, 31, 27, 23, 19, 14, 11, 10, 8, 5, 5, 5, 3, 5, 45, 33, 26, 23, 20, 12, 7};
+    // The same outside towns, for motorway to residential.
+    private static final int[] OPEN_MOTO = {30, 45, 41, 38, 33, 27, 20};
+    private static final int[] OPEN_CAR = {84, 51, 46, 40, 34, 25, 17};
     private static final String[] TURN_TEXT = {"", "Đi thẳng", "Chếch sang trái", "Rẽ trái", "Chếch sang phải", "Rẽ phải", "Quay đầu", "", ""};
 
     private final RoadGraph g;
@@ -39,8 +42,12 @@ public final class Router {
         double v = mode == RoadGraph.FOOT ? 4.8 : mode == RoadGraph.BIKE ? (cls == 11 || cls == 13 ? 4 : cls == RoadGraph.FERRY ? 7 : 13)
                 : mode == RoadGraph.MOTO ? KMH_MOTO[cls] : KMH_CAR[cls];
         if (mode == RoadGraph.CAR || mode == RoadGraph.MOTO) {
-            if (g.limitPosted(e, mode)) v = Math.min(v, g.limit(e, mode) * 0.8);
             int f = g.flags(e);
+            if (cls < OPEN_CAR.length && !g.town(e)) {
+                v = Math.max(v, mode == RoadGraph.MOTO ? OPEN_MOTO[cls] : OPEN_CAR[cls]);
+                if ((f & RoadGraph.F_WINDING) != 0) v = Math.min(v, 29);
+            }
+            if (g.limitPosted(e, mode)) v = Math.min(v, g.limit(e, mode) * 0.8);
             if ((f & RoadGraph.F_ALLEY) != 0) v *= mode == RoadGraph.CAR ? 0.45 : 0.8;  // ngõ: narrow, often blocked for cars
         }
         return v / 3.6;
@@ -54,7 +61,7 @@ public final class Router {
     }
 
     private static double vmax(int mode) {
-        return (mode == RoadGraph.FOOT ? 4.8 : mode == RoadGraph.BIKE ? 13 : mode == RoadGraph.MOTO ? 38 : 80) / 3.6;
+        return (mode == RoadGraph.FOOT ? 4.8 : mode == RoadGraph.BIKE ? 13 : mode == RoadGraph.MOTO ? 48 : 85) / 3.6;
     }
 
     /** Heading over the last (or first) metres of an edge, ignoring tiny kinks at the junction. */
@@ -80,11 +87,26 @@ public final class Router {
         return t < -40 ? 8 : t > 40 ? 3 : 0;
     }
 
+    /** Past these distances from both ends a trip stays on through roads. Without this a 300 km trip would search every village lane. */
+    private static final double LOCAL_M = 15000, MINOR_M = 40000;
+
+    private boolean tooSmall(int e, double aLat, double aLon, double bLat, double bLon) {
+        int cls = g.roadClass(e);
+        if (cls < 5 || cls >= 15) return false;
+        double far = cls == 5 ? MINOR_M : LOCAL_M, lat = g.nodeLat(g.head(e)), lon = g.nodeLon(g.head(e));
+        return Geo.distance(lat, lon, aLat, aLon) > far && Geo.distance(lat, lon, bLat, bLon) > far;
+    }
+
     /**
      * @param heading direction of travel in degrees, or NaN. Keeps a moving vehicle from being told to turn round.
      * @return null when no road connects the two points for this vehicle
      */
     public Route route(double fromLat, double fromLon, double heading, double toLat, double toLon, int mode) {
+        Route r = search(fromLat, fromLon, heading, toLat, toLon, mode, true);
+        return r != null || Geo.distance(fromLat, fromLon, toLat, toLon) < LOCAL_M ? r : search(fromLat, fromLon, heading, toLat, toLon, mode, false);
+    }
+
+    private Route search(double fromLat, double fromLon, double heading, double toLat, double toLon, int mode, boolean throughRoads) {
         RoadGraph.Snap a = g.snap(fromLat, fromLon, heading, mode), b = g.snap(toLat, toLon, Double.NaN, mode);
         if (a == null || b == null) return null;
         round++;
@@ -119,6 +141,7 @@ public final class Router {
                 int n = g.out(i);
                 if (n == (e ^ 1) || !g.allows(n, mode) || (g.banned(e, n) & mode) != 0) continue;
                 moved = true;
+                if (throughRoads && tooSmall(n, a.lat, a.lon, tLat, tLon)) continue;
                 double base = c + turnSeconds(e, n, mode);
                 if (n >> 1 == b.seg) {
                     double part = ((n & 1) == 0 ? tB : lenB - tB) / lenB;
@@ -247,12 +270,12 @@ public final class Router {
         if (d > 0.05) pts.add(new double[]{lat, lon, p[2] + d});
     }
 
-    private static String onto(String name) { return name.isEmpty() ? "" : " vào " + name; }
+    private static String onto(String name) { return name.isEmpty() ? "" : name.startsWith("hướng ") ? " " + name : " vào " + name; }
 
     private void maneuvers(Route r, int[] edges, double[] start, int mode) {
         String first = "";
         for (int i = 0; i < edges.length && first.isEmpty() && start[i] < 300; i++) first = g.name(edges[i]);
-        r.maneuvers.add(new Route.Maneuver(Route.Turn.START, 0, first.isEmpty() ? "Bắt đầu đi" : "Bắt đầu trên " + first));
+        r.maneuvers.add(new Route.Maneuver(Route.Turn.START, 0, first.isEmpty() ? "Bắt đầu đi" : (first.startsWith("hướng ") ? "Bắt đầu đi " : "Bắt đầu trên ") + first));
         for (int i = 1; i < edges.length; i++) {
             int in = edges[i - 1], out = edges[i];
             if ((g.flags(out) & RoadGraph.F_ROUNDABOUT) != 0 && (g.flags(in) & RoadGraph.F_ROUNDABOUT) == 0) {
@@ -282,11 +305,15 @@ public final class Router {
             double angle = turnAngle(in, out);
             int choices = 0;
             boolean branchLeft = false, branchRight = false;
+            boolean follows = g.nameId(in) == g.nameId(out) && g.roadClass(in) == g.roadClass(out) && g.roadClass(out) <= 4;
             for (int j = g.outStart(g.tail(out)); j < g.outEnd(g.tail(out)); j++) {
                 int o = g.out(j);
                 if (o == (in ^ 1) || o == out || !g.allows(o, mode)) continue;
                 choices++;
                 double t = turnAngle(in, o);
+                // A bend in the main road with a lane beside it needs no words. A road of similar rank ahead does.
+                if (g.roadClass(o) <= g.roadClass(out) || g.nameId(o) == g.nameId(out) && !g.name(o).isEmpty()
+                        || (g.roadClass(o) <= 5 && Math.abs(t) < Math.abs(angle) - 20)) follows = false;
                 if (Math.abs(t) < 50 && g.roadClass(o) != 8) {
                     if (t < angle) branchLeft = true; else branchRight = true;
                 }
@@ -304,7 +331,7 @@ public final class Router {
                 j = i;
                 total = angle;
             }
-            if (choices == 0 && Math.abs(total) < 150) continue;  // a bend, not a junction
+            if ((choices == 0 || (follows && j == i)) && Math.abs(total) < 150) continue;  // a bend, not a junction
             String name = nameAfter(edges, start, j);
             Route.Turn turn;
             String text, kind = "through";
@@ -389,21 +416,28 @@ public final class Router {
     }
 
     private void hazards(Route r, int[] edges, double[] start, int mode) {
-        double s = 90, n = -90, w = 180, e = -180;
-        for (int i = 0; i < r.lat.length; i++) {
-            s = Math.min(s, r.lat[i]);
-            n = Math.max(n, r.lat[i]);
-            w = Math.min(w, r.lon[i]);
-            e = Math.max(e, r.lon[i]);
+        // The line in pieces with a box around each, so a long trip only measures warnings that are near it.
+        int parts = (r.lat.length - 2) / PART + 1;
+        double[][] box = new double[parts][];
+        for (int p = 0; p < parts; p++) {
+            double[] b = {90, 180, -90, -180};
+            for (int i = p * PART; i <= Math.min(r.lat.length - 1, (p + 1) * PART); i++) {
+                b[0] = Math.min(b[0], r.lat[i] - 0.0005);
+                b[1] = Math.min(b[1], r.lon[i] - 0.0005);
+                b[2] = Math.max(b[2], r.lat[i] + 0.0005);
+                b[3] = Math.max(b[3], r.lon[i] + 0.0005);
+            }
+            box[p] = b;
         }
         List<Hazard> found = new ArrayList<>();
-        double pad = 0.0005;
         for (int i = 0; i < g.hazardCount; i++) {
-            double la = g.hazardLat(i), lo = g.hazardLon(i);
-            if (la < s - pad || la > n + pad || lo < w - pad || lo > e + pad) continue;
-            place(r, new Hazard(g.hazardKind(i), g.hazardValue(i), g.hazardNote(i), la, lo), found);
+            double[] at = near(r, box, g.hazardLat(i), g.hazardLon(i));
+            if (at != null) place(r, g.hazard(i), at, found);
         }
-        for (Hazard h : extra) place(r, new Hazard(h.kind, h.value, h.note, h.lat, h.lon), found);
+        for (Hazard h : extra) {
+            double[] at = near(r, box, h.lat, h.lon);
+            if (at != null) place(r, new Hazard(h.kind, h.value, h.note, h.lat, h.lon), at, found);
+        }
         int clearance = mode == RoadGraph.CAR ? 35 : 22;
         for (int i = 0; i < edges.length; i++) {
             int h = g.maxHeight(edges[i]);
@@ -425,8 +459,25 @@ public final class Router {
         }
     }
 
-    private static void place(Route r, Hazard h, List<Hazard> out) {
-        double[] p = r.project(h.lat, h.lon, 0, r.length);
+    private static final int PART = 48;
+
+    private static double[] near(Route r, double[][] box, double lat, double lon) {
+        double[] best = null;
+        for (int p = 0; p < box.length; p++) {
+            double[] b = box[p];
+            if (lat < b[0] || lon < b[1] || lat > b[2] || lon > b[3]) continue;
+            double[] at = r.projectPart(lat, lon, p * PART, Math.min(r.lat.length - 1, (p + 1) * PART));
+            if (best == null || at[1] < best[1]) best = at;
+        }
+        return best;
+    }
+
+    private static void place(Route r, Hazard h, double[] p, List<Hazard> out) {
+        if (h.bearing >= 0) {  // meant for one direction: compare with the direction of this trip there
+            double[] a = r.pointAt(Math.max(0, p[0] - 15)), b = r.pointAt(Math.min(r.length, p[0] + 15));
+            double way = Geo.distance(a[0], a[1], b[0], b[1]) < 5 ? b[2] : Geo.bearing(a[0], a[1], b[0], b[1]);
+            if (Math.abs(Geo.turn(h.bearing, way)) > 70) return;
+        }
         if (p[1] > h.reach() || ((h.kind == Hazard.HEIGHT) && h.value > (r.mode == RoadGraph.CAR ? 35 : 22))) return;
         h.at = p[0];
         out.add(h);

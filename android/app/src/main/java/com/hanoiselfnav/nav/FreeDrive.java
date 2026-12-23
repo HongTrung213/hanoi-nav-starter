@@ -22,6 +22,7 @@ public final class FreeDrive {
     private final Map<Hazard, Long> said = new HashMap<>();
     private double heading = Double.NaN;
     private int lastPosted = -1, overCount;
+    private long lastCurve = Long.MIN_VALUE / 2;
     private long lastOverspeed = Long.MIN_VALUE / 2;
 
     public FreeDrive(RoadGraph graph, List<Hazard> reports, int mode) {
@@ -53,13 +54,15 @@ public final class FreeDrive {
                 double forward = d * Math.cos(off), aside = Math.abs(d * Math.sin(off));
                 // Roads bend, so allow more to the side further ahead.
                 if (forward < 0 || forward > 400 || aside > 12 + (h.kind == Hazard.CAMERA ? 25 : 0) + forward * 0.12) continue;
+                if (h.bearing >= 0 && Math.abs(Geo.turn(heading, h.bearing)) > 70) continue;
                 Hazard x = new Hazard(h.kind, h.value, h.note, h.lat, h.lon);
                 x.at = d;
                 s.ahead.add(x);
                 Long before = said.get(h);
                 if (h.spoken() && d <= h.lead(speedKmh) && (before == null || timeMs - before > 180_000)) {
                     said.put(h, timeMs);
-                    s.say.add(h.speech(d));
+                    if (h.kind != Hazard.CURVE || timeMs - lastCurve > (h.value > 1 ? 40_000 : 60_000)) s.say.add(h.speech(d));
+                    if (h.kind == Hazard.CURVE) lastCurve = timeMs;
                 }
             }
             s.ahead.sort((a, b) -> Double.compare(a.at, b.at));

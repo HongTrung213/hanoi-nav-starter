@@ -21,17 +21,22 @@ CREATE TABLE basemap.search_place (
   detail text,
   info jsonb,
   norm text NOT NULL,
+  area text NOT NULL DEFAULT '',  -- commune and province without accents, to narrow a search
   weight real NOT NULL,
   geom geometry(Point,4326) NOT NULL
 );
+
+-- "Phường Sa Pa" is found by typing "sa pa".
+CREATE OR REPLACE FUNCTION basemap.place_norm(t text) RETURNS text LANGUAGE sql IMMUTABLE AS
+$$ SELECT regexp_replace(basemap.norm(t), '^(phuong|xa|thi tran|thi xa|thanh pho|tinh|quan|huyen|dac khu) (?=.)', '') $$;
 
 INSERT INTO basemap.search_place(kind,class,name,detail,info,norm,weight,geom)
 SELECT kind, class,
        COALESCE(name, housenumber || ' ' || street),
        NULLIF(concat_ws(', ', CASE WHEN name IS NOT NULL THEN NULLIF(concat_ws(' ', housenumber, street), '') END, district), ''),
        info,
-       basemap.norm(concat_ws(' ', name, housenumber, street, alt)),
-       CASE WHEN kind = 'place' THEN 0.2 WHEN class IN ('lake','attraction','museum','hospital','university','station','aerodrome') THEN 0.25
+       CASE WHEN kind = 'place' THEN basemap.place_norm(concat_ws(' ', name, alt)) ELSE basemap.norm(concat_ws(' ', name, housenumber, street, alt)) END,
+       CASE WHEN kind = 'place' THEN CASE class WHEN 'city' THEN 0.6 WHEN 'town' THEN 0.35 ELSE 0.2 END WHEN class IN ('lake','attraction','museum','hospital','university','station','aerodrome') THEN 0.25
             WHEN kind = 'poi' THEN 0.1 ELSE 0 END,
        ST_Transform(geom, 4326)
 FROM basemap.poi;
@@ -52,7 +57,28 @@ INSERT INTO basemap.search_place(kind,class,name,detail,norm,weight,geom)
 SELECT 'bus_stop', 'bus_stop', name, street, basemap.norm(name), 0, geom
 FROM transit_stop WHERE COALESCE(name,'') <> '';
 
+-- Well-known towns (seed/towns.csv): since the 2025 mergers the map has no point for many of them.
+INSERT INTO basemap.search_place(kind,class,name,detail,norm,weight,geom)
+SELECT 'place', 'city', name, CASE WHEN province LIKE '% cũ' THEN 'Tỉnh ' || province END, basemap.norm(name), 0.9, ST_SetSRID(ST_MakePoint(lon, lat), 4326) FROM basemap.town;
+
+INSERT INTO basemap.search_place(kind,class,name,norm,weight,geom)
+SELECT 'place', 'commune', a.name, basemap.place_norm(a.name), 0.2, ST_PointOnSurface(a.geom) FROM basemap.admin a
+WHERE a.level = 6 AND NOT EXISTS (SELECT 1 FROM basemap.search_place s WHERE s.kind = 'place' AND s.norm = basemap.place_norm(a.name) AND ST_Intersects(s.geom, a.geom));
+
 DELETE FROM basemap.search_place WHERE norm = '';
+
+-- "Trần Phú" exists in every town: add the commune and province to what is shown and searched.
+DROP TABLE IF EXISTS basemap.admin_part;
+CREATE TABLE basemap.admin_part AS SELECT level, name, ST_Subdivide(ST_MakeValid(geom), 128) AS geom FROM basemap.admin;
+CREATE INDEX ON basemap.admin_part USING gist (geom);
+ANALYZE basemap.admin_part;
+UPDATE basemap.search_place s
+SET detail = NULLIF(concat_ws(', ', s.detail, CASE WHEN s.name <> a.commune THEN a.commune END, CASE WHEN s.name <> a.province THEN a.province END), ''),
+    area = basemap.norm(concat_ws(' ', a.commune, a.province))
+FROM (SELECT p.id, min(x.name) FILTER (WHERE x.level = 6) AS commune, min(x.name) FILTER (WHERE x.level = 4) AS province
+      FROM basemap.search_place p JOIN basemap.admin_part x ON ST_Intersects(x.geom, p.geom) GROUP BY p.id) a
+WHERE a.id = s.id;
+
 CREATE INDEX ON basemap.search_place USING gin (norm gin_trgm_ops);
 CREATE INDEX ON basemap.search_place USING gist (geom);
 CREATE INDEX ON basemap.search_place (class);

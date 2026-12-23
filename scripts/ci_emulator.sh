@@ -10,7 +10,7 @@ export PATH="$ANDROID_HOME/platform-tools:$PATH"
 echo no | "$TOOLS/avdmanager" create avd --force -n phone -k "$IMAGE" -d pixel_6
 C="$ANDROID_AVD_HOME/phone.avd/config.ini"
 sed -i '/^disk.dataPartition.size/d;/^hw.ramSize/d' "$C"
-printf 'disk.dataPartition.size=3072M\nhw.ramSize=3072\n' >> "$C"
+printf 'disk.dataPartition.size=6144M\nhw.ramSize=3072\n' >> "$C"
 nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
 for _ in $(seq 1 120); do
   if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then

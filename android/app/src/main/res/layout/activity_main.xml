@@ -176,7 +176,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="50dp"
                         android:background="@drawable/field"
-                        android:hint="Tìm đường, địa điểm ở Hà Nội"
+                        android:hint="Tìm đường, địa điểm miền Bắc"
                         android:imeOptions="actionSearch"
                         android:importantForAutofill="no"
                         android:inputType="text"
@@ -358,7 +358,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="Đang chuẩn bị bản đồ Hà Nội…"
+            android:text="Đang chuẩn bị bản đồ miền Bắc…"
             android:textColor="@color/ink"
             android:textSize="18sp" />
 

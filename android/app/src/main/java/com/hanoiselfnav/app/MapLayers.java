@@ -34,7 +34,7 @@ final class MapLayers {
 
     MapLayers(Style style, float density) {
         for (GeoJsonSource s : new GeoJsonSource[]{route, hazards, pins, me}) style.addSource(s);
-        for (int kind = Hazard.SIGNAL; kind <= Hazard.SIGN; kind++) {
+        for (int kind = Hazard.SIGNAL; kind <= Hazard.STEEP; kind++) {
             Hazard h = new Hazard(kind, 2, "Cấm", 0, 0);
             style.addImage("hz" + kind, badge(h.icon(), kind == Hazard.CAMERA || kind == Hazard.SPEED_CAMERA ? 0xFFD92D20 : 0xFFE09B00, density));
         }
@@ -91,7 +91,7 @@ final class MapLayers {
             JsonObject p = new JsonObject();
             p.addProperty("icon", h.kind == Hazard.CAMERA && h.value < 2 ? "maybe" : "hz" + h.kind);
             p.addProperty("camera", camera);
-            p.addProperty("title", h.title() + (h.note.isEmpty() || h.kind == Hazard.SIGN ? "" : ": " + h.note));
+            p.addProperty("title", h.title() + (h.note.isEmpty() || h.kind >= Hazard.SIGN ? "" : ": " + h.note));
             out.add(Feature.fromGeometry(Point.fromLngLat(h.lon, h.lat), p));
         }
         hazards.setGeoJson(FeatureCollection.fromFeatures(out));

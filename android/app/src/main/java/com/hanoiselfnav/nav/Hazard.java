@@ -3,15 +3,20 @@ package com.hanoiselfnav.nav;
 /** Something ahead worth a warning. Kind numbers match scripts/build_offline_pack.py. */
 public final class Hazard {
     public static final int SIGNAL = 1, BUMP = 2, RAIL = 3, TOLL = 4, HEIGHT = 5, CAMERA = 6, SPEED_CAMERA = 7,
-            SIGN_SPEED = 8, SIGN = 9;
+            SIGN_SPEED = 8, SIGN = 9, CURVE = 10, STEEP = 11;
 
     public final int kind, value;
     public final String note;
     public final double lat, lon;
+    /** Only for traffic that comes in this direction (degrees), or -1 for everyone. */
+    public final int bearing;
     /** Metres from the start of the route. */
     public double at;
 
-    public Hazard(int kind, int value, String note, double lat, double lon) {
+    public Hazard(int kind, int value, String note, double lat, double lon) { this(kind, value, note, lat, lon, -1); }
+
+    public Hazard(int kind, int value, String note, double lat, double lon, int bearing) {
+        this.bearing = bearing;
         this.kind = kind;
         this.value = value;
         this.note = note;
@@ -24,7 +29,7 @@ public final class Hazard {
 
     /** Warn this many metres ahead at the given speed. */
     public double lead(double kmh) {
-        double base = kind == CAMERA || kind == SPEED_CAMERA ? 200 : kind == BUMP ? 60 : kind == TOLL ? 400 : 120;
+        double base = kind == CAMERA || kind == SPEED_CAMERA ? 200 : kind == BUMP ? 60 : kind == TOLL ? 400 : kind == STEEP ? 250 : kind == CURVE ? 150 : 120;
         return Math.max(base, kmh / 3.6 * (kind == BUMP ? 6 : 10));
     }
 
@@ -40,6 +45,8 @@ public final class Hazard {
             case CAMERA: return value >= 2 ? "Camera phạt nguội" : "Có thể có camera";
             case SPEED_CAMERA: return "Camera bắn tốc độ";
             case SIGN_SPEED: return "Tốc độ tối đa " + value;
+            case CURVE: return value > 1 ? value + " khúc cua gấp trong " + km() : "Khúc cua gấp";
+            case STEEP: return "Dốc xuống " + value + "%, dài " + km();
             default: return note;
         }
     }
@@ -55,9 +62,15 @@ public final class Hazard {
             case CAMERA: return "📷";
             case SPEED_CAMERA: return "📸";
             case SIGN_SPEED: return "⏱️";
+            case CURVE: return "↩️";
+            case STEEP: return "⛰️";
             default: return note.startsWith("Cấm") ? "⛔" : "⚠️";
         }
     }
+
+    /** Mountain warnings keep their length in the note, in kilometres. */
+    private String km() { return note.replace(".0", "").replace('.', ',') + " km"; }
+    private String spokenKm() { return Navigator.spokenDistance(Double.parseDouble(note) * 1000); }
 
     public String speech(double metres) {
         String where = "Phía trước " + Navigator.spokenDistance(metres) + ", ";
@@ -66,6 +79,8 @@ public final class Hazard {
             case SPEED_CAMERA: return where + "có camera bắn tốc độ" + (value > 0 ? ", tối đa " + value : "");
             case RAIL: return where + "giao cắt đường sắt, chú ý quan sát";
             case BUMP: return "Sắp có gờ giảm tốc";
+            case CURVE: return value > 1 ? "Đoạn " + spokenKm() + " sắp tới có nhiều khúc cua gấp, đi chậm" : where + "khúc cua gấp";
+            case STEEP: return where + "dốc xuống dài " + spokenKm() + ", về số thấp";
             default: return where + title().toLowerCase(java.util.Locale.ROOT);
         }
     }

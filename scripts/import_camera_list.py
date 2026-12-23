@@ -52,14 +52,26 @@ def main() -> None:
         out += f"[{name}]\n" + "".join("; ".join(items[i:i + 20]) + "\n" for i in range(0, len(items), 20))
         print(name, len(items))
     SEED.write_text(out, encoding="utf-8", newline="\n")
-    # Points with GPS coordinates: places where a police notice recorded speeding.
-    cams = json.loads((src / "du_lieu" / "ha-noi" / "camera.json").read_text(encoding="utf-8"))["camera"]
-    pts = [c for c in cams if c["loai"] == "toc_do" and all(s["ten"] != "osm" for s in c["nguon"]) and c["trang_thai"] == "hoat_dong"]
+    # Points with a position: junctions the police named outside Hanoi, and places where a notice recorded speeding.
+    rows = []
+    for folder in sorted((src / "du_lieu").iterdir()):
+        if not (folder / "camera.json").exists():
+            continue
+        for c in json.loads((folder / "camera.json").read_text(encoding="utf-8"))["camera"]:
+            names = {s["ten"] for s in c["nguon"]}
+            if c["trang_thai"] != "hoat_dong" or names == {"osm"}:
+                continue
+            speed, police = c["loai"] == "toc_do", "cong_an" in names and c.get("tin_cay") == "cao"
+            if folder.name == "ha-noi" and not speed:
+                continue  # the junction list above already has these
+            note = c["nguon"][0].get("ghi_chu") or "" if police else ""
+            rows.append([c["lat"], c["lon"], "speed" if speed else "junction", 0 if speed else 2 if police else 1, note,
+                         ("danh sách công an" if police else "kiemtraphatnguoi.com") + " qua muoi-data"])
     with open(ROOT / "seed" / "cameras_gps.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(["lat", "lon", "kind", "source"])
-        w.writerows([c["lat"], c["lon"], "speed", "kiemtraphatnguoi.com qua muoi-data"] for c in pts)
-    print("speed points", len(pts))
+        w.writerow(["lat", "lon", "kind", "value", "note", "source"])
+        w.writerows(rows)
+    print("points with a position", len(rows))
 
 
 main()

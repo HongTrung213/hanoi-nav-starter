@@ -111,7 +111,7 @@ def extract_hanoi(bbox: tuple[float,float,float,float]) -> None:
         raise RuntimeError('OSM extract was not created correctly.')
 
 
-def import_osm2pgsql() -> None:
+def import_osm2pgsql(pbf: str = PBF_HANOI.name) -> None:
     root_abs = str(ROOT.resolve())
     run(['docker', 'pull', 'iboates/osm2pgsql:latest'])
     run([
@@ -120,9 +120,9 @@ def import_osm2pgsql() -> None:
         'iboates/osm2pgsql:latest',
         '-O','flex',
         '-S','/work/etl/osm2pgsql_hanoi.lua',
-        '--create',
+        '--create', '--slim', '--drop', '--cache=2000',
         '-d','postgresql://nav:navpass@host.docker.internal:5432/hanoi_nav',
-        '/work/data/osm/hanoi-pilot.osm.pbf'
+        f'/work/data/osm/{pbf}'
     ])
 
 

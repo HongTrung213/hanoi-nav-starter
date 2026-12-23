@@ -26,10 +26,11 @@ def check_api() -> None:
     h = requests.get(f"{BASE}/health", timeout=10).json()
     check("health", h["ok"], h["version"])
     for q, want in {"ho guom": "Hồ Hoàn Kiếm", "nguyen trai": "Đường Nguyễn Trãi",
-                    "bến xe mỹ đình": "Bến xe Mỹ Đình", "Pho Bach Mai": "Phố Bạch Mai"}.items():
+                    "bến xe mỹ đình": "Bến xe Mỹ Đình", "Pho Bach Mai": "Phố Bạch Mai",
+                    "sa pa": "Sa Pa", "ha long": "Hạ Long", "viet tri": "Việt Trì", "le hong phong hai phong": "Đường Lê Hồng Phong"}.items():
         got = requests.get(f"{BASE}/api/search", params={"q": q}, timeout=10).json()["results"]
         check(f"search '{q}'", bool(got) and got[0]["name"] == want, got[0]["name"] if got else None)
-    for tile, code in {"15/26020/14428": 200, "9/406/225": 200, "3/1/1": 404}.items():
+    for tile, code in {"14/13010/7214": 200, "9/406/225": 200, "5/25/14": 200, "3/1/1": 404, "15/26020/14428": 404}.items():
         check(f"tile {tile}", requests.get(f"{BASE}/tiles/{tile}.pbf", timeout=30).status_code == code)
     near = requests.get(f"{BASE}/api/category", params={"types": "fuel", "lat": 21.03, "lon": 105.85}, timeout=10).json()["results"]
     check("category fuel, closest first", len(near) > 5 and near[0]["distance_m"] <= near[-1]["distance_m"], near[0]["distance_m"])
@@ -40,6 +41,11 @@ def check_api() -> None:
     check("route has cameras, signals and lanes", {"CAMERA", "SIGNAL"} <= kinds and bool(trip["lane_guidance"]),
           f"{sorted(kinds)}, {len(trip['lane_guidance'])} lane advices: {sorted({g['text'] for g in trip['lane_guidance']})}")
     check("every stretch has a limit", all(z["maxspeed_kmh"] or z["default_kmh"] for z in trip["speed_profile"]), f"posted on {trip['coverage']['speed_limit_percent']}%")
+    trip = requests.post(f"{BASE}/api/navigation/route", timeout=60, json={
+        "origin": {"lat": 22.336, "lon": 103.844}, "destination": {"lat": 22.386, "lon": 103.46}, "mode": "car"}).json()
+    kinds = [e["kind"] for e in trip["events"]]
+    check("mountain trip Sa Pa - Lai Châu warns of bends and long descents", {"CURVE", "STEEP"} <= set(kinds), f"{kinds.count('CURVE')} bends, {kinds.count('STEEP')} descents")
+    check("mountain shading", requests.get(f"{BASE}/dem/9/403/223.png", timeout=10).status_code == 200)
     native = requests.get(f"{BASE}/style.json?platform=android", timeout=10).json()
     check("android style never has text without glyphs",
           "glyphs" in native or all("text-field" not in x.get("layout", {}) for x in native["layers"]))

@@ -9,16 +9,17 @@ permissions:
 jobs:
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with: { ref: data-pack, path: pack }
       - name: Unpack the offline data
         run: |
+          for f in pack/*.part-aa; do cat "${f%aa}"* > "${f%.part-aa}"; rm "${f%aa}"*; done  # GitHub takes at most 100 MB per file
           gunzip pack/*.gz
           mkdir -p android/app/src/main/assets/pack
-          mv pack/hanoi.* pack/places.db pack/style-*.json pack/pack.json android/app/src/main/assets/pack/
+          mv pack/hanoi.* pack/dem.mbtiles pack/places.db pack/style-*.json pack/pack.json android/app/src/main/assets/pack/
       - name: Get the speech engine and the Vietnamese voice
         run: python3 scripts/get_voice.py
       - uses: actions/setup-java@v4

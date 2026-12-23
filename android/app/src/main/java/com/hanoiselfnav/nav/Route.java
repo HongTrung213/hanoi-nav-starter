@@ -48,14 +48,30 @@ public final class Route {
         return stretches.get(stretches.size() - 1);
     }
 
+    /** The last point at or before this distance. */
+    private int index(double m) {
+        int i = java.util.Arrays.binarySearch(cum, m);
+        return Math.max(0, i >= 0 ? i : -i - 2);
+    }
+
     /** {metres along, metres away} of the closest point on the line between two distances. */
     double[] project(double pLat, double pLon, double from, double to) { return project(pLat, pLon, from, to, Double.NaN); }
 
     /** As above, but where the line passes one place twice, prefers the pass nearest to the expected distance. */
     double[] project(double pLat, double pLon, double from, double to, double expected) {
-        double bestScore = Double.MAX_VALUE, best = Double.MAX_VALUE, at = from;
-        for (int i = 0; i + 1 < cum.length; i++) {
-            if (cum[i + 1] < from || cum[i] > to) continue;
+        int i = index(from);
+        while (i > 0 && cum[i] >= from) i--;
+        int end = index(to);
+        while (end < cum.length - 1 && cum[end] <= to) end++;
+        return closest(pLat, pLon, i, end, expected);
+    }
+
+    /** As above, for the part of the line between two of its points. */
+    double[] projectPart(double pLat, double pLon, int first, int last) { return closest(pLat, pLon, first, last, Double.NaN); }
+
+    private double[] closest(double pLat, double pLon, int first, int last, double expected) {
+        double bestScore = Double.MAX_VALUE, best = Double.MAX_VALUE, at = cum[first];
+        for (int i = first; i < last; i++) {
             double f = Geo.project(lat[i], lon[i], lat[i + 1], lon[i + 1], pLat, pLon);
             double d = Geo.distance(lat[i] + (lat[i + 1] - lat[i]) * f, lon[i] + (lon[i + 1] - lon[i]) * f, pLat, pLon);
             double m = cum[i] + (cum[i + 1] - cum[i]) * f;
@@ -71,8 +87,7 @@ public final class Route {
 
     /** {lat, lon, bearing} at a distance from the start. */
     public double[] pointAt(double m) {
-        int i = 0;
-        while (i + 2 < cum.length && cum[i + 1] < m) i++;
+        int i = Math.min(index(m), cum.length - 2);
         double len = cum[i + 1] - cum[i], f = len <= 0 ? 0 : Math.max(0, Math.min(1, (m - cum[i]) / len));
         return new double[]{lat[i] + (lat[i + 1] - lat[i]) * f, lon[i] + (lon[i + 1] - lon[i]) * f,
                 Geo.bearing(lat[i], lon[i], lat[i + 1], lon[i + 1])};

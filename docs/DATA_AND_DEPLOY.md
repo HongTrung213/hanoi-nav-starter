@@ -18,28 +18,23 @@ nên không hợp để phát hành ứng dụng.
 
 ## 2. Dữ liệu hiện có
 
-Đếm từ bản OSM ngày 21/12/2026 đang nằm trong `data/osm`:
+Vùng phủ: 25 tỉnh thành cũ của miền Bắc, tới hết thành phố Thanh Hóa. Khung nằm ở `app/region.py`, cắt theo biên giới và phần biển của Việt Nam.
+Đếm từ bản OSM ngày 22/12/2026:
 
 | Loại | Số lượng | Nhận xét |
 |---|---:|---|
-| Đoạn đường | 359.686 | Đủ để dẫn đường |
-| Có tốc độ tối đa | 15.340 | Khoảng 4%, nhưng dày ở đường lớn. Bản tháng 9 có 6.164 |
-| Có số làn | 17.288 | Khoảng 5% |
-| Có mũi tên rẽ theo làn | 1.005 | Vẫn ít. Chỗ khác ứng dụng ước đoán và nói rõ |
-| Lượt cấm rẽ Android áp dụng | 1.074 | Có loại trừ xe máy. Loại đi qua nhiều đoạn đường chưa áp dụng |
-| Đèn giao thông | 2.034 | Khá tốt ở nội thành |
-| Gờ giảm tốc | 4.292 | |
-| Tòa nhà | 268.023 | Khu trung tâm khá dày |
-| Tòa nhà có chiều cao hoặc số tầng thật | 15.031 | Khoảng 6%. Số còn lại đang được vẽ cao 7 m, chỉ là ước lượng |
-| Mục tìm kiếm | 85.455 | Địa điểm, đường, địa chỉ, trạm |
-| Điểm bắn tốc độ | 16 | 8 từ OSM, 8 là nơi từng ghi nhận vi phạm, chưa kiểm chứng |
-| Nút có camera phạt nguội | 311 | Danh sách Công an Hà Nội công bố, xem mục 2.1 |
-| Số nhà | 33.046 | Chỉ một phần nhỏ số nhà trong thành phố |
-| Cây | 33.221 | 15.195 cây được vẽ riêng, còn lại rải đều theo hàng cây. Kích thước tán là ước lượng |
-| Vạch sang đường | 19.013 | |
-| Bãi đỗ xe | 839 | Không biết còn chỗ hay không |
-| Cọc biển báo | 422 | 377 cọc không ghi là biển gì nên không dùng được |
-| Trạm / tuyến xe buýt | 5.489 / 164 | Thu từ Timbus |
+| Đoạn đường | 1.471.545 | Đủ để dẫn đường. 80/80 tuyến thử giữa 30 thành phố đều tìm được |
+| Có tốc độ tối đa | 21.655 | Khoảng 1,5%. 15.000 trong số này ở quanh Hà Nội |
+| Có số làn | 26.151 | Khoảng 2%, chủ yếu cao tốc và thành phố lớn |
+| Có mũi tên rẽ theo làn | 917 | Vẫn ít. Chỗ khác ứng dụng ước đoán và nói rõ |
+| Quy định cấm rẽ áp dụng được | 1.291 | Có loại trừ xe máy. Loại đi qua nhiều đoạn đường chưa áp dụng |
+| Đèn giao thông | 2.698 | Khá tốt ở nội thành Hà Nội, thưa ở tỉnh |
+| Gờ giảm tốc / giao đường sắt / trạm thu phí | 5.166 / 2.683 / 286 | |
+| Cảnh báo khúc cua gấp / dốc xuống dài | khoảng 34.000 / 5.900 | Tính ra từ hình dạng đường và độ cao, xem mục 2.3 |
+| Tòa nhà | 384.893 | 16.484 có chiều cao hoặc số tầng thật. Số còn lại vẽ theo ước lượng |
+| Mục tìm kiếm | 188.184 | 68.760 địa điểm lấy thêm từ Overture Maps |
+| Nút có camera phạt nguội | 352 | 311 ở Hà Nội, 38 ở Ninh Bình và Tuyên Quang (gồm Hà Giang), 3 điểm ở Vĩnh Yên chưa kiểm chứng |
+| Trạm / tuyến xe buýt | 5.489 / 164 | Chỉ có Hà Nội, thu từ Timbus |
 
 ### 2.1 Làn, tốc độ, camera: ứng dụng biết được gì
 
@@ -64,12 +59,25 @@ Quy tắc nằm ở `app/roads.py` (web) và `LaneAdvisor.java` (Android), cùng
 - Loại địa điểm, màu và biểu tượng nằm ở `app/poi_groups.py`. Sửa xong chạy `scripts/build_sprites.py`. Hình lấy từ [Maki](https://github.com/mapbox/maki) (CC0).
 - Lớp tốc độ chỉ tô đường có biển trên bản đồ. Không có lớp kẹt xe, vì chưa có nguồn dữ liệu.
 
+### 2.3 Cảnh báo đường đèo
+
+`scripts/mountain.py` nối các đoạn đường thành tuyến rồi tính:
+
+- **Khúc cua gấp:** đổi hướng hơn 75 độ trong 60 m. Từ ba khúc trở lên cách nhau dưới 600 m thì gộp thành một câu. Bỏ qua trong phố và ở ngã rẽ.
+- **Dốc xuống dài:** dốc trung bình trên khoảng 6 đến 7%, dài từ 600 m. Chỉ báo cho chiều xuống. Bỏ qua cầu và hầm.
+
+Đây là tính toán, không phải biển báo thật. Độ cao là giá trị trung bình ô 30 m nên con số phần trăm chỉ gần đúng.
+
 ## 3. Lấy thêm dữ liệu ở đâu
 
 | Cần | Nguồn | Giấy phép | Ghi chú |
 |---|---|---|---|
 | Đường, nhà, địa điểm | [OpenStreetMap, bản Việt Nam của Geofabrik](https://download.geofabrik.de/asia/vietnam.html) (320 MB) | [ODbL](https://www.openstreetmap.org/copyright) | Phải ghi nguồn. Cơ sở dữ liệu sửa từ OSM mà phát hành thì phải theo cùng giấy phép |
-| Thêm nhà và địa điểm | [Overture Maps](https://docs.overturemaps.org/attribution/) | Nhà: ODbL. Địa điểm: tùy nguồn, có CDLA Permissive 2.0 | Chưa đo độ phủ ở Hà Nội. Nên thử một quận rồi so với OSM |
+| Thêm địa điểm (đang dùng) | [Overture Maps](https://docs.overturemaps.org/attribution/) | CDLA Permissive 2.0, một phần Apache 2.0 | Phần lớn từ trang Facebook. Chỉ lấy điểm có độ tin cậy từ 0,75 và OSM chưa có |
+| Độ cao, có dùng LiDAR vệ tinh (đang dùng) | [GEDTM30](https://github.com/openlandmap/GEDTM30) | CC BY 4.0 | Ô 30 m, mô hình mặt đất huấn luyện bằng ICESat-2 và GEDI. Dùng cho dốc và bóng núi |
+| LiDAR bay chụp chi tiết | Cục Đo đạc, Bản đồ và Thông tin địa lý Việt Nam | Cần hỏi cơ quan này | Không tìm thấy bộ nào của miền Bắc cho tải tự do |
+| Bờ biển (đang dùng) | [osmdata.openstreetmap.de](https://osmdata.openstreetmap.de/) | ODbL | |
+| Camera các tỉnh (đang dùng) | [muoi-data](https://github.com/XuanNguyen03513/muoi-data) | ODbL | Mới có Hà Nội, Tuyên Quang, Phú Thọ, Ninh Bình. Nhiều điểm chỉ ghi số km nên chưa đặt lên bản đồ được |
 | Xe buýt | [GTFS Hà Nội của World Bank](https://datacatalog.worldbank.org/search/dataset/0038236) | CC BY 4.0 | Tệp từ 2020, lịch chạy có thể đã cũ |
 | Xe buýt mới | Trung tâm quản lý giao thông công cộng Hà Nội | Cần xin phép | Dữ liệu Timbus đang có: chưa xác nhận được điều khoản sử dụng. Hỏi trước khi phát hành công khai |
 | Tốc độ, làn, biển báo, camera | Tự khảo sát, rồi đóng góp vào OSM | Của bạn / ODbL | Đây là chỗ thiếu nhất và cũng là lợi thế nếu làm tốt |
@@ -80,28 +88,26 @@ Các mô hình công trình chi tiết như 2GIS phải tự dựng, nên bắt 
 
 ### Cập nhật từ OSM
 
-Chạy lần lượt trong thư mục dự án, khi Docker Desktop đang mở:
+Chạy lần lượt trong thư mục dự án, khi Docker Desktop đang mở. Lệnh đầu tải bản đồ mới, cắt miền Bắc và nạp vào cơ sở dữ liệu:
 
 ```powershell
-.venv\Scripts\python.exe scripts\osm_auto.py --refresh-vietnam
+scripts\RUN_NORTH.bat
 ```
 ```powershell
 scripts\RUN_VALHALLA_REBUILD.bat
 ```
 ```powershell
-scripts\RUN_BASEMAP.bat
-```
-```powershell
 .venv\Scripts\python.exe scripts\build_offline_pack.py
 ```
 
-Lệnh cuối tạo `data/pack` cho Android và bảng cảnh báo cho web. Để APK mới dùng dữ liệu mới, đẩy `data/pack`
-(nén gzip `hanoi.nav` và `places.db`) lên nhánh `data-pack` rồi chạy lại Actions.
+Lần đầu tiên, tải độ cao trước: `.venv\Scripts\python.exe scripts\get_elevation.py`. Cần thêm các gói `duckdb pyshp rasterio pillow scipy`.
+
+Lệnh cuối tạo `data/pack` cho Android và bảng cảnh báo cho web. Để APK mới dùng dữ liệu mới, đẩy `data/pack` lên nhánh `data-pack`
+(nén gzip `hanoi.nav` và `places.db`, tệp trên 95 MB cắt thành `.part-aa`, `.part-ab`) rồi chạy lại Actions.
 
 ### Mở rộng ra cả nước
 
-Bản đồ và tìm kiếm đang khóa trong khung Hà Nội. Muốn mở rộng, dùng thẳng `vietnam-latest.osm.pbf`,
-dựng lại Valhalla, và tạo sẵn ô bản đồ bằng Planetiler thay vì tính từ PostGIS mỗi lần.
+Đổi khung trong `app/region.py` và chạy lại các bước trên. Cả nước sẽ lớn gấp vài lần, nên tách gói dữ liệu theo vùng để tải riêng thay vì gói hết trong APK.
 
 ## 4. Chạy trên máy
 
@@ -120,7 +126,7 @@ Mở http://127.0.0.1:8088/ui. Kiểm tra tự động, khi API đang chạy:
 Ứng dụng mang sẵn bản đồ, tìm kiếm, đường đi và cảnh báo. Không có máy chủ, không xin quyền mạng.
 
 1. Mở mục [Releases](https://github.com/HongTrung213/hanoi-nav-starter/releases) trên GitHub, tải `HanoiNav-….apk`. Tệp `may-cu` chỉ dành cho máy 32-bit đời cũ.
-2. Chép vào điện thoại, mở tệp, cho phép cài từ nguồn này. Cần Android 8 trở lên và khoảng 400 MB trống.
+2. Chép vào điện thoại, mở tệp, cho phép cài từ nguồn này. Cần Android 8 trở lên và khoảng 1,2 GB trống.
 3. Lần mở đầu chép dữ liệu mất một lúc. Cho phép quyền vị trí chính xác.
 4. Giọng đọc tiếng Việt có sẵn trong ứng dụng, không cần cài gì thêm. Âm lượng theo nút âm lượng đa phương tiện.
 
@@ -179,7 +185,7 @@ Chưa có đăng nhập và giới hạn lượt gọi; cần thêm trước khi
 
 ## 7. Pháp lý cần kiểm tra trước khi công bố
 
-- Bản đồ Việt Nam phải thể hiện đúng chủ quyền, gồm Hoàng Sa và Trường Sa. Ứng dụng đang khóa trong Hà Nội
-  nên không hiện bản đồ cả nước; khi mở rộng phải xử lý việc này. Nghị định 228/2026/NĐ-CP sửa mức phạt về đo đạc và bản đồ.
+- Bản đồ Việt Nam phải thể hiện đúng chủ quyền, gồm Hoàng Sa và Trường Sa. Ứng dụng đang khóa trong miền Bắc,
+  không phải bản đồ cả nước và không vẽ đường biên giới. Trước khi phát hành công khai cần hỏi lại việc này. Nghị định 228/2026/NĐ-CP sửa mức phạt về đo đạc và bản đồ.
 - Vị trí người dùng là dữ liệu cá nhân: cần xin đồng ý, nói rõ mục đích và thời gian lưu. API hiện không ghi vị trí xuống đĩa.
 - Phần này là danh sách cần hỏi, không phải tư vấn pháp lý.

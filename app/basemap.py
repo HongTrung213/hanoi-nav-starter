@@ -4,8 +4,9 @@ from __future__ import annotations
 import os
 import queue
 import re
+import sqlite3
 import time
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -16,6 +17,7 @@ from fastapi.responses import FileResponse
 from psycopg.rows import dict_row
 
 from app.poi_groups import GROUPS, PLAIN
+from app.region import BBOX
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://nav:navpass@127.0.0.1:5432/hanoi_nav")
@@ -25,9 +27,11 @@ PUBLIC_URL = os.getenv("PUBLIC_URL", "").rstrip("/")
 FONTS_DIR = Path(os.getenv("FONTS_DIR", str(BASE_DIR / "data" / "fonts")))
 FONT = os.getenv("MAP_FONT", "Noto Sans Regular")
 
-# Area covered by the Hanoi extract. The map is locked to it.
-BBOX = (105.2787833, 20.593695, 106.096144, 21.39158)
-MIN_ZOOM, MAX_ZOOM = 9, 15
+# Zoom 14 holds all the close-up detail; the apps enlarge it for closer views.
+MIN_ZOOM, MAX_ZOOM = 5, 14
+DEM_ZOOM = (5, 10)  # ground height tiles for the mountain shading
+DEM_FILE = BASE_DIR / "data" / "pack" / "dem.mbtiles"
+DEM_ATTRIBUTION = "Độ cao: GEDTM30, OpenGeoHub (CC BY 4.0)"
 ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 
 router = APIRouter()
@@ -48,7 +52,7 @@ def _db():
             conn = None
     if conn is None:
         try:
-            conn = psycopg.connect(DATABASE_URL, autocommit=True, row_factory=dict_row, connect_timeout=5)
+            conn = psycopg.connect(DATABASE_URL, autocommit=True, row_factory=dict_row, connect_timeout=5, options="-c jit=off")
         except psycopg.Error as exc:
             raise HTTPException(503, "Database unavailable") from exc
     try:
@@ -76,6 +80,8 @@ def build_id() -> str:
 
 
 ROAD_CLASSES = {
+    5: ["motorway", "trunk"],
+    7: ["motorway", "trunk", "primary"],
     9: ["motorway", "trunk", "primary"],
     11: ["motorway", "trunk", "primary", "secondary", "motorway_link", "trunk_link"],
     12: ["motorway", "trunk", "primary", "secondary", "tertiary", "motorway_link", "trunk_link",
@@ -97,23 +103,29 @@ WITH b AS (SELECT ST_TileEnvelope(%(z)s,%(x)s,%(y)s) AS e,
                   40075016.68 / (512 * 2 ^ %(z)s) AS px),
 area AS (
   SELECT ST_AsMVT(t, 'area') AS d FROM (
-    SELECT a.kind, a.name, ST_AsMVTGeom(ST_SimplifyPreserveTopology(a.geom, b.px / 2), b.e, 4096, 64) AS geom
+    SELECT a.kind, a.name, ST_AsMVTGeom(ST_SimplifyPreserveTopology(CASE WHEN ST_NPoints(a.geom) > 3000 THEN ST_ClipByBox2D(a.geom, ST_Expand(b.e, b.px * 40)) ELSE a.geom END, b.px / 2), b.e, 4096, 64) AS geom
     FROM basemap.area a, b WHERE a.geom && b.e AND ST_Area(a.geom) > b.px * b.px * 12
     ORDER BY ST_Area(a.geom) DESC) t WHERE geom IS NOT NULL),
 line AS (
   SELECT ST_AsMVT(t, 'line') AS d FROM (
     SELECT l.kind, l.name, ST_AsMVTGeom(ST_Simplify(l.geom, b.px / 2), b.e, 4096, 64) AS geom
-    FROM basemap.line l, b WHERE l.geom && b.e AND (%(z)s >= 15 OR (%(z)s >= 12 AND l.kind NOT IN ('wall','fence','hedge')) OR l.kind IN ('river','rail','subway','light_rail'))) t
+    FROM basemap.line l, b WHERE l.geom && b.e AND (%(z)s >= 14 OR (%(z)s >= 12 AND l.kind NOT IN ('wall','fence','hedge')) OR l.kind IN ('river','rail','subway','light_rail'))) t
   WHERE geom IS NOT NULL),
 road AS (
+  SELECT string_agg(d, ''::bytea) AS d FROM (
   SELECT ST_AsMVT(t, 'road') AS d FROM (
-    SELECT r.highway AS class, r.name, r.oneway,
+    SELECT r.highway AS class, r.name, ROAD_REF AS ref, r.oneway,
            (COALESCE(r.tags->>'bridge','no') <> 'no') AS bridge,
            CASE WHEN r.tags->>'maxspeed' ~ '^[0-9]{1,3}$' THEN (r.tags->>'maxspeed')::int END AS "limit",
            CASE WHEN r.tags->>'lanes' ~ '^[0-9]{1,2}$' THEN (r.tags->>'lanes')::int END AS lanes,
            ST_AsMVTGeom(ST_Simplify(ST_Transform(r.geom, 3857), b.px / 2), b.e, 4096, 64) AS geom
-    FROM road_segment r, b WHERE r.geom && b.e4326
-      AND (%(classes)s::text[] IS NULL OR r.highway = ANY(%(classes)s))) t WHERE geom IS NOT NULL),
+    FROM road_segment r, b WHERE %(z)s >= 11 AND r.geom && b.e4326
+      AND (%(classes)s::text[] IS NULL OR r.highway = ANY(%(classes)s))) t WHERE geom IS NOT NULL
+  UNION ALL  -- far out: one long line per road number instead of thousands of pieces
+  SELECT ST_AsMVT(t, 'road') FROM (
+    SELECT class, ref, ST_AsMVTGeom(ST_Simplify(g, b.px / 2), b.e, 4096, 64) AS geom FROM b, (
+      SELECT r.highway AS class, ROAD_REF AS ref, ST_LineMerge(ST_Collect(ST_Transform(r.geom, 3857))) AS g FROM road_segment r, b
+      WHERE %(z)s < 11 AND r.geom && b.e4326 AND r.highway = ANY(%(classes)s) GROUP BY 1, 2) p) t WHERE geom IS NOT NULL) x),
 building AS (
   SELECT ST_AsMVT(t, 'building') AS d FROM (
     SELECT h.kind, h.height, h.min_height, h.estimated,
@@ -124,24 +136,24 @@ label AS (
     SELECT p.kind, p.class, p.name, CASE WHEN p.kind = 'poi' THEN GROUP_OF END AS "group", CASE WHEN p.kind = 'poi' THEN RANK_OF END AS rank,
            ST_AsMVTGeom(p.geom, b.e, 4096, 0) AS geom
     FROM basemap.poi p, b WHERE p.geom && b.e AND p.name IS NOT NULL
-      AND ((p.kind = 'place' AND (%(z)s >= 13 OR p.class IN ('city','town','suburb','borough')))
-        OR (p.kind = 'poi' AND (%(z)s >= 15 OR (%(z)s = 14 AND RANK_OF = 1))))) t WHERE geom IS NOT NULL),
+      AND ((p.kind = 'place' AND (%(z)s >= 13 OR p.class = 'city' OR (%(z)s >= 9 AND p.class IN ('town','suburb','borough'))))
+        OR (p.kind = 'poi' AND (%(z)s >= 14)))) t WHERE geom IS NOT NULL),
 bus AS (
   SELECT ST_AsMVT(t, 'bus_stop') AS d FROM (
     SELECT s.name, ST_AsMVTGeom(ST_Transform(s.geom, 3857), b.e, 4096, 0) AS geom
-    FROM transit_stop s, b WHERE %(z)s >= 15 AND s.geom && b.e4326) t WHERE geom IS NOT NULL),
+    FROM transit_stop s, b WHERE %(z)s >= 14 AND s.geom && b.e4326) t WHERE geom IS NOT NULL),
 house AS (
   SELECT ST_AsMVT(t, 'house') AS d FROM (
     SELECT p.housenumber AS n, ST_AsMVTGeom(p.geom, b.e, 4096, 0) AS geom
-    FROM basemap.poi p, b WHERE %(z)s >= 15 AND p.geom && b.e AND p.housenumber IS NOT NULL AND length(p.housenumber) < 12) t WHERE geom IS NOT NULL),
+    FROM basemap.poi p, b WHERE %(z)s >= 14 AND p.geom && b.e AND p.housenumber IS NOT NULL AND length(p.housenumber) < 12) t WHERE geom IS NOT NULL),
 tree AS (
   SELECT ST_AsMVT(t, 'tree') AS d FROM (
     SELECT x.height, ST_AsMVTGeom(x.geom, b.e, 4096, 16) AS geom
-    FROM basemap.tree x, b WHERE %(z)s >= 15 AND x.geom && b.e) t WHERE geom IS NOT NULL),
+    FROM basemap.tree x, b WHERE %(z)s >= 14 AND x.geom && b.e) t WHERE geom IS NOT NULL),
 detail AS (
   SELECT ST_AsMVT(t, 'detail') AS d FROM (
     SELECT 'crossing' AS kind, NULL AS name, c.class, c.bearing, ST_AsMVTGeom(c.geom, b.e, 4096, 0) AS geom
-    FROM basemap.crossing c, b WHERE %(z)s >= 15 AND c.geom && b.e
+    FROM basemap.crossing c, b WHERE %(z)s >= 14 AND c.geom && b.e
     UNION ALL
     SELECT 'parking', x.name, NULL, NULL, ST_AsMVTGeom(x.geom, b.e, 4096, 0)
     FROM basemap.detail x, b WHERE x.kind = 'parking' AND %(z)s >= 12 AND x.geom && b.e) t WHERE geom IS NOT NULL),
@@ -153,7 +165,7 @@ SELECT COALESCE(area.d,'') || COALESCE(line.d,'') || COALESCE(road.d,'') ||
        COALESCE(building.d,'') || COALESCE(label.d,'') || COALESCE(bus.d,'') ||
        COALESCE(house.d,'') || COALESCE(tree.d,'') || COALESCE(detail.d,'') || COALESCE(transit.d,'') AS tile
 FROM area, line, road, building, label, bus, house, tree, detail, transit
-""".replace("GROUP_OF", _GROUP_OF).replace("RANK_OF", _RANK_OF)
+""".replace("ROAD_REF", "CASE WHEN r.highway IN ('motorway','trunk','primary','secondary') THEN split_part(r.tags->>'ref', ';', 1) END").replace("GROUP_OF", _GROUP_OF).replace("RANK_OF", _RANK_OF)
 TILE_LAYERS = ("area", "line", "road", "building", "label", "bus_stop", "house", "tree", "detail", "transit")
 
 
@@ -177,6 +189,15 @@ def tile(z: int, x: int, y: int) -> Response:
     return Response(data, media_type="application/vnd.mapbox-vector-tile", headers=headers)
 
 
+@router.get("/dem/{z}/{x}/{y}.png", include_in_schema=False)
+def dem(z: int, x: int, y: int) -> Response:
+    if not DEM_FILE.is_file():
+        return Response(status_code=204)
+    with closing(sqlite3.connect(DEM_FILE)) as db:
+        row = db.execute("SELECT tile_data FROM tiles WHERE zoom_level=? AND tile_column=? AND tile_row=?", (z, x, 2**z - 1 - y)).fetchone()
+    return Response(row[0], media_type="image/png", headers={"Cache-Control": "public, max-age=604800"}) if row else Response(status_code=204)
+
+
 @router.get("/fonts/{stack}/{name}.pbf", include_in_schema=False)
 def glyphs(stack: str, name: str):
     path = FONTS_DIR / FONT / f"{name}.pbf"
@@ -192,7 +213,7 @@ def _by_zoom(*stops: float) -> list[Any]:
 
 THEMES: dict[str, dict[str, Any]] = {
     "light": {
-        "land": "#f3f2ee", "water": "#a9d6f0", "river": "#9fd0ee", "water_text": "#3b7ea8",
+        "shadow": "#6b6f66", "land": "#f3f2ee", "water": "#a9d6f0", "river": "#9fd0ee", "water_text": "#3b7ea8",
         "area": {"park": "#cfe8c3", "wood": "#c3dfb6", "scrub": "#d6e8c6", "wetland": "#cfe4dc", "farm": "#e9efd8", "sand": "#f3e8c4",
                  "industrial": "#e8e5ec", "commercial": "#f4e6e1", "campus": "#f3ead6", "military": "#e8e2dc", "construction": "#ece4d3",
                  "cemetery": "#d8e3d3", "airport": "#e4e6ee", "worship": "#efe3cc", "parking": "#e3e8f2", "plaza": "#eceae4", "residential": "#efede8"},
@@ -206,7 +227,7 @@ THEMES: dict[str, dict[str, Any]] = {
         "outline": "#c4bfb5", "tree": "#8cc47c",
         "road_text": "#4b5563", "place_text": "#1f2937", "poi_text": "#5a4632", "house_text": "#8b8172", "halo": "#ffffff"},
     "dark": {
-        "land": "#1b212b", "water": "#143a56", "river": "#1a4767", "water_text": "#7fb4d6",
+        "shadow": "#05070a", "land": "#1b212b", "water": "#143a56", "river": "#1a4767", "water_text": "#7fb4d6",
         "area": {"park": "#1f3a2c", "wood": "#1c3528", "scrub": "#213629", "wetland": "#1d3738", "farm": "#232d2a", "sand": "#38342a",
                  "industrial": "#252936", "commercial": "#2c2830", "campus": "#2d2b28", "military": "#292729", "construction": "#2f2b26",
                  "cemetery": "#22302a", "airport": "#262d3d", "worship": "#322c25", "parking": "#26304a", "plaza": "#262c36", "residential": "#1f2530"},
@@ -230,6 +251,7 @@ LAYER_GROUPS = [
     {"id": "parking", "icon": "🅿️", "name": "Bãi đỗ xe", "on": False, "layers": ["parking"]},
     {"id": "places", "icon": "📍", "name": "Địa điểm", "on": True, "layers": ["poi-1", "poi-2", "poi-3", "poi-4", "building-label"]},
     {"id": "houses", "icon": "🔢", "name": "Số nhà", "on": True, "layers": ["house-number"]},
+    {"id": "terrain", "icon": "⛰️", "name": "Địa hình núi", "on": True, "layers": ["hillshade"]},
     {"id": "buildings", "icon": "🏢", "name": "Nhà 3D", "on": True, "layers": ["building-3d"]},
     {"id": "trees", "icon": "🌳", "name": "Cây xanh", "on": True, "layers": ["tree"]},
 ]
@@ -264,9 +286,9 @@ def build_style(base: str, labels: bool, glyph_url: str | None, theme: str = "li
         _road("road-secondary", ["secondary", "secondary_link", "primary_link", "trunk_link", "motorway_link"],
               c["secondary"], _by_zoom(10, 0.8, 15, 6, 18, 21), _by_zoom(10, 1.2, 15, 7.5, 18, 24), 10),
         _road("road-primary", ["primary", "trunk"],
-              c["primary"], _by_zoom(9, 1, 15, 8, 18, 26), _by_zoom(9, 1.5, 15, 10, 18, 29), 9),
+              c["primary"], _by_zoom(5, 0.5, 9, 1.2, 15, 8, 18, 26), _by_zoom(5, 0.9, 9, 1.8, 15, 10, 18, 29), 5),
         _road("road-motorway", ["motorway"],
-              c["motorway"], _by_zoom(9, 1.4, 15, 9, 18, 28), _by_zoom(9, 2, 15, 11, 18, 31), 9),
+              c["motorway"], _by_zoom(5, 1, 9, 1.8, 15, 9, 18, 28), _by_zoom(5, 1.6, 9, 2.6, 15, 11, 18, 31), 5),
     ]
     b = c["building"]
     limit_color = ["step", ["get", "limit"], "#7b3fc4", 31, "#d92d20", 41, "#ee7d1a", 51, "#e0b400", 61, "#3fa34d", 81, "#1b7fd6"]
@@ -279,6 +301,9 @@ def build_style(base: str, labels: bool, glyph_url: str | None, theme: str = "li
         {"id": "sport", "type": "fill", **src, "source-layer": "area", "minzoom": 13,
          "filter": ["in", ["get", "kind"], ["literal", list(c["sport"])]],
          "paint": {"fill-color": _match("kind", c["sport"], c["land"]), "fill-outline-color": c["outline"]}},
+        {"id": "hillshade", "type": "hillshade", "source": "dem", "maxzoom": 15,
+         "paint": {"hillshade-exaggeration": ["interpolate", ["linear"], ["zoom"], 5, 0.45, 11, 0.35, 15, 0.12],
+                   "hillshade-shadow-color": c["shadow"], "hillshade-highlight-color": c["land"], "hillshade-accent-color": c["shadow"]}},
         {"id": "waterway", "type": "line", **src, "source-layer": "line",
          "filter": ["in", ["get", "kind"], ["literal", ["river", "canal", "stream"]]],
          "paint": {"line-color": c["river"], "line-width": _by_zoom(9, 0.6, 15, 3)}},
@@ -373,6 +398,9 @@ def build_style(base: str, labels: bool, glyph_url: str | None, theme: str = "li
              "filter": ["has", "name"],
              "layout": text(_by_zoom(13, 10, 18, 15), **{"symbol-placement": "line", "symbol-spacing": 320}),
              "paint": halo(c["road_text"])},
+            {"id": "road-ref", "type": "symbol", **src, "source-layer": "road", "minzoom": 7, "maxzoom": 16, "filter": ["has", "ref"],
+             "layout": text(_by_zoom(7, 9.5, 14, 12), "ref", **{"symbol-placement": "line", "symbol-spacing": 380, "text-rotation-alignment": "viewport", "text-max-angle": 180, "text-padding": 12}),
+             "paint": {"text-color": "#ffffff", "text-halo-color": "#2563a8", "text-halo-width": 2.5}},
             {"id": "lake-label", "type": "symbol", **src, "source-layer": "label", "minzoom": 14,
              "filter": ["all", ["==", ["get", "kind"], "poi"], ["==", ["get", "group"], "lake"]],
              "layout": text(12, **{"text-max-width": 7}), "paint": halo(c["water_text"])},
@@ -394,7 +422,9 @@ def build_style(base: str, labels: bool, glyph_url: str | None, theme: str = "li
     style: dict[str, Any] = {
         "version": 8, "name": "Hanoi", "center": [105.8522, 21.0287], "zoom": 15.6, "pitch": 55, "bearing": -15,
         "metadata": {"theme": theme, "groups": [{**g, "layers": [x for x in g["layers"] if x in ids]} for g in LAYER_GROUPS]},
-        "sources": {"hanoi": {"type": "vector", "tiles": [f"{base}/tiles/{{z}}/{{x}}/{{y}}.pbf?v={build_id()}"],
+        "sources": {"dem": {"type": "raster-dem", "tiles": [f"{base}/dem/{{z}}/{{x}}/{{y}}.png"], "encoding": "terrarium", "tileSize": 256,
+                            "minzoom": DEM_ZOOM[0], "maxzoom": DEM_ZOOM[1], "bounds": list(BBOX), "attribution": DEM_ATTRIBUTION},
+                    "hanoi": {"type": "vector", "tiles": [f"{base}/tiles/{{z}}/{{x}}/{{y}}.pbf?v={build_id()}"],
                               "minzoom": MIN_ZOOM, "maxzoom": MAX_ZOOM, "bounds": list(BBOX),
                               "attribution": ATTRIBUTION}},
         "layers": layers,
@@ -430,10 +460,13 @@ def search(q: str = Query(min_length=2, max_length=100), lat: float | None = Non
               SELECT s.*, ST_DistanceSphere(s.geom, q.p) AS dist,
                 word_similarity(q.t, s.norm)
                   + CASE WHEN s.norm = q.t THEN 0.6 WHEN s.norm LIKE q.t || '%%' THEN 0.3
-                         WHEN s.norm LIKE '%%' || q.t || '%%' THEN 0.2 ELSE 0 END
+                         WHEN s.norm LIKE '%%' || q.t || '%%' THEN 0.2
+                         WHEN q.t LIKE s.norm || ' %%' AND length(s.area) > 0 AND s.area LIKE '%%' || substr(q.t, length(s.norm) + 2) || '%%' THEN 0.6 ELSE 0 END  -- a name, then its commune or province
+                  + CASE WHEN ' ' || s.norm || ' ' || s.area || ' ' LIKE ALL (SELECT '%% ' || w || ' %%' FROM unnest(string_to_array(q.t, ' ')) w) THEN 0.5 ELSE 0 END
                   + s.weight - LEAST(ST_DistanceSphere(s.geom, q.p) / 60000, 0.4) AS score
               FROM basemap.search_place s, q
-              WHERE q.t <> '' AND (q.t <%% s.norm OR s.norm LIKE '%%' || q.t || '%%'))
+              WHERE q.t <> '' AND (q.t <%% s.norm OR s.norm LIKE '%%' || q.t || '%%'
+                OR (s.norm || ' ' || s.area) LIKE ALL (SELECT '%%' || w || '%%' FROM unnest(string_to_array(q.t, ' ')) w)))
             SELECT kind, class, name, detail, info, round(dist)::int AS distance_m,
                    ST_Y(geom) AS lat, ST_X(geom) AS lon
             FROM (SELECT DISTINCT ON (name, kind, ST_SnapToGrid(geom, 0.003)) * FROM hit

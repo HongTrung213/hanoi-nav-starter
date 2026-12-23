@@ -19,7 +19,7 @@ import java.util.List;
  */
 public final class RoadGraph {
     public static final int CAR = 1, MOTO = 2, BIKE = 4, FOOT = 8;
-    static final int F_BRIDGE = 1, F_ROUNDABOUT = 4, F_ALLEY = 8, F_TOLL = 16, F_PRIVATE = 32;
+    static final int F_BRIDGE = 1, F_ROUNDABOUT = 4, F_ALLEY = 8, F_TOLL = 16, F_PRIVATE = 32, F_WINDING = 64;
     static final int FERRY = 21;
     private static final int SEG = 6, WAY = 8;
 
@@ -97,6 +97,13 @@ public final class RoadGraph {
     int flags(int e) { return ways.get(way(e) * WAY + 3) >> 8 & 0xff; }
     /** Height limit in decimetres, 0 when none is mapped. */
     int maxHeight(int e) { return ways.get(way(e) * WAY + 3) >> 16 & 0xff; }
+    /** Many road pieces around the end of this edge: a town, where junctions and traffic slow everyone down. */
+    boolean town(int e) {
+        int n = head(e), y = (nodes.get(n * 2) - minLat) / cell, x = (nodes.get(n * 2 + 1) - minLon) / cell;
+        if (y < 0 || x < 0 || y >= rows || x >= cols) return false;
+        return cellFirst.get(y * cols + x + 1) - cellFirst.get(y * cols + x) > 60;
+    }
+
     int laneCount(int e) { return ways.get(way(e) * WAY + 4) >> ((e & 1) * 8) & 0xff; }
     String laneText(int e) { return string(ways.get(way(e) * WAY + 1 + (e & 1))); }
     long osmWay(int e) { return ways.get(way(e) * WAY + 6) | (long) ways.get(way(e) * WAY + 7) << 31; }
@@ -128,14 +135,17 @@ public final class RoadGraph {
 
     double hazardLat(int i) { return hazards.get(i * 5) / 1e6; }
     double hazardLon(int i) { return hazards.get(i * 5 + 1) / 1e6; }
-    int hazardKind(int i) { return hazards.get(i * 5 + 2); }
+    int hazardKind(int i) { return hazards.get(i * 5 + 2) & 0xff; }
+    private int hazardBearing(int i) { return (hazards.get(i * 5 + 2) >> 8) - 1; }
     int hazardValue(int i) { return hazards.get(i * 5 + 3); }
     String hazardNote(int i) { return string(hazards.get(i * 5 + 4)); }
+
+    Hazard hazard(int i) { return new Hazard(hazardKind(i), hazardValue(i), hazardNote(i), hazardLat(i), hazardLon(i), hazardBearing(i)); }
 
     /** Every mapped warning point, for drawing on the map. */
     public List<Hazard> hazards() {
         List<Hazard> out = new ArrayList<>(hazardCount);
-        for (int i = 0; i < hazardCount; i++) out.add(new Hazard(hazardKind(i), hazardValue(i), hazardNote(i), hazardLat(i), hazardLon(i)));
+        for (int i = 0; i < hazardCount; i++) out.add(hazard(i));
         return out;
     }
 

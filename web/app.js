@@ -1,7 +1,7 @@
 import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.7.0/dist/maplibre-gl.mjs';
 
 const $ = (id) => document.getElementById(id);
-const BOUNDS = [[105.2787833, 20.593695], [106.096144, 21.39158]];
+const BOUNDS = [[101.5, 19.2], [108.9, 23.9]];
 const KIND = { place: 'Khu vực', poi: 'Địa điểm', address: 'Địa chỉ', street: 'Đường', bus_stop: 'Trạm xe buýt' };
 
 const state = {
@@ -13,7 +13,7 @@ const dark = () => localStorage.dark === '1';
 function styleUrl() { return `/style.json?platform=web&theme=${dark() ? 'dark' : 'light'}`; }
 
 const map = new maplibregl.Map({
-  container: 'map', style: styleUrl(), maxBounds: BOUNDS, maxPitch: 75, minZoom: 9,
+  container: 'map', style: styleUrl(), maxBounds: BOUNDS, maxPitch: 75, minZoom: 5,
   hash: true, attributionControl: { compact: false },
 });
 map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');

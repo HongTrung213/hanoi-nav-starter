@@ -18,6 +18,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.PriorityQueue;
 import java.util.Set;
 
 /** Place search in the offline database. Accents are optional. */
@@ -50,11 +51,11 @@ final class Places {
                 "monument", "Tượng đài", "place_of_worship", "Nơi thờ tự", "bus_stop", "Điểm dừng xe buýt", "building", "Tòa nhà",
                 "police", "Công an", "townhall", "Ủy ban nhân dân", "government", "Cơ quan nhà nước", "marketplace", "Chợ",
                 "post_office", "Bưu điện", "station", "Nhà ga", "motorcycle", "Cửa hàng xe máy", "motorcycle_repair", "Sửa xe máy",
-                "car_repair", "Sửa ô tô", "bar", "Quán bar", "bbq", "Quán nướng", "aerodrome", "Sân bay", "company", "Công ty"};
+                "car_repair", "Sửa ô tô", "bar", "Quán bar", "bbq", "Quán nướng", "aerodrome", "Sân bay", "company", "Công ty", "city", "Thành phố, thị xã", "town", "Thị trấn", "commune", "Phường, xã"};
         for (int i = 0; i < t.length; i += 2) TYPE_VI.put(t[i], t[i + 1]);
     }
 
-    private static final String COLUMNS = "SELECT kind,class,name,detail,info,norm,weight,lat,lon FROM place WHERE ";
+    private static final String COLUMNS = "SELECT kind,class,name,detail,info,norm,weight,lat,lon,area FROM place WHERE ";
     private final SQLiteDatabase db;
 
     Places(File file) { db = SQLiteDatabase.openDatabase(file.getPath(), null, SQLiteDatabase.OPEN_READONLY); }
@@ -70,25 +71,32 @@ final class Places {
         if (q.isEmpty()) return new ArrayList<>();
         String[] words = q.split(" ");
         StringBuilder where = new StringBuilder();
-        String[] args = new String[words.length];
+        String[] args = new String[words.length * 2];
         for (int i = 0; i < words.length; i++) {
-            where.append(i == 0 ? "" : " AND ").append("norm LIKE ?");
-            args[i] = "%" + words[i] + "%";
+            where.append(i == 0 ? "" : " AND ").append("(norm LIKE ? OR area LIKE ?)");
+            args[i * 2] = args[i * 2 + 1] = "%" + words[i] + "%";
         }
-        List<Place> all = new ArrayList<>();
+        // A common word matches tens of thousands of places: keep only the best ones while reading.
+        PriorityQueue<Place> top = new PriorityQueue<>((a, b) -> Double.compare(a.score, b.score));
         try (Cursor c = db.rawQuery(COLUMNS + where, args)) {
             while (c.moveToNext()) {
                 String norm = c.getString(5), padded = " " + norm + " ";
+                if (!norm.contains(words[0])) continue;  // the name comes first, then the commune or province
                 double metres = Geo.distance(lat, lon, c.getDouble(7), c.getDouble(8));
-                double score = c.getDouble(6) - Math.min(metres / 60000, 0.4)
-                        + (norm.equals(q) ? 1.2 : padded.startsWith(" " + q + " ") ? 0.9 : padded.contains(" " + q + " ") ? 0.7 : norm.contains(q) ? 0.4 : 0);
+                double score = c.getDouble(6) - Math.min(metres / 60000, 0.4) - Math.min(metres / 1_000_000, 0.3)
+                        + (norm.equals(q) || (q.startsWith(norm + " ") && !c.isNull(9) && c.getString(9).contains(q.substring(norm.length() + 1))) ? 1.2 : padded.startsWith(" " + q + " ") ? 0.9 : padded.contains(" " + q + " ") ? 0.7 : norm.contains(q) ? 0.4 : 0);
                 for (String w : words) if (padded.contains(" " + w + " ")) score += 0.3 / words.length;
+                if (top.size() == limit * 4) {
+                    if (score <= top.peek().score) continue;
+                    top.poll();
+                }
                 Place p = read(c);
                 p.metres = metres;
                 p.score = score;
-                all.add(p);
+                top.add(p);
             }
         }
+        List<Place> all = new ArrayList<>(top);
         all.sort((a, b) -> Double.compare(b.score, a.score));
         return distinct(all, limit);
     }
@@ -96,12 +104,17 @@ final class Places {
     List<Place> category(String[] category, double lat, double lon, int limit) {
         String[] types = Arrays.copyOfRange(category, 1, category.length);
         List<Place> all = new ArrayList<>();
-        try (Cursor c = db.rawQuery(COLUMNS + "kind='poi' AND class IN (" + String.join(",", Collections.nCopies(types.length, "?")) + ")", types)) {
-            while (c.moveToNext()) {
-                Place p = read(c);
-                p.metres = Geo.distance(lat, lon, p.lat, p.lon);
-                all.add(p);
+        for (double d : new double[]{0.05, 0.3, 10}) {  // look nearby first, further out only when that gives too few
+            all.clear();
+            String box = String.format(Locale.ROOT, " AND lat BETWEEN %f AND %f AND lon BETWEEN %f AND %f", lat - d, lat + d, lon - d, lon + d);
+            try (Cursor c = db.rawQuery(COLUMNS + "kind='poi' AND class IN (" + String.join(",", Collections.nCopies(types.length, "?")) + ")" + box, types)) {
+                while (c.moveToNext()) {
+                    Place p = read(c);
+                    p.metres = Geo.distance(lat, lon, p.lat, p.lon);
+                    all.add(p);
+                }
             }
+            if (all.size() >= limit * 2) break;
         }
         all.sort((a, b) -> Double.compare(a.metres, b.metres));
         return distinct(all, limit);

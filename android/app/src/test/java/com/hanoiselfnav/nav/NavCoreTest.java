@@ -49,4 +49,26 @@ public class NavCoreTest {
                     nav.update(r.lat[0] + 0.02, r.lon[0], 5, 36, 10_000_000 + i * 1000).needsReroute);
         }
     }
+
+    @Test public void mountainWarningsReadWell() {
+        Hazard many = new Hazard(Hazard.CURVE, 6, "2.3", 0, 0, 90), steep = new Hazard(Hazard.STEEP, 9, "1.0", 0, 0, 90);
+        assertEquals("6 khúc cua gấp trong 2,3 km", many.title());
+        assertEquals("Đoạn 2,3 ki lô mét sắp tới có nhiều khúc cua gấp, đi chậm", many.speech(150));
+        assertEquals("Dốc xuống 9%, dài 1 km", steep.title());
+        assertEquals("Phía trước 250 mét, dốc xuống dài 1 ki lô mét, về số thấp", steep.speech(250));
+    }
+
+    /** Sa Pa to Lai Châu over the Ô Quy Hồ pass, both ways: long descents belong to the side that goes down. */
+    @Test public void warnsOnAMountainPass() throws Exception {
+        Assume.assumeTrue("data pack not present", PACK.exists());
+        Router router = new Router(new RoadGraph(PACK));
+        for (boolean there : new boolean[]{true, false}) {
+            Route r = there ? router.route(22.336, 103.844, Double.NaN, 22.386, 103.46, RoadGraph.CAR) : router.route(22.386, 103.46, Double.NaN, 22.336, 103.844, RoadGraph.CAR);
+            assertNotNull(r);
+            assertTrue(r.length > 50_000 && r.length < 100_000);
+            long bends = r.hazards.stream().filter(h -> h.kind == Hazard.CURVE).count(), steep = r.hazards.stream().filter(h -> h.kind == Hazard.STEEP).count();
+            assertTrue(bends + " bends", bends > 8);
+            assertTrue(steep + " descents", steep > 0);
+        }
+    }
 }

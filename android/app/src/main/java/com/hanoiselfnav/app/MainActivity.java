@@ -167,7 +167,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         mapView.getMapAsync(m -> {
             map = m;
             map.setCameraPosition(new CameraPosition.Builder().target(CENTER).zoom(15.4).tilt(50).bearing(-15).build());
-            map.setMinZoomPreference(9);
+            map.setMinZoomPreference(5);
             map.setMaxZoomPreference(19);
             map.getUiSettings().setLogoEnabled(false);
             map.getUiSettings().setAttributionGravity(android.view.Gravity.TOP | android.view.Gravity.START);
@@ -198,7 +198,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
                 Log.e(TAG, "pack", e);
                 ui.post(() -> {
                     bar.setVisibility(View.GONE);
-                    this.<TextView>findViewById(R.id.loadingText).setText("Không mở được dữ liệu bản đồ. Kiểm tra máy còn ít nhất 400 MB trống rồi mở lại.\n\n" + e.getMessage());
+                    this.<TextView>findViewById(R.id.loadingText).setText("Không mở được dữ liệu bản đồ. Kiểm tra máy còn ít nhất 800 MB trống rồi mở lại.\n\n" + e.getMessage());
                 });
             }
         });
@@ -539,7 +539,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         findViewById(R.id.startDemo).setEnabled(r != null);
         if (r == null) {
             main.setText("Không tìm được đường");
-            sub.setText("Thử chọn phương tiện khác hoặc một điểm gần đường hơn. Bản đồ chỉ có khu vực Hà Nội.");
+            sub.setText("Thử chọn phương tiện khác hoặc một điểm gần đường hơn. Bản đồ có 25 tỉnh thành miền Bắc.");
             return;
         }
         int cameras = 0, lights = 0, signs = 0;
@@ -811,8 +811,8 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         }
         layers.me(l.getLatitude(), l.getLongitude(), l.hasBearing() ? l.getBearing() : 0);
         if (!centred || follow) {
-            // Outside the map area the camera stays on Hanoi.
-            boolean inside = Geo.distance(l.getLatitude(), l.getLongitude(), CENTER.getLatitude(), CENTER.getLongitude()) < 60000;
+            // Outside northern Vietnam the camera stays on Hanoi.
+            boolean inside = l.getLatitude() > 19.7 && l.getLatitude() < 23.45 && l.getLongitude() > 102 && l.getLongitude() < 108.4;
             if (inside && screen == Screen.BROWSE) map.easeCamera(CameraUpdateFactory.newLatLng(new LatLng(l.getLatitude(), l.getLongitude())), 600);
             centred = true;
         }

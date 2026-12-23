@@ -1,9 +1,50 @@
-lat,lon,kind,source
-20.865981,105.5784,speed,kiemtraphatnguoi.com qua muoi-data
-20.910075,105.697208,speed,kiemtraphatnguoi.com qua muoi-data
-21.01033,105.44984,speed,kiemtraphatnguoi.com qua muoi-data
-20.866067,105.578675,speed,kiemtraphatnguoi.com qua muoi-data
-20.800683,105.645328,speed,kiemtraphatnguoi.com qua muoi-data
-21.190031,105.78115,speed,kiemtraphatnguoi.com qua muoi-data
-20.811714,105.645306,speed,kiemtraphatnguoi.com qua muoi-data
-21.189953,105.780714,speed,kiemtraphatnguoi.com qua muoi-data
+lat,lon,kind,value,note,source
+20.865981,105.5784,speed,0,,kiemtraphatnguoi.com qua muoi-data
+20.910075,105.697208,speed,0,,kiemtraphatnguoi.com qua muoi-data
+21.01033,105.44984,speed,0,,kiemtraphatnguoi.com qua muoi-data
+20.866067,105.578675,speed,0,,kiemtraphatnguoi.com qua muoi-data
+20.800683,105.645328,speed,0,,kiemtraphatnguoi.com qua muoi-data
+21.190031,105.78115,speed,0,,kiemtraphatnguoi.com qua muoi-data
+20.811714,105.645306,speed,0,,kiemtraphatnguoi.com qua muoi-data
+21.189953,105.780714,speed,0,,kiemtraphatnguoi.com qua muoi-data
+20.263274,105.974229,junction,2,"Nút giao Đinh Tiên Hoàng - Lương Văn Thăng, phường Hoa Lư",danh sách công an qua muoi-data
+20.541348,105.912511,junction,2,"Ngã ba Lý Thường Kiệt - Quốc lộ 1A (cầu Hồng Phú), phường Phủ Lý",danh sách công an qua muoi-data
+20.545898,105.880856,junction,2,"Ngã năm ĐT494B - đường tránh Phủ Lý - Ngô Gia Tự, phường Phù Vân",danh sách công an qua muoi-data
+20.643552,105.924342,junction,2,"Ngã ba Nguyễn Hữu Tiến - Nguyễn Văn Linh, phường Đồng Văn",danh sách công an qua muoi-data
+20.528662,105.900113,junction,2,"Ngã tư Hoàng Văn Thụ - Lê Chân, phường Liêm Tuyền",danh sách công an qua muoi-data
+20.525234,105.91556,junction,2,"Ngã tư Quốc lộ 1A - Nguyễn Thị Định, phường Phủ Lý",danh sách công an qua muoi-data
+20.542747,105.905826,junction,2,"Ngã ba Lý Thường Kiệt - Lý Thái Tổ, phường Phù Vân",danh sách công an qua muoi-data
+20.56824,105.884228,junction,2,"Ngã tư ĐT494 - đường tránh Phủ Lý, phường Lý Thường Kiệt",danh sách công an qua muoi-data
+20.509431,106.003431,junction,2,"Ngã tư Quốc lộ 21B - Quốc lộ 37B, xã Bình Mỹ",danh sách công an qua muoi-data
+20.551423,105.916998,junction,2,"Ngã tư Nguyễn An Ninh - Quốc lộ 1A, phường Hà Nam",danh sách công an qua muoi-data
+20.261685,105.969664,junction,2,"Nút giao Trần Hưng Đạo - Lương Văn Thăng, phường Hoa Lư",danh sách công an qua muoi-data
+20.538035,105.958575,junction,2,"Ngã ba Quốc lộ 21B - đường nối hai cao tốc (gần Bệnh viện Bạch Mai), phường Liêm Tuyền",danh sách công an qua muoi-data
+20.250165,105.975742,junction,2,"Nút giao Quốc lộ 10 - cầu Lim - Nguyễn Huệ, phường Hoa Lư",danh sách công an qua muoi-data
+20.265404,105.967938,junction,2,"Nút giao Trần Hưng Đạo - Tràng An, phường Hoa Lư",danh sách công an qua muoi-data
+20.250456,105.974582,junction,2,"Nút giao Trần Hưng Đạo - 30/6 - cầu Lim, phường Hoa Lư",danh sách công an qua muoi-data
+20.42426,105.918093,junction,2,"Ngã tư Quốc lộ 1A - ĐT495B, xã Thanh Liêm",danh sách công an qua muoi-data
+20.556772,106.007965,junction,2,"Ngã tư đường nối hai cao tốc - ĐT491, xã Bình Lục",danh sách công an qua muoi-data
+20.571665,105.873002,junction,2,"Ngã tư ĐT494 - ĐT494B (khu vực cầu Quế), phường Lý Thường Kiệt",danh sách công an qua muoi-data
+20.52941,105.914933,junction,2,"Ngã tư Quốc lộ 1A - Đinh Tiên Hoàng (cầu Châu Sơn), phường Phủ Lý",danh sách công an qua muoi-data
+20.490562,106.006292,junction,2,"Ngã năm Quốc lộ 21A - Quốc lộ 37B - đường 3/2, xã Bình Mỹ",danh sách công an qua muoi-data
+21.322778,105.612611,speed,0,,kiemtraphatnguoi.com qua muoi-data
+21.321167,105.615667,speed,0,,kiemtraphatnguoi.com qua muoi-data
+21.303778,105.618139,speed,0,,kiemtraphatnguoi.com qua muoi-data
+22.389078,104.835748,junction,2,"Ngã ba Pắc Há (Quốc lộ 2 - Quốc lộ 279), Bắc Quang",danh sách công an qua muoi-data
+22.818096,104.986607,junction,2,"Ngã tư sở (Trần Phú - Minh Khai), Hà Giang",danh sách công an qua muoi-data
+22.415868,104.807562,junction,2,"Ngã ba Việt Quang đi Quang Bình (Quốc lộ 2 - Quốc lộ 279), Bắc Quang",danh sách công an qua muoi-data
+22.830613,104.986269,junction,2,"Ngã tư chợ (Nguyễn Thái Học - Trần Hưng Đạo), Hà Giang",danh sách công an qua muoi-data
+22.495778,104.87506,junction,2,"Ngã tư Tân Quang (Quốc lộ 2 - ĐT177), Bắc Quang",danh sách công an qua muoi-data
+22.830252,104.983566,junction,2,"Ngã tư Bảo tàng (Quốc lộ 4C - Trần Hưng Đạo), Hà Giang",danh sách công an qua muoi-data
+22.830306,104.987985,junction,2,"Ngã tư Thành ủy (Trần Phú - Trần Hưng Đạo), Hà Giang",danh sách công an qua muoi-data
+22.837562,105.012788,junction,2,"Ngã tư Ngọc Hà (Lý Thường Kiệt - Sơn Hà), Hà Giang",danh sách công an qua muoi-data
+22.828288,104.984003,junction,2,"Ngã tư VNPT (Nguyễn Trãi - Cầu Yên Biên), Hà Giang",danh sách công an qua muoi-data
+22.40946,104.579218,junction,2,"Đường đôi Trần Hưng Đạo - Trần Phú, Yên Bình, Quang Bình",danh sách công an qua muoi-data
+22.410269,104.586703,junction,2,"Đầu đường đôi (Trần Hưng Đạo) giao ĐT183, Yên Bình, Quang Bình",danh sách công an qua muoi-data
+22.82532,104.987774,junction,2,"Ngã tư Lê Hồng Phong (Trần Phú - Lê Hồng Phong), Hà Giang",danh sách công an qua muoi-data
+22.828238,104.985796,junction,2,"Ngã năm Cầu mới (Nguyễn Thái Học - Cầu Yên Biên), Hà Giang",danh sách công an qua muoi-data
+22.413405,104.578686,junction,2,"Cổng chào cũ (Quốc lộ 279 - Trần Phú), Yên Bình, Quang Bình",danh sách công an qua muoi-data
+22.816297,104.981264,junction,2,"Ngã ba Nguyễn Trãi - đường 19/5, Hà Giang",danh sách công an qua muoi-data
+22.828362,104.987644,junction,2,"Ngã tư trường cấp II Yên Biên (Trần Phú - An Cư), Hà Giang",danh sách công an qua muoi-data
+22.819635,104.983652,junction,2,"Ngã tư bệnh viện (Nguyễn Thái Học - Minh Khai), Hà Giang",danh sách công an qua muoi-data
+22.414335,104.5926,junction,2,"Ngã ba Quốc lộ 279 - ĐT178 đi Nà Chì, Yên Bình, Quang Bình",danh sách công an qua muoi-data
