@@ -32,7 +32,7 @@ MIN_ZOOM, MAX_ZOOM = 5, 14
 DEM_ZOOM = (5, 10)  # ground height tiles for the mountain shading
 DEM_FILE = BASE_DIR / "data" / "pack" / "dem.mbtiles"
 DEM_ATTRIBUTION = "Độ cao: GEDTM30, OpenGeoHub (CC BY 4.0)"
-ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Overture Maps Foundation'
 
 router = APIRouter()
 _pool: queue.LifoQueue[psycopg.Connection] = queue.LifoQueue(maxsize=8)

@@ -57,7 +57,7 @@ def find(text: str = "", rid: str = ""):
     for _ in range(12):
         found = nodes()
         for n in found:  # the exact label first: "Hủy" is also inside "Xuân Thủy"
-            if (text and n.get("text", "").casefold() == text.casefold()) or (rid and n.get("resource-id", "").endswith("/" + rid)):
+            if (text and n.get("text", "").casefold() == text.casefold() and "EditText" not in n.get("class", "")) or (rid and n.get("resource-id", "").endswith("/" + rid)):
                 return n
         for n in found:
             if text and text in n.get("text", ""):
