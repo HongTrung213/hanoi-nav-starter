@@ -96,6 +96,16 @@ def write(text: str) -> None:
         time.sleep(1)
 
 
+def first_button() -> None:
+    """Scrolls the row under the search box back to its start. A slow emulator may take the start of a swipe for a tap, and "Nhà" plans a trip,
+    so it swipes only while that button is out of sight."""
+    for _ in range(14):
+        if any(n.get("text", "").endswith("Nhà") for n in nodes()):
+            break
+        adb("shell", "input", "swipe", "300", y, "700", y, "200")
+    time.sleep(1)
+
+
 def stop_driving() -> None:
     """The map moves all the time while driving and uiautomator cannot read it, so tap by position."""
     start = len(log())
@@ -185,11 +195,7 @@ wait_log("vehicle moto_app", 10)
 find(text="Vùng phát thải thấp Hà Nội")
 tap(text="Đóng")
 shot("1f_zones_map")
-for _ in range(14):  # from the middle: a slow phone may take the start of a swipe for a tap, and the first button plans a trip
-    adb("shell", "input", "swipe", "300", y, "700", y, "200")
-    if any(n.get("text", "").endswith("Xăng") for n in nodes()):
-        break
-time.sleep(1)
+first_button()
 
 tap(text="Xăng")
 time.sleep(4)
@@ -218,8 +224,7 @@ wait_log("saved 1", 10, start)
 for _ in range(2):
     adb("shell", "input", "keyevent", "BACK")
     time.sleep(1.5)
-for _ in range(3):
-    adb("shell", "input", "swipe", "60", y, "600", y, "200")
+first_button()
 start = len(log())
 tap(text="Nhà")
 print("home:", wait_log(r"route \d+ m in \d+ ms", 60, start), wait_log(r"bus \d+ trips in \d+ ms", 60, start))
