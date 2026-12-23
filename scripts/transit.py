@@ -258,12 +258,18 @@ def main() -> None:
             continue
         ids, moves = in_order(ids, [s[0] for s in stops])
         moved += moves > 0
-        line = join([[node[n] for n in way[m[1]][0] if n in node] for m in members if m[0] == "w" and m[1] in way and not m[2].startswith("platform")])
+        ways = [[node[n] for n in way[m[1]][0] if n in node] for m in members if m[0] == "w" and m[1] in way and not m[2].startswith("platform")]
+        line = join(ways)
         at = [stops[s][0] for s in ids]
         along = None
         if len(line) > 1:
+            drawn = {frozenset(x) for w in ways for x in zip(w, w[1:])}
+            torn = any(metres(a, b) > 150 and frozenset((a, b)) not in drawn for a, b in zip(line, line[1:]))  # would go straight across houses
             line = simplify(line, 6)
             along = fits(line, at)
+            if torn and along and tags["route"] == "bus" and (road := by_road(at)):
+                line, along = road
+                by_valhalla += 1
         if along is None and tags["route"] == "bus" and (road := by_road(at)):
             line, along = road
             by_valhalla += 1

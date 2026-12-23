@@ -30,10 +30,20 @@
     <div class="modes" role="radiogroup" aria-label="Phương tiện">
       <button data-mode="motorcycle" class="on">Xe máy</button>
       <button data-mode="car">Ô tô</button>
+      <button data-mode="bus">Xe buýt</button>
       <button data-mode="bicycle">Xe đạp</button>
       <button data-mode="walk">Đi bộ</button>
     </div>
     <label id="vehicleBox" class="vehicle">♻️ <select id="vehicle" aria-label="Loại xe, để tránh vùng phát thải thấp"></select></label>
+    <div id="busBox" hidden>
+      <div class="bus-options">
+        <label>Đi lúc <input id="busTime" type="time" aria-label="Giờ đi" /></label>
+        <button type="button" id="lessWalk" aria-pressed="false">Ít đi bộ</button>
+      </div>
+      <div id="trips" class="trips"></div>
+      <details><summary>Chi tiết tuyến</summary><ol id="steps"></ol></details>
+      <p class="hint">Giờ là ước tính theo tần suất chạy xe trong OpenStreetMap. App không biết xe đang ở đâu.</p>
+    </div>
     <div id="routeBox" hidden>
       <p id="zoneInfo" class="zone" hidden></p>
       <p class="summary"><b id="routeTime"></b> <span id="routeDist"></span></p>
@@ -70,6 +80,7 @@
     <div id="layerGrid"></div>
     <p>Giới hạn tốc độ chỉ hiện ở đường đã có dữ liệu biển báo. Chưa có tình trạng kẹt xe trực tiếp.</p>
   </section>
+  <div id="floors" class="card floors" role="radiogroup" aria-label="Chọn tầng" hidden></div>
   <button id="view3d" class="card toggle" aria-pressed="true">3D</button>
   <button id="followBtn" class="card toggle follow" hidden>Về vị trí</button>
   <div id="toast" class="toast" role="status" hidden></div>

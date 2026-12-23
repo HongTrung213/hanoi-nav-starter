@@ -1052,7 +1052,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             x.setText(g.walk ? "🚶" + Math.max(1, Math.round(g.minutes)) : String.join(" ", g.refs.subList(0, Math.min(3, g.refs.size()))));
             x.setTextSize(14);
             x.setGravity(android.view.Gravity.CENTER);
-            x.setTextColor(g.walk ? getColor(R.color.ink) : 0xFFFFFFFF);
+            x.setTextColor(g.walk || androidx.core.graphics.ColorUtils.calculateLuminance(MapLayers.colour(g)) > 0.4 ? getColor(R.color.ink) : 0xFFFFFFFF);
             x.setPadding(dp(9), 0, dp(9), 0);
             android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
             d.setCornerRadius(dp(8));
@@ -1080,7 +1080,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             } else {
                 s.append(g.metro ? "🚇 Metro " : "🚌 Xe ").append(String.join(" hoặc ", g.refs)).append(" lúc khoảng ").append(clockText(at + g.wait));
                 s.append("\nLên: ").append(g.board).append("\nXuống: ").append(g.alight).append(" (").append(g.stops).append(" trạm, ").append(duration(g.minutes * 60)).append(")");
-                if (g.every > 0) s.append("\n").append(g.refs.get(0)).append(" chạy ").append(g.every).append(" phút một chuyến, chuyến cuối rời bến ").append(clockText(g.last));
+                if (g.every > 0) s.append("\n").append(g.refs.get(0)).append(" chạy khoảng ").append(g.every).append(" phút một chuyến, chuyến cuối rời bến ").append(clockText(g.last));
             }
             at += g.minutes + g.wait;
         }

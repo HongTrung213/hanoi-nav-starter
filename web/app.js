@@ -4,7 +4,9 @@ const $ = (id) => document.getElementById(id);
 const BOUNDS = [[101.5, 19.2], [108.9, 23.9]];
 const KIND = { place: 'Khu vực', poi: 'Địa điểm', address: 'Địa chỉ', street: 'Đường', bus_stop: 'Trạm xe buýt' };
 
+let inside = null, plans = null, floor = 0;  // floor plans, see lookInside
 const state = {
+  trips: [], trip: null, less: false,
   from: null, to: null, mode: 'motorcycle', sessionId: null, coords: [], follow: true,
   watchId: null, simTimer: null, sending: false, markers: {}, lastPos: null, active: 'to', found: [],
 };
@@ -42,9 +44,26 @@ map.on('style.load', () => {
     'icon-size': ['interpolate', ['linear'], ['zoom'], 12, 0.6, 16, 1.1] } });
   map.addSource('found', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addLayer({ id: 'found', type: 'circle', source: 'found', paint: { 'circle-radius': 8, 'circle-color': '#1ba94c', 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 } });
+  const what = (v) => ['==', ['get', 'what'], v], font = ['Noto Sans Regular'];
+  map.addSource('trip', { type: 'geojson', data: tripData() });
+  map.addLayer({ id: 'trip-walk', type: 'line', source: 'trip', filter: what('walk'), layout, paint: { 'line-color': dark() ? '#b8c2d0' : '#5b6675', 'line-width': 5, 'line-dasharray': [0.1, 1.7] } });
+  map.addLayer({ id: 'trip-edge', type: 'line', source: 'trip', filter: what('ride'), layout, paint: { 'line-color': '#fff', 'line-width': 10 } });
+  map.addLayer({ id: 'trip-ride', type: 'line', source: 'trip', filter: what('ride'), layout, paint: { 'line-color': ['get', 'colour'], 'line-width': 6.5 } });
+  map.addLayer({ id: 'trip-stops', type: 'circle', source: 'trip', filter: what('stop'), paint: { 'circle-radius': 6, 'circle-color': '#fff', 'circle-stroke-width': 3, 'circle-stroke-color': ['get', 'colour'] } });
+  map.addLayer({ id: 'trip-names', type: 'symbol', source: 'trip', filter: what('stop'), layout: { 'text-field': ['get', 'text'], 'text-font': font, 'text-size': 14, 'text-offset': [0, 0.9], 'text-anchor': 'top', 'text-max-width': 12 },
+    paint: { 'text-color': dark() ? '#fff' : '#1a2230', 'text-halo-color': dark() ? '#1b212b' : '#fff', 'text-halo-width': 2 } });
+  const room = dark() ? ['#252c37', '#54432f', '#2f4a39', '#2f3540', '#39424f'] : ['#f7f4ec', '#fbe2c4', '#d6eed9', '#e4e4e7', '#dce6f6'];
+  map.addSource('indoor', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  map.addLayer({ id: 'indoor-rooms', type: 'fill', source: 'indoor', paint: { 'fill-color': ['match', ['get', 'kind'], 'hall', room[0], 'food', room[1], 'large', room[2], 'service', room[3], room[4]] } }, 'trip-walk');
+  map.addLayer({ id: 'indoor-walls', type: 'line', source: 'indoor', paint: { 'line-color': dark() ? '#5b6675' : '#b3bac6', 'line-width': 1 } }, 'trip-walk');
+  map.addLayer({ id: 'indoor-names', type: 'symbol', source: 'indoor', layout: { 'icon-image': ['coalesce', ['get', 'icon'], ''], 'icon-size': 0.8, 'text-field': ['coalesce', ['get', 'name'], ''], 'text-font': font, 'text-size': 12,
+    'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true, 'text-max-width': 7 }, paint: { 'text-color': dark() ? '#e8ecf2' : '#2b3442', 'text-halo-color': dark() ? '#1b212b' : '#fff', 'text-halo-width': 1.2 } }, 'trip-walk');
   showFound(state.found);
+  inside = null;
   showLayers();
+  lookInside();
 });
+map.on('moveend', () => lookInside());
 map.on('click', (e) => {
   if (state.sessionId) return;
   const layers = ['cameras', 'found'].filter((l) => map.getLayer(l)), hit = map.queryRenderedFeatures(e.point, { layers })[0];
@@ -102,7 +121,7 @@ function setPlace(which, place) {
   $('results').hidden = true; showFound([]);
   if (which === 'to') showDetails(place);
   if (state.from && state.to) return planRoute();
-  state.coords = []; drawRoute(); $('routeBox').hidden = true;
+  state.coords = []; drawRoute(); $('routeBox').hidden = true; $('busBox').hidden = true; showTrip(null);
   if (place) { map.flyTo({ center: [place.lon, place.lat], zoom: 16.5 }); state.active = which === 'to' ? 'from' : 'to'; }
 }
 
@@ -234,7 +253,10 @@ function showRoute(route) { state.coords = decodePolyline6(route.shape.encoded);
 
 let planSeq = 0;
 async function planRoute() {
-  const seq = ++planSeq;
+  const seq = ++planSeq, bus = state.mode === 'bus';
+  $('busBox').hidden = !bus; $('routeBox').hidden = bus;
+  if (bus) return planBus(seq);
+  showTrip(null);
   const route = await api('/api/navigation/route', 'POST', routeBody());
   if (seq !== planSeq) return;
   showRoute(route);
@@ -245,9 +267,90 @@ async function planRoute() {
   $('zoneInfo').hidden = !z.entered.length;
   $('zoneInfo').textContent = z.entered.length ? `🚫 Điểm đi hoặc đến nằm trong ${z.entered.join('; ')}` : '';
   $('routeBox').hidden = false;
-  const box = state.coords.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(state.coords[0], state.coords[0]));
+  fitTo(state.coords);
+}
+function fitTo(coords) {
+  const box = coords.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0]));
   const wide = innerWidth > 760;
   map.fitBounds(box, { padding: wide ? { top: 60, right: 70, bottom: 60, left: 430 } : { top: 300, right: 50, bottom: 60, left: 50 }, pitch: 30, bearing: 0, maxZoom: 16.5 });
+}
+
+// ---- Bus and metro -----------------------------------------------------------
+const clockText = (m) => `${Math.floor(m / 60) % 24}:${String(Math.round(m) % 60).padStart(2, '0')}`;
+const colourOf = (g) => (/^#[0-9a-f]{6}$/i.test(g.colour) ? g.colour : g.kind === 'metro' ? '#c2410c' : '#1b8f4a');
+const inkOn = (c) => ([1, 3, 5].reduce((s, i, k) => s + parseInt(c.slice(i, i + 2), 16) * [0.3, 0.59, 0.11][k], 0) > 150 ? '#1b2430' : '#fff');
+const el = (tag, textContent, className = '') => Object.assign(document.createElement(tag), { textContent, className });
+function tripData() {
+  const features = [];
+  for (const g of state.trip?.legs || []) {
+    const coordinates = g.shape.map(([a, b]) => [b, a]), walk = g.kind === 'walk', colour = colourOf(g);
+    if (coordinates.length > 1) features.push({ type: 'Feature', properties: { what: walk ? 'walk' : 'ride', colour }, geometry: { type: 'LineString', coordinates } });
+    if (!walk) for (const [at, text] of [[0, `${g.kind === 'metro' ? 'Metro' : 'Xe'} ${g.refs.join(', ')}\n${g.board}`], [-1, g.alight]]) features.push({ type: 'Feature', properties: { what: 'stop', colour, text }, geometry: { type: 'Point', coordinates: coordinates.at(at) } });
+  }
+  return { type: 'FeatureCollection', features };
+}
+function showTrip(t) {
+  state.trip = t;
+  map.getSource('trip')?.setData(tripData());
+  if (!t) return;
+  [...$('trips').children].forEach((b, i) => { b.ariaPressed = String(state.trips[i] === t); });
+  let at = state.clock;
+  $('steps').replaceChildren(...t.legs.map((g) => {
+    const text = g.kind === 'walk' ? `Đi bộ ${metres(g.metres)}, ${Math.max(1, Math.round(g.minutes))} phút`
+      : `${g.kind === 'metro' ? 'Metro' : 'Xe'} ${g.refs.join(' hoặc ')} lúc khoảng ${clockText(at + g.wait)}\nLên: ${g.board}\nXuống: ${g.alight} (${g.stops} trạm, ${Math.round(g.minutes)} phút)${g.every ? `\n${g.refs[0]} chạy khoảng ${Math.round(g.every)} phút một chuyến, chuyến cuối rời bến ${clockText(g.last)}` : ''}`;
+    at += g.minutes + (g.wait || 0);
+    return el('li', text);
+  }));
+  fitTo(t.legs.flatMap((g) => g.shape.map(([a, b]) => [b, a])));
+}
+async function planBus(seq) {
+  state.coords = []; drawRoute();
+  $('trips').replaceChildren(el('p', 'Đang tìm chuyến…'));
+  const q = new URLSearchParams({ from_lat: state.from.lat, from_lon: state.from.lon, to_lat: state.to.lat, to_lon: state.to.lon, less_walking: state.less });
+  if ($('busTime').value) { const [h, m] = $('busTime').value.split(':'); q.set('clock', h * 60 + +m); }
+  const { clock, trips } = await api(`/api/transit?${q}`);
+  if (seq !== planSeq) return;
+  state.trips = trips; state.clock = clock;
+  $('trips').replaceChildren(...(trips.length ? trips.map((t) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.append(el('b', `${Math.round(t.minutes)} phút, đến ${clockText(clock + t.minutes)}`), `${t.fare ? `${t.fare.toLocaleString('vi-VN')} đ` : 'chưa rõ giá vé'}, ${t.changes ? `đổi xe ${t.changes} lần` : 'không phải đổi xe'}`, document.createElement('br'),
+      ...t.legs.filter((g) => g.kind !== 'walk' || g.minutes >= 1.5 || t.legs.length <= 3).map((g) => {
+        const i = el('i', g.kind === 'walk' ? `🚶 ${Math.max(1, Math.round(g.minutes))}` : g.refs.slice(0, 3).join(' '), g.kind);
+        if (g.kind !== 'walk') { i.style.background = colourOf(g); i.style.color = inkOn(colourOf(g)); }
+        return i;
+      }));
+    b.onclick = () => showTrip(t);
+    return b;
+  }) : [el('p', 'Không có tuyến phù hợp. Có thể đã hết giờ chạy, hoặc không có trạm nào gần. Thử đổi giờ đi.')]));
+  showTrip(trips[0] || null);
+}
+$('busTime').onchange = guard(() => state.from && state.to && planRoute());
+$('lessWalk').onclick = guard(() => { state.less = !state.less; $('lessWalk').ariaPressed = String(state.less); return state.from && state.to && planRoute(); });
+
+// ---- Floor plans: near a building that has one, a floor picker appears ----------
+const showFloor = (level) => {
+  floor = level;
+  for (const id of ['indoor-rooms', 'indoor-walls', 'indoor-names']) map.setFilter(id, ['==', ['get', 'level'], level]);
+  for (const b of $('floors').children) b.ariaChecked = String(+b.dataset.level === level);
+};
+async function lookInside() {
+  if (!map.getSource('indoor')) return;
+  const { lat, lng } = map.getCenter(), close = map.getZoom() >= 15.7 && !state.sessionId;
+  if (close && !plans) plans = await fetch('/api/indoor.json').then((r) => r.json()).catch(() => []);
+  const b = (close && plans.find(({ bounds: [s, w, n, e] }) => lat > s && lat < n && lng > w && lng < e)) || null;
+  if (b === inside || !map.getSource('indoor')) return;
+  inside = b;
+  $('floors').hidden = !b;
+  map.getSource('indoor').setData({ type: 'FeatureCollection', features: b?.features || [] });
+  if (b) {
+    // Signs in Vietnam call the ground floor 1 and the floors below it B1, B2.
+    $('floors').replaceChildren(...b.levels.toReversed().map((l) => {
+      const x = el('button', l < 0 ? `B${-l}` : `${l + 1}`); x.role = 'radio'; x.dataset.level = l; x.title = `Tầng ${x.textContent}`; x.onclick = () => showFloor(l); return x;
+    }));
+    showFloor(b.levels.includes(0) ? 0 : b.levels.at(-1));
+  }
+  showLayers();
 }
 
 async function begin() {
@@ -403,8 +506,9 @@ function showLayers() {
   const groups = map.getStyle().metadata.groups.filter((g) => g.id !== 'signs');  // the web draws no signs on the map
   const show = (id, on) => { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'); };
   const apply = (g) => {
-    for (const id of g.id === 'cameras' ? ['cameras'] : g.layers) show(id, layerOn(g));
-    if (g.id === 'buildings') show('building-flat', !layerOn(g));
+    // Around a floor plan the buildings are flat and the places of other floors are hidden.
+    for (const id of g.id === 'cameras' ? ['cameras'] : g.layers) show(id, layerOn(g) && !(inside && /^(building-3d|poi-\d)$/.test(id)));
+    if (g.id === 'buildings') show('building-flat', !layerOn(g) || !!inside);
   };
   groups.forEach(apply);
   $('layerGrid').replaceChildren(...groups.map((g) => {

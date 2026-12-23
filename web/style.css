@@ -22,7 +22,7 @@ button.danger { background: #b3261e; color: #fff; }
 .results b { display: block; font-weight: 600; }
 .results span { color: var(--muted); font-size: 13px; }
 .results p { margin: 8px 16px; color: var(--muted); }
-.modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+.modes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
 .modes button { padding: 8px 4px; font-size: 14px; }
 .modes .on { background: #dcebe2; color: var(--green); }
 .summary { margin: 12px 2px 8px; color: var(--muted); } .summary b { font-size: 22px; color: var(--green); margin-right: 6px; }
@@ -77,3 +77,14 @@ button.danger { background: #b3261e; color: #fff; }
 .vehicle[hidden] { display: none; }
 .vehicle select { flex: 1; min-width: 0; padding: 7px; border: 1px solid #cfd6dc; border-radius: 9px; background: transparent; color: inherit; font: inherit; }
 .zone { margin: 10px 0 0; color: #b3190f; font-size: 14px; }
+
+.bus-options { display: flex; gap: 8px; margin-top: 10px; align-items: center; font-size: 14px; } .bus-options label { background: #eef1f4; border-radius: 20px; padding: 6px 12px; } .bus-options input { border: 0; background: none; font: inherit; }
+.bus-options button { border-radius: 20px; padding: 8px 14px; font-size: 14px; } .bus-options [aria-pressed="true"] { background: var(--green); color: #fff; }
+.trips { display: flex; gap: 8px; overflow-x: auto; margin: 10px -12px 0; padding: 2px 12px 6px; }
+.trips button { flex: none; min-width: 180px; text-align: left; background: #fff; border-radius: 14px; outline: 1px solid var(--line); outline-offset: -1px; font-weight: 400; color: var(--muted); font-size: 14px; }
+.trips button[aria-pressed="true"] { outline: 2px solid var(--green); } .trips b { display: block; font-size: 17px; color: var(--ink); }
+.trips i { display: inline-block; font-style: normal; margin: 8px 4px 0 0; padding: 4px 8px; border-radius: 8px; color: #fff; } .trips i.walk { background: #e8ebf0; color: var(--ink); }
+#busBox details { margin-top: 8px; font-size: 14px; } #busBox summary { cursor: pointer; color: var(--green); font-weight: 600; } #steps { margin: 6px 0 0; padding-left: 20px; max-height: 30vh; overflow: auto; } #steps li { margin-bottom: 8px; white-space: pre-line; }
+.hint { margin: 8px 2px 0; font-size: 12px; color: var(--muted); }
+.floors { right: 10px; bottom: calc(256px + env(safe-area-inset-bottom)); width: 44px; overflow: hidden; } .floors button { display: block; width: 100%; border-radius: 0; background: #fff; padding: 11px 0; } .floors [aria-checked="true"] { background: #dde2e9; }
+.navigating .floors { display: none; }

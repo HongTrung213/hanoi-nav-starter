@@ -45,6 +45,8 @@ def check_api() -> None:
         "origin": {"lat": 22.336, "lon": 103.844}, "destination": {"lat": 22.386, "lon": 103.46}, "mode": "car"}).json()
     kinds = [e["kind"] for e in trip["events"]]
     check("mountain trip Sa Pa - Lai Châu warns of bends and long descents", {"CURVE", "STEEP"} <= set(kinds), f"{kinds.count('CURVE')} bends, {kinds.count('STEEP')} descents")
+    trips = requests.get(f"{BASE}/api/transit", params={"from_lat": 21.0287, "from_lon": 105.8522, "to_lat": 20.9503, "to_lon": 105.747, "clock": 540}, timeout=20).json()["trips"]
+    check("bus and metro to Yên Nghĩa uses metro 2A", bool(trips) and any("T2A" in g.get("refs", []) for t in trips for g in t["legs"]), [round(t["minutes"]) for t in trips])
     check("mountain shading", requests.get(f"{BASE}/dem/9/403/223.png", timeout=10).status_code == 200)
     native = requests.get(f"{BASE}/style.json?platform=android", timeout=10).json()
     check("android style never has text without glyphs",
@@ -87,6 +89,18 @@ def check_ui(kind: str, viewport: dict) -> list[str]:
         rides = page.locator(".rides a").count()
         assert rides == (2 if kind == "phone" else 0), f"ride links: {rides}"
         out.append(f"route: {page.inner_text('#routeBox .summary')}")
+        page.click("[data-mode=bus]")
+        page.fill("#busTime", "09:00")
+        page.wait_for_selector("#trips button[aria-pressed=true]")
+        page.click("#lessWalk")
+        page.wait_for_timeout(1500)
+        page.click("#busBox summary")
+        page.wait_for_timeout(1500)
+        shot("3b-bus")
+        out.append(f"bus: {page.inner_text('#trips button >> nth=0')!r}")
+        page.click("[data-mode=motorcycle]")
+        page.wait_for_selector("#routeBox:not([hidden])")
+        page.wait_for_timeout(1500)
         page.click("#simulateBtn")
         page.wait_for_function("document.querySelector('#remaining').textContent !== '--'")
         first = float(page.inner_text("#remaining"))
@@ -112,6 +126,14 @@ def check_ui(kind: str, viewport: dict) -> list[str]:
         page.click("#layerClose")
         page.wait_for_timeout(3000)
         shot("6-dark")
+        page.goto(f"{BASE}/ui#17.2/21.0271/105.8995")
+        page.reload()
+        page.wait_for_selector("#floors:not([hidden]) button")
+        page.wait_for_timeout(2500)
+        assert page.locator("#floors button").count() == 4
+        page.click("#floors button:has-text('2')")
+        page.wait_for_timeout(1500)
+        shot("7-indoor")
         browser.close()
     if errors:
         raise RuntimeError(f"{kind}: {errors[:3]}")

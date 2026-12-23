@@ -8,7 +8,7 @@ import uuid
 from pathlib import Path
 from collections import deque
 from contextlib import asynccontextmanager
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Any, Literal
 
 import psycopg
@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 from psycopg.rows import dict_row
 from shapely.geometry import LineString
 
-from app import low_emission, roads
+from app import low_emission, roads, transit
 from app.basemap import router as basemap_router
 from app.polyline6 import decode_polyline6
 
@@ -548,6 +548,41 @@ def _build_navigation_route(req: RouteRequest) -> tuple[dict[str, Any], dict[str
 @app.get("/api/low-emission")
 def low_emission_rules() -> dict[str, Any]:
     return {k: v for k, v in low_emission.DATA.items() if k != "zones"}
+
+
+INDOOR = Path(__file__).resolve().parent.parent / "android" / "app" / "src" / "main" / "assets" / "indoor.json"
+
+
+@app.get("/api/indoor.json", include_in_schema=False)
+def indoor_plans() -> FileResponse:
+    """Floor plans of a few malls and a museum. Same file as in the phone app."""
+    return FileResponse(INDOOR, media_type="application/json", headers={"Cache-Control": "public, max-age=3600"})
+
+
+@app.get("/api/transit")
+def transit_trips(from_lat: float, from_lon: float, to_lat: float, to_lon: float, clock: int | None = None, less_walking: bool = False) -> dict[str, Any]:
+    """Trips by bus and metro. clock = minutes after midnight, now when left out. Times are estimates: there is no live bus data."""
+    if clock is None:
+        now = datetime.now(timezone(timedelta(hours=7)))
+        clock = now.hour * 60 + now.minute
+    trips = transit.network().plan(from_lat, from_lon, to_lat, to_lon, clock % 1440, less_walking)
+    for trip in trips:
+        for leg in trip["legs"]:
+            if leg["kind"] != "walk":
+                continue
+            leg["shape"] = [leg["from"], leg["to"]]
+            if leg["metres"] < 60:
+                continue
+            try:
+                raw = post_valhalla("route", {"costing": "pedestrian", "directions_type": "none", "locations": [{"lat": a, "lon": b} for a, b in (leg["from"], leg["to"])]})["trip"]
+            except HTTPException:
+                continue  # no path there: a straight line will do
+            length = raw["summary"]["length"] * 1000
+            if length <= leg["metres"] * 3 + 150:
+                trip["minutes"] += length / 75 - leg["minutes"]
+                leg |= {"metres": length, "minutes": length / 75, "shape": [leg["from"], *([lat, lon] for lon, lat in decode_polyline6(raw["legs"][0]["shape"])), leg["to"]]}
+    trips.sort(key=lambda t: t["minutes"])
+    return {"clock": clock, "trips": trips}
 
 
 @app.post("/api/navigation/route")
