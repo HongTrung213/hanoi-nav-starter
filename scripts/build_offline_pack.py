@@ -1,8 +1,10 @@
 """Build everything the phone needs to work with no server: map, search, roads and warnings.
 
 Reads PostGIS and data/work/*.opl (made here from the OSM extract). Writes data/pack/:
-  hanoi.mbtiles  vector map, zoom 5-14        hanoi.nav  routing graph + lanes + limits + warnings
-  dem.mbtiles    ground heights for shading   places.db  place search (SQLite)       pack.json  build id and counts
+  hanoi.tiles  vector map, zoom 5-14, and ground heights    hanoi.nav  routing graph + lanes + limits + warnings
+  places.db    place search (SQLite)                        pack.json  build id and counts
+  dem.mbtiles  ground heights for the web map, not for the phone
+The app reads hanoi.tiles and hanoi.nav inside the APK and copies only places.db to the phone's storage.
 Also stores the warnings in PostGIS (table nav_hazard) for the web app.
 """
 from __future__ import annotations
@@ -34,6 +36,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 from app import basemap, roads  # noqa: E402
 import mountain  # noqa: E402
+import pack_nav  # noqa: E402
+import pack_tiles  # noqa: E402
 from app.region import NAME, PBF  # noqa: E402
 
 WORK, PACK = ROOT / "data" / "work", ROOT / "data" / "pack"
@@ -446,10 +450,9 @@ def build_places(conn, target: Path) -> int:
 def write_styles(tmp: Path) -> None:
     for theme in basemap.THEMES:
         style = basemap.build_style("", labels=True, glyph_url="asset://fonts/NotoSans/{range}.pbf", theme=theme, sprite="asset://sprites/hanoi")
-        # MapLibre on Android reads the tiles straight from the file. The app fills in the folder.
-        style["sources"]["hanoi"] = {"type": "vector", "url": "mbtiles://{pack}/hanoi.mbtiles", "attribution": basemap.ATTRIBUTION}
-        style["sources"]["dem"] = {"type": "raster-dem", "url": "mbtiles://{pack}/dem.mbtiles", "encoding": "terrarium", "tileSize": 256,
-                                   "attribution": basemap.DEM_ATTRIBUTION}
+        # The app answers these addresses itself, from hanoi.tiles (Tiles.java). Nothing goes to the network.
+        style["sources"]["hanoi"]["tiles"] = ["https://pack.invalid/0/{z}/{x}/{y}"]
+        style["sources"]["dem"]["tiles"] = ["https://pack.invalid/1/{z}/{x}/{y}"]
         (tmp / f"style-{theme}.json").write_text(json.dumps(style, ensure_ascii=False), encoding="utf-8")
 
 
@@ -475,7 +478,7 @@ def main() -> int:
         hz = hazards(conn)
         with ThreadPoolExecutor() as pool:
             tiles = pool.submit(build_tiles, tmp / "hanoi.mbtiles")
-            info = build_graph(conn, hz, tmp / "hanoi.nav")
+            info = build_graph(conn, hz, tmp / "plain.nav")
             conn.execute("DROP TABLE IF EXISTS nav_hazard")
             conn.execute("CREATE TABLE nav_hazard(id bigserial PRIMARY KEY, kind smallint NOT NULL, value int NOT NULL, note text NOT NULL, "
                          "bearing smallint, geom geometry(Point,4326) NOT NULL)")
@@ -487,6 +490,10 @@ def main() -> int:
             info["tiles"] = tiles.result()
     info["height_tiles"] = mountain.build_dem_tiles(tmp / "dem.mbtiles", basemap.DEM_ZOOM)
     info["build"] = f"{basemap.build_id()}-{int(time.time())}"  # new id each time, so phones replace the old copy
+    pack_nav.write(tmp / "plain.nav", tmp / "hanoi.nav")
+    (tmp / "plain.nav").unlink()
+    pack_tiles.write([tmp / "hanoi.mbtiles", tmp / "dem.mbtiles"], tmp / "hanoi.tiles")
+    (tmp / "hanoi.mbtiles").unlink()  # dem.mbtiles stays for the web map
     write_styles(tmp)
     (tmp / "pack.json").write_text(json.dumps(info), encoding="utf-8")
     if PACK.exists():

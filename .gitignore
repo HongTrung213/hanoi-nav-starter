@@ -25,3 +25,7 @@ build/
 local.properties
 *.apk
 .idea/
+
+# Rust
+/rust/navcore/target/
+/android/app/src/main/jniLibs/

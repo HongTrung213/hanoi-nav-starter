@@ -14,6 +14,9 @@ android {
         versionName = "0.17.0"
     }
 
+    // Read in place from the APK, so they are not on the phone twice.
+    androidResources { noCompress += listOf("nav", "tiles") }
+
     // Compressed native code keeps the download small.
     packaging { jniLibs { useLegacyPackaging = true } }
 
@@ -39,6 +42,8 @@ dependencies {
     implementation("com.google.android.material:material:1.13.0")
     // OpenGL runs on every phone. -PmapRenderer=vulkan is for the emulator, whose software OpenGL cannot draw map text (maplibre-native#4625).
     implementation("org.maplibre.gl:android-sdk-${providers.gradleProperty("mapRenderer").getOrElse("opengl")}:13.8.0")
+    // The version MapLibre fetches tiles with. Tiles.java answers those requests.
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // Speech engine, downloaded by scripts/get_voice.py.
     implementation(files("libs/sherpa-onnx.aar"))
     testImplementation("junit:junit:4.13.2")

@@ -4,7 +4,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/** A* over directed edges, so turn bans and turn delays are exact. Not thread-safe: use one at a time. */
+/**
+ * A* over directed edges, so turn bans and turn delays are exact. Not thread-safe: use one at a time.
+ * NavCore does the same search in Rust, and the one here steps in when that library is missing. Change costs in both.
+ */
 public final class Router {
     // Order of CLASSES in app/roads.py. Average door-to-door km/h, not limits.
     private static final int[] KMH_MOTO = {30, 38, 32, 29, 26, 22, 18, 14, 13, 10, 8, 5, 5, 3, 10, 30, 30, 26, 25, 22, 15, 7};
@@ -15,22 +18,28 @@ public final class Router {
     private static final String[] TURN_TEXT = {"", "Đi thẳng", "Chếch sang trái", "Rẽ trái", "Chếch sang phải", "Rẽ phải", "Quay đầu", "", ""};
 
     private final RoadGraph g;
-    private final float[] cost;
-    private final int[] prev;
-    private final int[] seen;
+    private final NavCore core;
+    private float[] cost;  // the Java search makes its tables when it is first used
+    private int[] prev, seen;
     private int round;
     private int[] heap = new int[4096];
     private float[] key = new float[4096];
     private int heapSize;
     private final List<Hazard> extra = new ArrayList<>();
     private List<LowEmission.Closed> closed = new ArrayList<>();
+    private int[] shut = {};  // segments in closed zones, sorted
+    /** For the desktop check: time spent searching, and what the last trip cost. */
+    double searchMs, lastCost;
 
-    public Router(RoadGraph graph) {
+    public Router(RoadGraph graph) { this(graph, true); }
+
+    Router(RoadGraph graph, boolean rust) {
         g = graph;
-        cost = new float[g.segCount * 2];
-        prev = new int[g.segCount * 2];
-        seen = new int[g.segCount * 2];
+        core = rust ? NavCore.open(graph) : null;
     }
+
+    /** True when the search runs in Rust. */
+    public boolean native_() { return core != null; }
 
     /** Points the rider saved on this phone. */
     public void setReports(List<Hazard> reports) {
@@ -39,12 +48,22 @@ public final class Router {
     }
 
     /** Zones this vehicle may not enter on the next trip. Used only when the trip starts or ends inside, or nothing goes round. */
-    public void setClosed(List<LowEmission.Closed> zones) { closed = zones; }
+    public void setClosed(List<LowEmission.Closed> zones) {
+        closed = zones;
+        java.util.TreeSet<Integer> in = new java.util.TreeSet<>();
+        for (LowEmission.Closed c : zones) {
+            for (int seg : g.segments(c.zone.south, c.zone.west, c.zone.north, c.zone.east)) {
+                int e = seg * 2, k = g.points(e) / 2;
+                if (c.zone.contains((g.lat(e, k - 1) + g.lat(e, k)) / 2, (g.lon(e, k - 1) + g.lon(e, k)) / 2)) in.add(seg);
+            }
+        }
+        shut = new int[in.size()];
+        int n = 0;
+        for (int seg : in) shut[n++] = seg;
+    }
 
     private boolean shut(int e, int mode) {
-        if (closed.isEmpty() || (mode != RoadGraph.CAR && mode != RoadGraph.MOTO)) return false;
-        int n = g.points(e), k = n / 2;
-        return LowEmission.at(closed, (g.lat(e, k - 1) + g.lat(e, k)) / 2, (g.lon(e, k - 1) + g.lon(e, k)) / 2) != null;
+        return shut.length > 0 && (mode == RoadGraph.CAR || mode == RoadGraph.MOTO) && Arrays.binarySearch(shut, e >> 1) >= 0;
     }
 
     private double speed(int e, int mode) {
@@ -92,8 +111,8 @@ public final class Router {
 
     private double turnSeconds(int a, int b, int mode) {
         if (g.roadClass(b) == RoadGraph.FERRY && g.roadClass(a) != RoadGraph.FERRY) return 480;  // waiting and boarding
-        if (mode == RoadGraph.FOOT || g.way(a) == g.way(b)) return 0;
-        double t = turnAngle(a, b);
+        if (mode == RoadGraph.FOOT || g.sameWay(a, b)) return 0;
+        double t = Geo.turn(g.bearing(a, true), g.bearing(b, false));
         if (Math.abs(t) > 150) return 25;
         return t < -40 ? 8 : t > 40 ? 3 : 0;
     }
@@ -120,6 +139,29 @@ public final class Router {
     private Route search(double fromLat, double fromLon, double heading, double toLat, double toLon, int mode, boolean throughRoads) {
         RoadGraph.Snap a = g.snap(fromLat, fromLon, heading, mode), b = g.snap(toLat, toLon, Double.NaN, mode);
         if (a == null || b == null) return null;
+        long began = System.nanoTime();
+        int[] edges = core == null ? null : core.search(mode, heading, throughRoads, a, b, mode == RoadGraph.CAR || mode == RoadGraph.MOTO ? shut : new int[0]);
+        if (edges == null) edges = searchInJava(a, b, heading, mode, throughRoads);
+        searchMs += (System.nanoTime() - began) / 1e6;
+        if (edges.length == 0) return null;
+        double tA = Math.min(a.t, g.length(a.seg * 2)), tB = Math.min(b.t, g.length(b.seg * 2));
+        lastCost = 0;
+        for (int i = 0; i < edges.length; i++) {
+            double len = g.length(edges[i]), from = 0, to = len;
+            if (i == 0) from = (edges[i] & 1) == 0 ? tA : len - tA;
+            if (i == edges.length - 1) to = (edges[i] & 1) == 0 ? tB : len - tB;
+            lastCost += weight(edges[i], mode) * (to - from) / len + (i > 0 ? edges[i] == (edges[i - 1] ^ 1) ? 40 : turnSeconds(edges[i - 1], edges[i], mode) : 0);
+        }
+        if (!Double.isNaN(heading) && Math.abs(Geo.turn(heading, g.bearing(edges[0], false))) > 100) lastCost += 90;
+        return build(edges, a, b, tA, tB, mode);
+    }
+
+    private int[] searchInJava(RoadGraph.Snap a, RoadGraph.Snap b, double heading, int mode, boolean throughRoads) {
+        if (cost == null) {
+            cost = new float[g.segCount * 2];
+            prev = new int[g.segCount * 2];
+            seen = new int[g.segCount * 2];
+        }
         round++;
         heapSize = 0;
         double tLat = b.lat, tLon = b.lon, v = vmax(mode);
@@ -131,9 +173,9 @@ public final class Router {
             if (!g.allows(e, mode)) continue;
             double done = dir == 0 ? tA : lenA - tA;
             double c = weight(e, mode) * (1 - done / lenA);
-            if (!Double.isNaN(heading) && Math.abs(Geo.turn(heading, bearing(e, false))) > 100) c += 90;
+            if (!Double.isNaN(heading) && Math.abs(Geo.turn(heading, g.bearing(e, false))) > 100) c += 90;
             if (a.seg == b.seg && (dir == 0 ? tB >= tA : tB <= tA)) {
-                return build(new int[]{e}, a, b, tA, tB, mode);
+                return new int[]{e};
             }
             push(e, -1, (float) c, v, tLat, tLon);
         }
@@ -146,10 +188,9 @@ public final class Router {
             float c = cost[e];
             if (k > c + Geo.distance(g.nodeLat(g.head(e)), g.nodeLon(g.head(e)), tLat, tLon) / v + 0.5) continue;  // stale entry
             int node = g.head(e);
-            int from = g.outStart(node), to = g.outEnd(node);
             boolean moved = false;
-            for (int i = from; i < to; i++) {
-                int n = g.out(i);
+            for (int i = 0, count = g.outCount(node); i < count; i++) {
+                int n = g.out(node, i);
                 if (n == (e ^ 1) || !g.allows(n, mode) || (g.banned(e, n) & mode) != 0) continue;
                 moved = true;
                 if (throughRoads && tooSmall(n, a.lat, a.lon, tLat, tLon)) continue;
@@ -168,13 +209,13 @@ public final class Router {
             int back = e ^ 1;
             if (!moved && g.allows(back, mode)) push(back, e, (float) (c + 40 + weight(back, mode)), v, tLat, tLon);
         }
-        if (goal < 0) return null;
+        if (goal < 0) return new int[0];
         List<Integer> path = new ArrayList<>();
         path.add(goal);
         for (int e = goalPrev; e != -1; e = prev[e]) path.add(e);
         int[] edges = new int[path.size()];
         for (int i = 0; i < edges.length; i++) edges[i] = path.get(edges.length - 1 - i);
-        return build(edges, a, b, tA, tB, mode);
+        return edges;
     }
 
     private int goalPrev;
@@ -263,7 +304,6 @@ public final class Router {
             s.name = g.name(edges[i]);
             s.limit = g.limit(edges[i], mode);
             s.posted = g.limitPosted(edges[i], mode);
-            s.osmWay = g.osmWay(edges[i]);
             s.lanes = g.laneCount(edges[i]);
             r.stretches.add(s);
         }
@@ -294,8 +334,8 @@ public final class Router {
                 while (k < edges.length && (g.flags(edges[k]) & RoadGraph.F_ROUNDABOUT) != 0) {
                     int node = g.head(edges[k]);
                     boolean exit = false;
-                    for (int j = g.outStart(node); j < g.outEnd(node); j++) {
-                        int o = g.out(j);
+                    for (int j = 0; j < g.outCount(node); j++) {
+                        int o = g.out(node, j);
                         if (o != (edges[k] ^ 1) && (g.flags(o) & RoadGraph.F_ROUNDABOUT) == 0 && g.allows(o, mode)) exit = true;
                     }
                     if (exit) exits++;
@@ -317,8 +357,8 @@ public final class Router {
             int choices = 0;
             boolean branchLeft = false, branchRight = false;
             boolean follows = g.nameId(in) == g.nameId(out) && g.roadClass(in) == g.roadClass(out) && g.roadClass(out) <= 4;
-            for (int j = g.outStart(g.tail(out)); j < g.outEnd(g.tail(out)); j++) {
-                int o = g.out(j);
+            for (int j = 0, node = g.tail(out); j < g.outCount(node); j++) {
+                int o = g.out(node, j);
                 if (o == (in ^ 1) || o == out || !g.allows(o, mode)) continue;
                 choices++;
                 double t = turnAngle(in, o);
@@ -516,8 +556,8 @@ public final class Router {
     /** The no-turn signs a rider sees at this junction. */
     private void bannedTurns(int in, double at, int mode, List<Hazard> out) {
         int node = g.head(in);
-        for (int j = g.outStart(node); j < g.outEnd(node); j++) {
-            int o = g.out(j);
+        for (int j = 0; j < g.outCount(node); j++) {
+            int o = g.out(node, j);
             if ((g.banned(in, o) & mode) == 0) continue;
             double t = turnAngle(in, o);
             String text = Math.abs(t) > 150 ? "Cấm quay đầu" : t < -35 ? "Cấm rẽ trái" : t > 35 ? "Cấm rẽ phải" : "Cấm đi thẳng";

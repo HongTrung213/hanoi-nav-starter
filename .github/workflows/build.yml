@@ -19,7 +19,7 @@ jobs:
           for f in pack/*.part-aa; do cat "${f%aa}"* > "${f%.part-aa}"; rm "${f%aa}"*; done  # GitHub takes at most 100 MB per file
           gunzip pack/*.gz
           mkdir -p android/app/src/main/assets/pack
-          mv pack/hanoi.* pack/dem.mbtiles pack/places.db pack/style-*.json pack/pack.json android/app/src/main/assets/pack/
+          mv pack/hanoi.* pack/places.db pack/style-*.json pack/pack.json android/app/src/main/assets/pack/
       - name: Get the speech engine and the Vietnamese voice
         run: python3 scripts/get_voice.py
       - uses: actions/setup-java@v4
@@ -28,6 +28,8 @@ jobs:
       # GitHub sets XDG_CONFIG_HOME, so Gradle keeps the key there and not in ~/.android.
       - uses: actions/cache@v4
         with: { path: ~/.config/.android/debug.keystore, key: debug-keystore-v2 }
+      - name: Build the route search for each processor type
+        run: bash scripts/build_navcore.sh
       - name: Build, test and lint
         working-directory: android
         run: sh gradlew assembleDebug testDebugUnitTest lintDebug --no-daemon
@@ -77,6 +79,26 @@ jobs:
             || { echo "Signed with another key: phones would have to remove the app first. Not published."; exit 1; }
           gh release create "v$V" HanoiNav-$V.apk HanoiNav-$V-may-cu.apk --verify-tag --title "Hanoi SelfNav $V" \
             --notes "Tải HanoiNav-$V.apk. File may-cu chỉ dành cho máy Android 32-bit đời cũ."
+  # The Rust route search against the Java one, on the real road network.
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: data-pack, path: pack }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - name: Build, test and compare
+        run: |
+          gunzip pack/hanoi.nav.gz
+          cargo test --release --manifest-path rust/navcore/Cargo.toml
+          cargo build --release --manifest-path rust/navcore/Cargo.toml
+          javac -encoding UTF-8 -d classes android/app/src/main/java/com/hanoiselfnav/nav/*.java scripts/nav_check/com/hanoiselfnav/nav/*.java
+          java -Xmx600m -Djava.library.path=rust/navcore/target/release -cp classes com.hanoiselfnav.nav.CoreCheck \
+            pack/hanoi.nav android/app/src/main/assets/low_emission.txt 400 | tee core.log
+          exit ${PIPESTATUS[0]}
+        shell: bash
   server:
     runs-on: ubuntu-latest
     timeout-minutes: 15

@@ -113,6 +113,8 @@ for n in range(6):  # it must open every time, not only the first
         raise SystemExit(f"the app closed by itself after start {n + 2}")
 print("opened 7 times")
 print(wait_log(r"voice ready in \d+ ms", 60))
+print(wait_log(r"route search in \w+", 5))
+assert "route search in Rust" in log()
 for attempt in range(5):
     for _ in range(8):
         fix(21.0287, 105.8522)
@@ -316,4 +318,7 @@ shot("9_free")
 crash = adb("logcat", "-d", "-b", "crash")
 keep_logs()
 assert APP not in crash, crash[:3000]
+used = int(adb("shell", "run-as", APP, "du", "-sk", ".").split()[0]) / 1024
+print(f"copied to the phone's storage: {used:.0f} MB")
+assert used < 90, "map data is copied out of the APK again"
 print("[OK] Android app works offline")

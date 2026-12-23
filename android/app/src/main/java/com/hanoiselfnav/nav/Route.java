@@ -32,7 +32,6 @@ public final class Route {
         public String name;
         public int limit;
         public boolean posted;
-        public long osmWay;
         public int lanes;
     }
 

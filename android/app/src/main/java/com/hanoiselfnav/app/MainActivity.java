@@ -143,6 +143,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         super.onCreate(state);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         MapLibre.getInstance(this);
+        Tiles.attach(this);
         setContentView(R.layout.activity_main);
         mapView = findViewById(R.id.mapView);
         mapView.onCreate(state);
@@ -221,6 +222,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             try {
                 Pack p = Pack.open(getApplicationContext(), percent -> ui.post(() -> bar.setProgress(percent)));
                 Router r = new Router(p.graph);
+                Log.i(TAG, "route search in " + (r.native_() ? "Rust" : "Java"));
                 LowEmission z = new LowEmission(new java.io.InputStreamReader(getAssets().open("low_emission.txt"), java.nio.charset.StandardCharsets.UTF_8));
                 Transit t = new Transit(new java.io.InputStreamReader(getAssets().open("transit.txt"), java.nio.charset.StandardCharsets.UTF_8));
                 Indoor in = new Indoor(new String(Pack.read(getAssets().open("indoor.json")), java.nio.charset.StandardCharsets.UTF_8));
@@ -237,7 +239,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
                 Log.e(TAG, "pack", e);
                 ui.post(() -> {
                     bar.setVisibility(View.GONE);
-                    this.<TextView>findViewById(R.id.loadingText).setText("Không mở được dữ liệu bản đồ. Kiểm tra máy còn ít nhất 800 MB trống rồi mở lại.\n\n" + e.getMessage());
+                    this.<TextView>findViewById(R.id.loadingText).setText("Không mở được dữ liệu bản đồ. Kiểm tra máy còn ít nhất 100 MB trống rồi mở lại.\n\n" + e.getMessage());
                 });
             }
         });
@@ -268,7 +270,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             layers.trip(shownTrip());
             building = null;
             lookInside();
-            layers.pins(place != null ? Collections.singletonList(place) : found);
+            layers.pins(place != null ? Collections.singletonList(place) : screen == Screen.ROUTE ? Collections.emptyList() : found);
             if (here != null) layers.me(here.getLatitude(), here.getLongitude(), here.hasBearing() ? here.getBearing() : 0);
             if (!first) {
                 Log.i(TAG, "map changed");
@@ -667,6 +669,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             start = p.kind.equals("here") ? null : p;
             endPick();
             if (place != null) {
+                if (layers != null) layers.pins(Collections.singletonList(place));
                 planRoute();
                 return;
             }
@@ -1011,7 +1014,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             int k = i;
             View card = card(trips.get(i));
             card.setOnClickListener(v -> chooseTrip(k));
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             p.setMarginEnd(dp(8));
             tripCards.addView(card, p);
         }
@@ -1043,6 +1046,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         TextView about = new TextView(this);
         about.setText(t.changes == 0 ? getString(R.string.trip_direct, fare(t)) : getString(R.string.trip_changes, fare(t), t.changes));
         about.setTextSize(14);
+        about.setSingleLine(true);  // every card equally high
         about.setTextColor(getColor(R.color.muted));
         box.addView(about);
         LinearLayout bar = new LinearLayout(this);

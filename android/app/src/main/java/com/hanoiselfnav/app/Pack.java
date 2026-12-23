@@ -1,6 +1,7 @@
 package com.hanoiselfnav.app;
 
 import android.content.Context;
+import android.content.res.AssetFileDescriptor;
 
 import com.hanoiselfnav.nav.RoadGraph;
 
@@ -8,31 +9,38 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 
-/** The offline data shipped inside the APK, copied to files/ on first start because it is read by file path. */
+/** The offline data shipped inside the APK. Roads and map tiles are read where they are. Only the place database is copied out: SQLite needs a file. */
 final class Pack {
     interface Progress { void at(int percent); }
 
-    private static final String[] FILES = {"hanoi.nav", "hanoi.mbtiles", "dem.mbtiles", "places.db", "style-light.json", "style-dark.json"};
-
     final RoadGraph graph;
     final Places places;
-    private final File dir;
+    private final Context context;
 
-    private Pack(File dir) throws IOException {
-        graph = new RoadGraph(new File(dir, "hanoi.nav"));
-        places = new Places(new File(dir, "places.db"));
-        this.dir = dir;
+    private Pack(Context context, File places) throws IOException {
+        this.context = context;
+        graph = new RoadGraph(map(context, "hanoi.nav"));
+        this.places = new Places(places);
+    }
+
+    /** An uncompressed file of the APK as memory. Pages are read when they are touched. */
+    static ByteBuffer map(Context context, String file) throws IOException {
+        try (AssetFileDescriptor fd = context.getAssets().openFd("pack/" + file); FileInputStream in = new FileInputStream(fd.getFileDescriptor())) {
+            return in.getChannel().map(FileChannel.MapMode.READ_ONLY, fd.getStartOffset(), fd.getLength());
+        }
     }
 
     String style(boolean dark) throws IOException {
-        return new String(read(new java.io.FileInputStream(new File(dir, dark ? "style-dark.json" : "style-light.json"))), StandardCharsets.UTF_8)
-                .replace("{pack}", dir.getAbsolutePath());
+        return new String(read(context.getAssets().open(dark ? "pack/style-dark.json" : "pack/style-light.json")), StandardCharsets.UTF_8);
     }
 
     private static Pack opened;
@@ -41,32 +49,24 @@ final class Pack {
     static synchronized Pack open(Context context, Progress progress) throws Exception {
         if (opened != null) return opened;
         String build = new JSONObject(new String(read(context.getAssets().open("pack/pack.json")), StandardCharsets.UTF_8)).getString("build");
-        File dir = new File(context.getFilesDir(), "pack-" + build);
-        if (!new File(dir, "done").exists()) {
-            File[] old = context.getFilesDir().listFiles((d, name) -> name.startsWith("pack-"));
+        File file = new File(context.getFilesDir(), "places-" + build + ".db");
+        if (!file.exists()) {
+            // Also clears the full copies that versions up to 0.16 made.
+            File[] old = context.getFilesDir().listFiles((d, name) -> name.startsWith("pack-") || name.startsWith("places-"));
             if (old != null) for (File f : old) delete(f);
-            if (!dir.mkdirs()) throw new IOException("Không tạo được thư mục dữ liệu");
-            long done = 0, total = 0;
-            for (String f : FILES) total += size(context, f);
+            File part = new File(context.getFilesDir(), "places-new");
             byte[] buffer = new byte[1 << 16];
-            for (String f : FILES) {
-                try (InputStream in = context.getAssets().open("pack/" + f); OutputStream out = new FileOutputStream(new File(dir, f))) {
-                    for (int n; (n = in.read(buffer)) > 0; ) {
-                        out.write(buffer, 0, n);
-                        done += n;
-                        progress.at((int) (100 * done / Math.max(1, total)));
-                    }
+            try (InputStream in = context.getAssets().open("pack/places.db"); OutputStream out = new FileOutputStream(part)) {
+                long done = 0, total = Math.max(1, in.available());
+                for (int n; (n = in.read(buffer)) > 0; ) {
+                    out.write(buffer, 0, n);
+                    done += n;
+                    progress.at((int) (100 * done / total));
                 }
             }
-            if (!new File(dir, "done").createNewFile()) throw new IOException("Không ghi được dữ liệu");
+            if (!part.renameTo(file)) throw new IOException("Không ghi được dữ liệu");
         }
-        return opened = new Pack(dir);
-    }
-
-    private static long size(Context context, String file) throws IOException {
-        try (InputStream in = context.getAssets().open("pack/" + file)) {
-            return in.available();
-        }
+        return opened = new Pack(context, file);
     }
 
     private static void delete(File f) {
