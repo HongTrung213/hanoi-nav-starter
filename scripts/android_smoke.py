@@ -134,6 +134,10 @@ shot("1b_layers")
 for name, layer in (("Giới hạn tốc độ", "limits"), ("Xe buýt, metro", "transit"), ("Bãi đỗ xe", "parking")):
     tap(text=name)
     wait_log(f"layer {layer} on", 10)
+for state in ("off", "on"):
+    start = len(log())
+    tap(text="Vùng phát thải thấp")
+    wait_log(f"layer zones {state}", 10, start)
 adb("shell", "input", "keyevent", "BACK")
 time.sleep(6)
 shot("1c_layers_on")
