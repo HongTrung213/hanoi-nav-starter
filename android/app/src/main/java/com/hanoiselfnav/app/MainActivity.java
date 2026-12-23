@@ -244,9 +244,17 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     }
 
     private void drawHazards() {
-        List<Hazard> all = pack.graph.hazards();
-        all.addAll(reports.items);
-        layers.hazards(all);
+        // Over 50,000 points: on the screen thread this froze the app for seconds on a slow device.
+        MapLayers to = layers;
+        List<Hazard> own = new ArrayList<>(reports.items);
+        worker.execute(() -> {
+            List<Hazard> all = pack.graph.hazards();
+            all.addAll(own);
+            org.maplibre.geojson.FeatureCollection features = MapLayers.features(all);
+            ui.post(() -> {
+                if (layers == to && !isDestroyed()) to.hazards(features);
+            });
+        });
     }
 
     // ---- Buttons and screens -----------------------------------------------

@@ -84,7 +84,8 @@ final class MapLayers {
         route.setGeoJson(Feature.fromGeometry(LineString.fromLngLats(line)));
     }
 
-    void hazards(List<Hazard> list) {
+    /** Slow for a whole region: call it away from the screen thread. */
+    static FeatureCollection features(List<Hazard> list) {
         List<Feature> out = new ArrayList<>();
         for (Hazard h : list) {
             boolean camera = h.kind == Hazard.CAMERA || h.kind == Hazard.SPEED_CAMERA;
@@ -94,8 +95,10 @@ final class MapLayers {
             p.addProperty("title", h.title() + (h.note.isEmpty() || h.kind >= Hazard.SIGN ? "" : ": " + h.note));
             out.add(Feature.fromGeometry(Point.fromLngLat(h.lon, h.lat), p));
         }
-        hazards.setGeoJson(FeatureCollection.fromFeatures(out));
+        return FeatureCollection.fromFeatures(out);
     }
+
+    void hazards(FeatureCollection all) { hazards.setGeoJson(all); }
 
     void pins(List<Places.Place> places) {
         List<Feature> out = new ArrayList<>();

@@ -32,7 +32,7 @@ def keep_logs() -> None:
     (OUT / "logcat.txt").write_text(log(), encoding="utf-8")
     (OUT / "crash.txt").write_text(adb("logcat", "-d", "-b", "crash", check=False), encoding="utf-8")
     system = adb("logcat", "-d", "-b", "main,system,events", check=False).splitlines()
-    (OUT / "system.txt").write_text("\n".join([x for x in system if re.search(r"hanoiselfnav|lowmemorykiller|am_kill|am_proc_died|am_crash|am_anr|DEBUG|Force finishing", x)][-400:]), encoding="utf-8")
+    (OUT / "system.txt").write_text("\n".join([x for x in system if "AccessibilityNodeInfoDumper" not in x and re.search(r"hanoiselfnav|lowmemorykiller|am_kill|am_proc_died|am_crash|am_anr|DEBUG|Force finishing", x)][-400:]), encoding="utf-8")
 
 
 def log() -> str:
@@ -101,6 +101,17 @@ fix(21.0287, 105.8522)
 adb("logcat", "-c")
 adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
 wait_log("map ready", 120)
+for n in range(6):  # it must open every time, not only the first
+    adb("shell", "am", "force-stop", APP)
+    start = len(log())
+    adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
+    wait_log("map ready", 60, start)
+    time.sleep(8)
+    if not adb("shell", "pidof", APP, check=False).strip():
+        shot("failed")
+        keep_logs()
+        raise SystemExit(f"the app closed by itself after start {n + 2}")
+print("opened 7 times")
 print(wait_log(r"voice ready in \d+ ms", 60))
 for attempt in range(5):
     for _ in range(8):
@@ -142,7 +153,7 @@ time.sleep(2)
 
 x0, y0, x1, y1 = map(int, re.findall(r"\d+", find(text="Xăng").get("bounds")))
 y = str((y0 + y1) // 2)
-for _ in range(4):
+for _ in range(14):
     adb("shell", "input", "swipe", "600", y, "60", y, "200")
 tap(text="Vùng phát thải thấp")
 time.sleep(5)
@@ -153,7 +164,7 @@ wait_log("vehicle moto_app", 10)
 find(text="Vùng phát thải thấp Hà Nội")
 tap(text="Đóng")
 shot("1f_zones_map")
-for _ in range(4):
+for _ in range(14):
     adb("shell", "input", "swipe", "60", y, "600", y, "200")
 
 tap(text="Xăng")
