@@ -49,6 +49,7 @@ import com.hanoiselfnav.nav.RoadGraph;
 import com.hanoiselfnav.nav.Route;
 import com.hanoiselfnav.nav.Router;
 import com.hanoiselfnav.nav.Transit;
+import com.hanoiselfnav.nav.TripMeter;
 
 import org.maplibre.android.MapLibre;
 import org.maplibre.android.camera.CameraPosition;
@@ -81,7 +82,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private static final LatLng CENTER = new LatLng(21.0287, 105.8522);
     private static final int DEMO_STEP_MS = 400;
 
-    private enum Screen { BROWSE, PLACE, ROUTE, DRIVE }
+    private enum Screen { BROWSE, PLACE, ROUTE, DRIVE, TRACK }
     private enum Pick { NONE, FROM, TO }
 
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -130,6 +131,15 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private boolean rerouting, demo;
     private double demoAt;
     private long zonesAt;
+    private History history;
+    private HistoryPanel historyPanel;
+    /** The trip being recorded, or null. */
+    private History.Trip recording;
+    /** Past trips on the map, or null. */
+    private List<History.Trip> track;
+    private boolean visible;
+    private long movedAt;
+    private static final long IDLE_MS = 30 * 60_000;
 
     private EditText searchText;
     private ListView results;
@@ -176,6 +186,8 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         });
         locations = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
         reports = new Reports(this);
+        history = new History(this);
+        historyPanel = new HistoryPanel(this, history, this::showTrack);
         voice = new Voice(this, ok -> vietnamese = ok);
         SharedPreferences prefs = getPreferences(MODE_PRIVATE);
         panel = new LayerPanel(this, prefs, this::loadStyle);
@@ -227,6 +239,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
                 Transit t = new Transit(new java.io.InputStreamReader(getAssets().open("transit.txt"), java.nio.charset.StandardCharsets.UTF_8));
                 Indoor in = new Indoor(new String(Pack.read(getAssets().open("indoor.json")), java.nio.charset.StandardCharsets.UTF_8));
                 r.setReports(reports.items);
+                history.close(p.graph::roadAt);
                 ui.post(() -> {
                     pack = p;
                     router = r;
@@ -267,7 +280,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             panel.attach(style, json);
             drawHazards();
             layers.route(route);
-            layers.trip(shownTrip());
+            if (track != null) layers.track(track); else layers.trip(shownTrip());
             building = null;
             lookInside();
             layers.pins(place != null ? Collections.singletonList(place) : screen == Screen.ROUTE ? Collections.emptyList() : found);
@@ -321,6 +334,13 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         }).setSelected(true);
         tile(tabs, R.drawable.ic_route, "Chỉ đường", 0, v -> pick(Pick.TO));
         tile(tabs, R.drawable.ic_drive, "Lái xe", 0, v -> withLocation(this::startFreeDrive));
+        tile(tabs, R.drawable.ic_history, "Lịch sử", 0, v -> {
+            hideKeyboard();
+            if (pack != null) historyPanel.open(false);
+        });
+        findViewById(R.id.closeTrack).setOnClickListener(v -> show(Screen.BROWSE));
+        findViewById(R.id.trackList).setOnClickListener(v -> back());
+        findViewById(R.id.deleteTrack).setOnClickListener(v -> deleteTrack());
         tile(tabs, R.drawable.ic_saved, "Đã lưu", 0, v -> showSaved());
         findViewById(R.id.tripFrom).setOnClickListener(v -> pick(Pick.FROM));
         findViewById(R.id.tripTo).setOnClickListener(v -> pick(Pick.TO));
@@ -456,8 +476,13 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private void show(Screen s) {
         screen = s;
         if (s != Screen.BROWSE) endPick();
+        if (s != Screen.TRACK && track != null) {
+            track = null;
+            if (layers != null) layers.trip(null);
+        }
+        findViewById(R.id.trackPanel).setVisibility(s == Screen.TRACK ? View.VISIBLE : View.GONE);
         findViewById(R.id.tripPanel).setVisibility(s == Screen.ROUTE ? View.VISIBLE : View.GONE);
-        findViewById(R.id.layersButton).setVisibility(s == Screen.BROWSE || s == Screen.PLACE ? View.VISIBLE : View.GONE);
+        findViewById(R.id.layersButton).setVisibility(s == Screen.BROWSE || s == Screen.PLACE || s == Screen.TRACK ? View.VISIBLE : View.GONE);
         findViewById(R.id.browsePanel).setVisibility(s == Screen.BROWSE ? View.VISIBLE : View.GONE);
         findViewById(R.id.placePanel).setVisibility(s == Screen.PLACE ? View.VISIBLE : View.GONE);
         findViewById(R.id.routePanel).setVisibility(s == Screen.ROUTE ? View.VISIBLE : View.GONE);
@@ -496,6 +521,10 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
                     if (layers != null) layers.pins(found);
                     show(Screen.BROWSE);
                 }
+                break;
+            case TRACK:
+                show(Screen.BROWSE);
+                historyPanel.open(true);
                 break;
             case PLACE:
                 place = null;
@@ -1148,6 +1177,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         follow = true;
         rerouting = false;
         show(Screen.DRIVE);
+        if (!demo) record();
         voice.say(Collections.singletonList(route.maneuvers.get(0).text));
         if (demo) ui.post(demoStep);
         else if (here != null) drive(here.getLatitude(), here.getLongitude(), here.getAccuracy(), speed(here), course(here));
@@ -1165,14 +1195,100 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         zonesAt = 0;
         follow = true;
         show(Screen.DRIVE);
+        record();
         driveMain.setText("Cảnh báo khi lái");
         driveSub.setText(here == null ? "Đang chờ GPS…" : "Không cần chọn điểm đến");
         speedText.setText("–");
+        limitView.show(0, false, false);
+        tooFast(false);
         if (here != null) drive(here.getLatitude(), here.getLongitude(), here.getAccuracy(), speed(here), course(here));
+    }
+
+    // ---- The record of trips ---------------------------------------------------
+
+    private void record() {
+        recording = History.begin(MODES[mode] == BUS ? RoadGraph.MOTO : MODES[mode]);
+        movedAt = SystemClock.elapsedRealtime();
+        DriveService.start(this);
+        SharedPreferences prefs = getPreferences(MODE_PRIVATE);
+        if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && !prefs.getBoolean("askedNotify", false)) {
+            prefs.edit().putBoolean("askedNotify", true).apply();
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+        }
+    }
+
+    private void remember(Location l, double kmh) {
+        if (recording == null) return;
+        long clock = l.getElapsedRealtimeNanos() / 1_000_000, before = recording.meter.keptMs;
+        try {
+            history.add(recording, l.getLatitude(), l.getLongitude(), l.getAccuracy(), kmh, System.currentTimeMillis(), clock, pack.graph::roadAt);
+        } catch (android.database.SQLException e) {  // a full phone must not stop the warnings
+            Log.e(TAG, "history", e);
+        }
+        if (recording.meter.keptMs != before) movedAt = SystemClock.elapsedRealtime();
+    }
+
+    /** @param at the name of the place reached, or null */
+    private void endRecord(String at) {
+        History.Trip t = recording;
+        recording = null;
+        if (t == null || t.id == 0) return;
+        try {
+            if (at != null && t.metres >= History.SHORTEST_M) history.name(t.id, at);
+            history.close(pack.graph::roadAt);
+        } catch (android.database.SQLException e) {
+            Log.e(TAG, "history", e);
+        }
+        Log.i(TAG, "trip " + Math.round(t.metres) + " m, moving " + Math.round(t.moving) + " s, top " + Math.round(t.top));
+        if (visible && t.metres >= History.SHORTEST_M) toast("Đã lưu chuyến đi " + distance(t.metres) + " vào Lịch sử");
+    }
+
+    private void showTrack(List<History.Trip> trips) {
+        worker.execute(() -> {
+            for (History.Trip t : trips) history.loadLine(t);
+            ui.post(() -> {
+                if (layers == null || screen == Screen.DRIVE) return;
+                show(Screen.TRACK);
+                track = trips;
+                layers.track(trips);
+                History.Trip t = trips.get(0);
+                boolean one = trips.size() == 1;
+                this.<TextView>findViewById(R.id.trackMain).setText(HistoryPanel.day(t.began) + (one ? "\n" + HistoryPanel.clock(t.began) + " – " + HistoryPanel.clock(t.ended) + " · " + modeName(t.mode) : ""));
+                this.<TextView>findViewById(R.id.trackSub).setText(one ? HistoryPanel.ends(t) + "\n" + HistoryPanel.numbers(t) : HistoryPanel.total(trips));
+                findViewById(R.id.deleteTrack).setVisibility(one ? View.VISIBLE : View.GONE);
+                LatLngBounds.Builder b = new LatLngBounds.Builder();
+                int points = 0;
+                for (History.Trip x : trips) {
+                    points += x.lat.length;
+                    for (int i = 0; i < x.lat.length; i++) b.include(new LatLng(x.lat[i], x.lon[i]));
+                }
+                Log.i(TAG, "history shows " + trips.size() + " trips, " + points + " points");
+                if (points == 0) return;
+                b.include(new LatLng(t.lat[0] + 0.001, t.lon[0] + 0.001));
+                fit(b);
+            });
+        });
+    }
+
+    private void deleteTrack() {
+        if (track == null || track.size() != 1) return;
+        History.Trip t = track.get(0);
+        new AlertDialog.Builder(this).setMessage("Xóa chuyến lúc " + HistoryPanel.clock(t.began) + " khỏi lịch sử? Không lấy lại được.")
+                .setPositiveButton("Xóa", (d, w) -> {
+                    history.delete(t.id);
+                    back();
+                }).setNegativeButton("Hủy", null).show();
+    }
+
+    private void tooFast(boolean on) {
+        speedText.setBackgroundTintList(on ? android.content.res.ColorStateList.valueOf(getColor(R.color.danger)) : null);
+        speedText.setTextColor(on ? android.graphics.Color.WHITE : getColor(R.color.ink));
     }
 
     private void stopDrive() {
         ui.removeCallbacks(demoStep);
+        endRecord(null);
+        DriveService.stop(this);
         navigator = null;
         freeDrive = null;
         demo = false;
@@ -1203,13 +1319,17 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             }
             FreeDrive.State s = freeDrive.update(lat, lon, course, kmh, SystemClock.elapsedRealtime());
             limitView.show(s.limit, s.limitPosted, s.overspeed);
+            tooFast(s.overspeed);
+            if (recording != null && recording.metres >= History.SHORTEST_M) driveMain.setText(distance(recording.metres) + " · " + duration(recording.moving));
             driveSub.setText(s.road.isEmpty() ? "Đường chưa có tên" : s.road);
             List<String> rows = new ArrayList<>();
             for (Hazard h : s.ahead) warn(rows, h, h.at);
             showWarnings(rows);
             voice.say(s.say);
+            for (String line : s.say) Log.i(TAG, "say " + line);
+            if (s.beep) voice.beep();
             moveCamera(lat, lon, course);
-            layers.me(lat, lon, Double.isNaN(course) ? 0 : course);
+            if (visible) layers.me(lat, lon, Double.isNaN(course) ? 0 : course);
             return;
         }
         Navigator.State s = navigator.update(lat, lon, accuracy, kmh, demoTime());
@@ -1220,7 +1340,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         laneText.setVisibility(s.lanes == null ? View.GONE : View.VISIBLE);
         if (s.lanes != null) laneText.setText(sentence(s.lanes.text()) + (s.lanes.mapped ? "" : " (ước đoán, hãy nhìn vạch kẻ)"));
         limitView.show(s.limit, s.limitPosted, s.overspeed);
-        speedText.setTextColor(androidx.core.content.ContextCompat.getColor(this, s.overspeed ? R.color.danger : R.color.ink));
+        tooFast(s.overspeed);
         driveMain.setText(duration(s.secondsLeft) + " · " + distance(s.remaining));
         String eta = android.text.format.DateFormat.getTimeFormat(this).format(new java.util.Date(System.currentTimeMillis() + (long) (s.secondsLeft * 1000)));
         driveSub.setText((demo ? "Chạy thử · " : "") + "Đến lúc " + eta + (s.road.isEmpty() ? "" : " · " + s.road));
@@ -1230,10 +1350,11 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         voice.say(s.say);
         for (String line : s.say) Log.i(TAG, "say " + line);
         if (s.beep) voice.beep();
-        layers.me(s.lat, s.lon, s.bearing);
+        if (visible) layers.me(s.lat, s.lon, s.bearing);
         moveCamera(s.lat, s.lon, s.bearing);
         if (s.arrived) {
             ui.removeCallbacks(demoStep);
+            endRecord(place == null || place.kind.equals("here") ? null : place.name);
             demo = false;
         } else if (s.needsReroute && !rerouting && !demo) {
             reroute(lat, lon, kmh > 5 ? course : Double.NaN);
@@ -1284,7 +1405,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     }
 
     private void moveCamera(double lat, double lon, double bearing) {
-        if (map == null || !follow) return;
+        if (map == null || !follow || !visible) return;
         CameraPosition.Builder c = new CameraPosition.Builder(map.getCameraPosition()).target(new LatLng(lat, lon)).zoom(17.3).tilt(tilted ? 55 : 0);
         if (!Double.isNaN(bearing)) c.bearing(bearing);
         // Keep the vehicle in the lower part, so more of the road ahead is visible.
@@ -1391,10 +1512,21 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         if (here != null && LocationManager.NETWORK_PROVIDER.equals(l.getProvider()) && LocationManager.GPS_PROVIDER.equals(here.getProvider())
                 && l.getElapsedRealtimeNanos() - here.getElapsedRealtimeNanos() < 10_000_000_000L) return;
         if (here == null) Log.i(TAG, "first position");
+        Location before = here;
         here = l;
         if (layers == null || demo) return;
         if (screen == Screen.DRIVE) {
-            drive(l.getLatitude(), l.getLongitude(), l.getAccuracy(), speed(l), course(l));
+            double kmh = l.hasSpeed() || before == null ? speed(l) : TripMeter.speed(before.getLatitude(), before.getLongitude(), before.getAccuracy(), before.getElapsedRealtimeNanos() / 1_000_000,
+                    l.getLatitude(), l.getLongitude(), l.getAccuracy(), l.getElapsedRealtimeNanos() / 1_000_000);
+            remember(l, kmh);
+            drive(l.getLatitude(), l.getLongitude(), l.getAccuracy(), kmh, course(l));
+            if (!visible && SystemClock.elapsedRealtime() - movedAt > IDLE_MS) {  // forgotten in a pocket: spare the battery
+                stopDrive();
+                route = null;
+                layers.route(null);
+                show(place == null ? Screen.BROWSE : Screen.PLACE);
+                stopGps();
+            }
             return;
         }
         layers.me(l.getLatitude(), l.getLongitude(), l.hasBearing() ? l.getBearing() : 0);
@@ -1424,17 +1556,34 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
 
     private static String sentence(String s) { return s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1); }
 
-    private static String distance(double m) {
+    static String modeName(int m) {
+        for (int i = 0; i < MODES.length; i++) if (MODES[i] == m) return MODE_NAMES[i];
+        return "";
+    }
+
+    static String distance(double m) {
         if (m >= 1000) return String.format(Locale.ROOT, "%.1f km", m / 1000).replace('.', ',');
         return (m < 20 ? Math.round(m) : Math.round(m / 10) * 10) + " m";
     }
 
-    private static String duration(double seconds) {
+    static String duration(double seconds) {
         long min = Math.max(1, Math.round(seconds / 60));
         return min < 60 ? min + " phút" : min / 60 + " giờ " + min % 60 + " phút";
     }
 
-    @Override protected void onStart() { super.onStart(); mapView.onStart(); if (layers != null && allowed()) startGps(); }
+    @Override
+    protected void onStart() {
+        super.onStart();
+        mapView.onStart();
+        visible = true;
+        if (layers != null && allowed()) startGps();
+    }
+
+    private void stopGps() {
+        locations.removeUpdates(this);
+        gpsOn = false;
+    }
+
     @Override protected void onResume() { super.onResume(); mapView.onResume(); }
     @Override protected void onPause() { mapView.onPause(); super.onPause(); }
     @Override public void onLowMemory() { super.onLowMemory(); mapView.onLowMemory(); }
@@ -1442,8 +1591,9 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     @Override
     protected void onStop() {
         mapView.onStop();
-        locations.removeUpdates(this);
-        gpsOn = false;
+        visible = false;
+        // While driving, GPS goes on with the screen off. DriveService holds the notification for it.
+        if (screen != Screen.DRIVE || demo) stopGps();
         super.onStop();
     }
 
@@ -1455,6 +1605,11 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
 
     @Override
     protected void onDestroy() {
+        if (screen == Screen.DRIVE) {
+            endRecord(null);
+            DriveService.stop(this);
+        }
+        stopGps();
         ui.removeCallbacksAndMessages(null);
         worker.shutdown();
         voice.close();

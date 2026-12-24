@@ -10,7 +10,7 @@ public final class FreeDrive {
     public static final class State {
         public String road = "";
         public int limit;
-        public boolean limitPosted, overspeed;
+        public boolean limitPosted, overspeed, beep;
         /** Closest first, with {@link Hazard#at} set to metres from here. */
         public final List<Hazard> ahead = new ArrayList<>();
         public final List<String> say = new ArrayList<>();
@@ -23,9 +23,9 @@ public final class FreeDrive {
     private List<LowEmission.Closed> closed = new ArrayList<>();
     private final Map<String, Long> zoneSaid = new HashMap<>();
     private double heading = Double.NaN;
-    private int lastPosted = -1, overCount;
+    private int lastPosted = -1;
     private long lastCurve = Long.MIN_VALUE / 2;
-    private long lastOverspeed = Long.MIN_VALUE / 2;
+    private final SpeedGuard guard = new SpeedGuard();
 
     public FreeDrive(RoadGraph graph, List<Hazard> reports, int mode) {
         g = graph;
@@ -90,12 +90,10 @@ public final class FreeDrive {
             s.say.add("Tốc độ tối đa " + s.limit);
             lastPosted = s.limit;
         }
-        s.overspeed = s.limit > 0 && speedKmh > s.limit + 3;
-        overCount = s.overspeed ? overCount + 1 : 0;
-        if (overCount >= 2 && s.limitPosted && timeMs - lastOverspeed > 20000) {
-            lastOverspeed = timeMs;
-            s.say.add("Quá tốc độ, tối đa " + s.limit);
-        }
+        guard.update(s.limit, s.limitPosted, speedKmh, timeMs);
+        s.overspeed = guard.over;
+        s.beep = guard.beep;
+        if (guard.say != null) s.say.add(guard.say);
         return s;
     }
 }

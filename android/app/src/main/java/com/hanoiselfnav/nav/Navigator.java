@@ -17,7 +17,7 @@ public final class Navigator {
         public LaneAdvisor.Lanes lanes;
         public int limit;
         public boolean limitPosted, overspeed, arrived, needsReroute;
-        /** A short tone instead of words: one more camera in a run already announced. */
+        /** A short tone instead of words: one more camera in a run already announced, or above the usual limit where no sign is known. */
         public boolean beep;
         public String road;
         public final List<Hazard> ahead = new ArrayList<>();
@@ -29,8 +29,8 @@ public final class Navigator {
     private final Route route;
     private final Set<Object> said = new HashSet<>();
     private double progress;
-    private int offCount, overCount;
-    private long lastOverspeed = Long.MIN_VALUE / 2;
+    private final SpeedGuard guard = new SpeedGuard();
+    private int offCount;
     private long lastCurve = Long.MIN_VALUE / 2;
     private int lastPosted = -1;
     private long lastTime = -1;
@@ -89,7 +89,8 @@ public final class Navigator {
         s.limit = here.limit;
         s.limitPosted = here.posted;
         boolean motor = route.mode == RoadGraph.CAR || route.mode == RoadGraph.MOTO;
-        s.overspeed = motor && !off && speedKmh > here.limit + 3;
+        guard.update(motor && !off ? here.limit : 0, here.posted, speedKmh, timeMs);
+        s.overspeed = guard.over;
 
         int i = 0;
         List<Route.Maneuver> ms = route.maneuvers;
@@ -147,12 +148,8 @@ public final class Navigator {
             if (lastPosted > 0) s.say.add("Tốc độ tối đa " + s.limit);
             lastPosted = s.limit;
         }
-        // Only a mapped limit is certain enough to nag about. Two fixes in a row, then at most every 20 s.
-        overCount = s.overspeed ? overCount + 1 : 0;
-        if (overCount >= 2 && s.limitPosted && now - lastOverspeed > 20000) {
-            lastOverspeed = now;
-            s.say.add("Quá tốc độ, tối đa " + s.limit);
-        }
+        if (guard.say != null) s.say.add(guard.say);
+        s.beep |= guard.beep;
     }
 
     private static String lower(String t) { return t.isEmpty() ? t : t.substring(0, 1).toLowerCase(Locale.ROOT) + t.substring(1); }

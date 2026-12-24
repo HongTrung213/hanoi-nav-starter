@@ -255,6 +255,44 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/trackPanel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/trackMain"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/ink"
+                        android:textSize="19sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/trackSub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:lineSpacingExtra="3dp"
+                        android:textColor="@color/muted"
+                        android:textSize="15sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <Button android:id="@+id/trackList" style="@style/Action" android:text="Danh sách" />
+                        <Space android:layout_width="8dp" android:layout_height="1dp" />
+                        <Button android:id="@+id/deleteTrack" style="@style/ActionSoft" android:text="Xóa" />
+                        <Space android:layout_width="8dp" android:layout_height="1dp" />
+                        <Button android:id="@+id/closeTrack" style="@style/ActionSoft" android:text="Đóng" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/placePanel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Where the rider has been stays out of the cloud. Moving to a new phone by cable still takes it along. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="database" path="history.db" />
+        <exclude domain="database" path="history.db-wal" />
+        <exclude domain="database" path="history.db-shm" />
+    </cloud-backup>
+</data-extraction-rules>

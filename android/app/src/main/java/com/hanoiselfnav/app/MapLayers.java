@@ -154,6 +154,31 @@ final class MapLayers {
         trip.setGeoJson(FeatureCollection.fromFeatures(out));
     }
 
+    /** Trips made before, each with the time and road where it began and ended. */
+    void track(List<History.Trip> trips) {
+        int[] colours = {0xFF1B6EF3, 0xFFC2410C, 0xFF7C3AED, 0xFF1B8F4A, 0xFFBE185D};
+        List<Feature> out = new ArrayList<>();
+        for (int k = 0; k < trips.size(); k++) {
+            History.Trip t = trips.get(k);
+            if (t.lat.length < 2) continue;
+            List<Point> line = new ArrayList<>();
+            for (int i = 0; i < t.lat.length; i++) line.add(Point.fromLngLat(t.lon[i], t.lat[i]));
+            String colour = String.format("#%06X", colours[k % colours.length] & 0xFFFFFF);
+            JsonObject p = new JsonObject();
+            p.addProperty("what", "ride");
+            p.addProperty("colour", colour);
+            out.add(Feature.fromGeometry(LineString.fromLngLats(line), p));
+            for (int end = 0; end < 2; end++) {
+                JsonObject s = new JsonObject();
+                s.addProperty("what", "stop");
+                s.addProperty("colour", colour);
+                s.addProperty("text", (end == 0 ? "Đi " : "Đến ") + HistoryPanel.clock(end == 0 ? t.began : t.ended));
+                out.add(Feature.fromGeometry(line.get(end == 0 ? 0 : line.size() - 1), s));
+            }
+        }
+        trip.setGeoJson(FeatureCollection.fromFeatures(out));
+    }
+
     /** The floor plan of one building, or none. */
     void indoor(Indoor.Building b) {
         if (b == null) indoor.setGeoJson(FeatureCollection.fromFeatures(new ArrayList<>()));
