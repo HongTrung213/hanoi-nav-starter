@@ -9,26 +9,29 @@ public final class TripMeter {
     public long keptMs;
     private double keptLat, keptLon, lastLat, lastLon, lastKmh;
     private long lastMs;
-    private boolean begun;
+    private boolean begun, seen;
 
     /** @param ms a clock that only goes forward
      *  @return whether this fix belongs in the drawn line */
     public boolean add(double lat, double lon, double accuracy, double kmh, long ms) {
         if (accuracy > MAX_ACCURACY_M) return false;
         if (!begun) {
-            begun = true;
+            // The first position after a start is often an old one, so begin at one that agrees with the one before.
+            if (seen && ms <= lastMs) return false;
+            begun = seen && Geo.distance(lastLat, lastLon, lat, lon) / (ms - lastMs) * 3600 <= MAX_KMH;
+            seen = true;
             keptLat = lastLat = lat;
             keptLon = lastLon = lon;
             keptMs = lastMs = ms;
             lastKmh = kmh;
-            return true;
+            return begun;
         }
         if (ms <= lastMs) return false;
         double d = Geo.distance(keptLat, keptLon, lat, lon);
         if (d / (ms - keptMs) * 3600 > MAX_KMH) return false;  // a jump between tall buildings
         double gap = (ms - lastMs) / 1000.0;
         // In a tunnel there is no speed to go by, only where it began and ended.
-        boolean moving = gap <= 10 ? kmh > MOVING_KMH : Geo.distance(lastLat, lastLon, lat, lon) / gap * 3.6 > MOVING_KMH;
+        boolean moving = gap <= 3 ? kmh > MOVING_KMH : Geo.distance(lastLat, lastLon, lat, lon) / gap * 3.6 > MOVING_KMH;
         if (moving) movingSeconds += gap;
         topKmh = Math.max(topKmh, Math.min(kmh, lastKmh));  // one odd reading is not a top speed
         lastLat = lat;

@@ -10,8 +10,8 @@ public class TripTest {
     @Test public void aRideIsMeasured() {
         TripMeter m = new TripMeter();
         for (int i = 0; i <= 100; i++) m.add(21 + i * 10 * NORTH_M, 105.85, 5, 36, 1000 + i * 1000L);
-        assertEquals(1000, m.metres, 12);
-        assertEquals(100, m.movingSeconds, 0.1);
+        assertEquals(990, m.metres, 12);
+        assertEquals(99, m.movingSeconds, 0.1);
         assertEquals(36, m.topKmh, 0.1);
     }
 
@@ -25,6 +25,8 @@ public class TripTest {
 
     @Test public void jumpsAndRoughFixesAreLeftOut() {
         TripMeter m = new TripMeter();
+        assertFalse(m.add(21.1, 105.85, 5, 0, -2000));  // an old position
+        assertFalse(m.add(21, 105.85, 5, 30, -1000));
         assertTrue(m.add(21, 105.85, 5, 30, 0));
         assertFalse(m.add(21 + 900 * NORTH_M, 105.85, 5, 200, 1000));
         assertFalse(m.add(21 + 20 * NORTH_M, 105.85, 300, 30, 2000));
@@ -35,6 +37,7 @@ public class TripTest {
 
     @Test public void aTunnelCountsAsMoving() {
         TripMeter m = new TripMeter();
+        m.add(21, 105.85, 5, 50, -1000);
         m.add(21, 105.85, 5, 50, 0);
         m.add(21 + 900 * NORTH_M, 105.85, 5, 50, 65_000);
         assertEquals(900, m.metres, 5);
