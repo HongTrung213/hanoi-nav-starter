@@ -1,6 +1,7 @@
 *
 !app
 !web
+!seed/low_emission_hanoi.json
 !android/app/src/main/assets/transit.txt
 !android/app/src/main/assets/indoor.json
 **/__pycache__

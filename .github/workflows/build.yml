@@ -39,10 +39,6 @@ jobs:
           mkdir apk && cp android/app/build/outputs/apk/debug/*.apk apk/
           cd android && sh gradlew assembleDebug -PmapRenderer=vulkan --no-daemon -q
           mv app/build/outputs/apk/debug/app-x86_64-debug.apk ../vulkan-x86_64.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: hanoi-android-debug
-          path: apk/*.apk
       - name: Prepare the emulator (free disk space, allow KVM)
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/lib/android/sdk/ndk
@@ -58,8 +54,10 @@ jobs:
           python3 scripts/android_smoke.py vulkan-x86_64.apk smoke
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true  # GitHub's storage for these files can be full; the release does not need them
         with:
           name: android-screenshots
+          retention-days: 3
           path: smoke
           if-no-files-found: ignore
       # A new versionName is published once its build has passed and its tag has been pushed by hand (git push origin v1.2.3):
