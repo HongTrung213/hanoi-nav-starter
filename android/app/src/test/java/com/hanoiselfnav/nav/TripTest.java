@@ -35,6 +35,13 @@ public class TripTest {
         assertEquals(30, m.topKmh, 0);
     }
 
+    @Test public void aJumpAfterALongStopIsStillAJump() {
+        TripMeter m = new TripMeter();
+        for (int i = 0; i < 600; i++) m.add(21, 105.85, 5, 0, i * 1000L);
+        assertFalse(m.add(21 + 900 * NORTH_M, 105.85, 5, 0, 600_000));
+        assertEquals(0, m.metres, 0);
+    }
+
     @Test public void aTunnelCountsAsMoving() {
         TripMeter m = new TripMeter();
         m.add(21, 105.85, 5, 50, -1000);

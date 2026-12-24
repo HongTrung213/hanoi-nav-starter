@@ -27,11 +27,11 @@ public final class TripMeter {
             return begun;
         }
         if (ms <= lastMs) return false;
-        double d = Geo.distance(keptLat, keptLon, lat, lon);
-        if (d / (ms - keptMs) * 3600 > MAX_KMH) return false;  // a jump between tall buildings
+        double d = Geo.distance(keptLat, keptLon, lat, lon), step = Geo.distance(lastLat, lastLon, lat, lon);
+        if (step / (ms - lastMs) * 3600 > MAX_KMH) return false;  // a jump between tall buildings
         double gap = (ms - lastMs) / 1000.0;
         // In a tunnel there is no speed to go by, only where it began and ended.
-        boolean moving = gap <= 3 ? kmh > MOVING_KMH : Geo.distance(lastLat, lastLon, lat, lon) / gap * 3.6 > MOVING_KMH;
+        boolean moving = gap <= 3 ? kmh > MOVING_KMH : step / gap * 3.6 > MOVING_KMH;
         if (moving) movingSeconds += gap;
         topKmh = Math.max(topKmh, Math.min(kmh, lastKmh));  // one odd reading is not a top speed
         lastLat = lat;

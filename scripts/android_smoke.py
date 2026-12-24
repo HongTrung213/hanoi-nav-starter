@@ -344,13 +344,17 @@ for i in range(12):  # west along Tràng Thi, too fast
     time.sleep(1.1)
 shot("9_free")
 print("too fast:", [x[4:] for x in log()[start:].splitlines() if x.startswith("say ")])
-adb("shell", "input", "keyevent", "HOME")  # another app in front: the trip goes on
-time.sleep(2)
+# Another app in front: the trip goes on. Not with Vulkan, which only the emulator uses: its software drawing is half a minute behind and holds up the app.
+away = "vulkan" not in APK
+if away:
+    adb("shell", "input", "keyevent", "HOME")
+    time.sleep(2)
 for i in range(12, 28):
     fix(21.0282, 105.8500 - i * 0.00012, 15)
     time.sleep(1.1)
-adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
-time.sleep(3)
+if away:
+    adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
+    time.sleep(3)
 start = len(log())
 stop_driving()
 trip = wait_log(r"trip \d+ m, moving \d+ s, top \d+", 20, start)
