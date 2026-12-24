@@ -1,4 +1,4 @@
-# Bản đồ và dẫn đường miền Bắc
+# TrGIS: bản đồ và dẫn đường miền Bắc
 
 Bản đồ 3D, tìm kiếm, dẫn đường theo làn và cảnh báo camera, biển báo và đường đèo cho 25 tỉnh thành miền Bắc.
 Web chạy với máy chủ của dự án. Android chạy ngay trên điện thoại, không cần mạng.

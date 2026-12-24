@@ -72,13 +72,13 @@ jobs:
           V=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' android/app/build.gradle.kts)
           if gh release view "v$V" > /dev/null 2>&1; then echo "v$V is already published"; exit 0; fi
           git ls-remote --exit-code --tags origin "v$V" > /dev/null || { echo "No tag v$V yet: not published"; exit 0; }
-          mv apk/app-arm64-v8a-debug.apk HanoiNav-$V.apk
-          mv apk/app-armeabi-v7a-debug.apk HanoiNav-$V-may-cu.apk
+          mv apk/app-arm64-v8a-debug.apk TrGIS-$V.apk
+          mv apk/app-armeabi-v7a-debug.apk TrGIS-$V-may-cu.apk
           SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)/apksigner
-          "$SIGNER" verify --print-certs HanoiNav-$V.apk | grep -q 5c07a4bf12baf081c97f3b353026309f23da558bb85209414f3c838e66c964fe \
+          "$SIGNER" verify --print-certs TrGIS-$V.apk | grep -q 5c07a4bf12baf081c97f3b353026309f23da558bb85209414f3c838e66c964fe \
             || { echo "Signed with another key: phones would have to remove the app first. Not published."; exit 1; }
-          gh release create "v$V" HanoiNav-$V.apk HanoiNav-$V-may-cu.apk --verify-tag --title "Hanoi SelfNav $V" \
-            --notes "Tải HanoiNav-$V.apk. File may-cu chỉ dành cho máy Android 32-bit đời cũ."
+          gh release create "v$V" TrGIS-$V.apk TrGIS-$V-may-cu.apk --verify-tag --title "TrGIS $V" \
+            --notes "Tải TrGIS-$V.apk. File may-cu chỉ dành cho máy Android 32-bit đời cũ."
   # The Rust route search against the Java one, on the real road network.
   core:
     runs-on: ubuntu-latest

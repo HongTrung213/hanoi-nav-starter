@@ -137,7 +137,7 @@ Mở http://127.0.0.1:8088/ui. Kiểm tra tự động, khi API đang chạy:
 
 Ứng dụng mang sẵn bản đồ, tìm kiếm, đường đi và cảnh báo. Không có máy chủ, không xin quyền mạng.
 
-1. Mở mục [Releases](https://github.com/HongTrung213/hanoi-nav-starter/releases) trên GitHub, tải `HanoiNav-….apk`. Tệp `may-cu` chỉ dành cho máy 32-bit đời cũ.
+1. Mở mục [Releases](https://github.com/HongTrung213/hanoi-nav-starter/releases) trên GitHub, tải `TrGIS-….apk`. Tệp `may-cu` chỉ dành cho máy 32-bit đời cũ.
 2. Chép vào điện thoại, mở tệp, cho phép cài từ nguồn này. Cần Android 8 trở lên và khoảng 700 MB trống lúc cài (cài xong chiếm khoảng 400 MB).
 3. Cho phép quyền vị trí chính xác.
 4. Giọng đọc tiếng Việt có sẵn trong ứng dụng, không cần cài gì thêm. Âm lượng theo nút âm lượng đa phương tiện.

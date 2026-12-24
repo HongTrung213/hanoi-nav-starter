@@ -1,6 +1,6 @@
 {
-  "name": "Bản đồ miền Bắc",
-  "short_name": "Miền Bắc",
+  "name": "TrGIS",
+  "short_name": "TrGIS",
   "lang": "vi",
   "start_url": "/ui",
   "scope": "/",

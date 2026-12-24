@@ -420,7 +420,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Hanoi Navigation API",
+    title="TrGIS API",
     version=APP_VERSION,
     description="Own-stack Hanoi navigation: OSM + Valhalla + PostGIS + Timbus.",
     lifespan=lifespan,
@@ -442,7 +442,7 @@ if WEB_DIR.exists():
 @app.get("/")
 def root() -> dict[str, Any]:
     return {
-        "name": "Hanoi Navigation API",
+        "name": "TrGIS API",
         "version": APP_VERSION,
         "docs": "/docs",
         "ui": "/ui",
