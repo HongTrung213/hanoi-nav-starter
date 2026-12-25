@@ -51,6 +51,10 @@ jobs:
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           bash scripts/ci_emulator.sh
           python3 scripts/android_smoke.py apk/app-x86_64-debug.apk smoke/opengl
+          # The emulator gets slower the longer it runs, so the second pass starts on a fresh one.
+          adb reboot && sleep 20 && adb wait-for-device
+          for _ in $(seq 1 90); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
+          adb shell settings put global hide_error_dialogs 1; sleep 30
           python3 scripts/android_smoke.py vulkan-x86_64.apk smoke
       - uses: actions/upload-artifact@v4
         if: always()
