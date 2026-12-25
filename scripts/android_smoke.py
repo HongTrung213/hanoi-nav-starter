@@ -125,6 +125,7 @@ adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
 fix(21.0287, 105.8522)
 adb("logcat", "-c")
 adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
+shot("0_start")  # no loading page: the screen itself, before the map data is open
 wait_log("map ready", 120)
 for n in range(6):  # it must open every time, not only the first
     adb("shell", "am", "force-stop", APP)

@@ -20,8 +20,6 @@ import java.nio.charset.StandardCharsets;
 
 /** The offline data shipped inside the APK. Roads and map tiles are read where they are. Only the place database is copied out: SQLite needs a file. */
 final class Pack {
-    interface Progress { void at(int percent); }
-
     final RoadGraph graph;
     final Places places;
     private final Context context;
@@ -46,7 +44,7 @@ final class Pack {
     private static Pack opened;
 
     /** One copy per app run: Android can restart the screen while the first one is still unpacking. */
-    static synchronized Pack open(Context context, Progress progress) throws Exception {
+    static synchronized Pack open(Context context) throws Exception {
         if (opened != null) return opened;
         String build = new JSONObject(new String(read(context.getAssets().open("pack/pack.json")), StandardCharsets.UTF_8)).getString("build");
         File file = new File(context.getFilesDir(), "places-" + build + ".db");
@@ -57,12 +55,7 @@ final class Pack {
             File part = new File(context.getFilesDir(), "places-new");
             byte[] buffer = new byte[1 << 16];
             try (InputStream in = context.getAssets().open("pack/places.db"); OutputStream out = new FileOutputStream(part)) {
-                long done = 0, total = Math.max(1, in.available());
-                for (int n; (n = in.read(buffer)) > 0; ) {
-                    out.write(buffer, 0, n);
-                    done += n;
-                    progress.at((int) (100 * done / total));
-                }
+                for (int n; (n = in.read(buffer)) > 0; ) out.write(buffer, 0, n);
             }
             if (!part.renameTo(file)) throw new IOException("Không ghi được dữ liệu");
         }

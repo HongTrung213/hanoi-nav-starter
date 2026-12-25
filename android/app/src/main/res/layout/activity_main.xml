@@ -493,11 +493,11 @@
         </LinearLayout>
     </FrameLayout>
 
+    <!-- Invisible: holds back taps for the moment until the data is open. Only a failure shows on it. -->
     <LinearLayout
         android:id="@+id/loading"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#FFFFFF"
         android:clickable="true"
         android:focusable="true"
         android:gravity="center"
@@ -509,15 +509,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="Đang chuẩn bị bản đồ miền Bắc…"
             android:textColor="@color/ink"
             android:textSize="18sp" />
-
-        <ProgressBar
-            android:id="@+id/loadingBar"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp" />
     </LinearLayout>
 </FrameLayout>

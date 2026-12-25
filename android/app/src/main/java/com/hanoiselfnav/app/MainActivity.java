@@ -25,7 +25,6 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
 import android.widget.LinearLayout;
 import android.widget.ListView;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -229,10 +228,9 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             map.addOnCameraIdleListener(this::lookInside);
             showMap();
         });
-        ProgressBar bar = findViewById(R.id.loadingBar);
         worker.execute(() -> {
             try {
-                Pack p = Pack.open(getApplicationContext(), percent -> ui.post(() -> bar.setProgress(percent)));
+                Pack p = Pack.open(getApplicationContext());
                 Router r = new Router(p.graph);
                 Log.i(TAG, "route search in " + (r.native_() ? "Rust" : "Java"));
                 LowEmission z = new LowEmission(new java.io.InputStreamReader(getAssets().open("low_emission.txt"), java.nio.charset.StandardCharsets.UTF_8));
@@ -251,7 +249,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             } catch (Exception e) {
                 Log.e(TAG, "pack", e);
                 ui.post(() -> {
-                    bar.setVisibility(View.GONE);
+                    findViewById(R.id.loading).setBackgroundColor(0xFFFFFFFF);
                     this.<TextView>findViewById(R.id.loadingText).setText("Không mở được dữ liệu bản đồ. Kiểm tra máy còn ít nhất 100 MB trống rồi mở lại.\n\n" + e.getMessage());
                 });
             }
