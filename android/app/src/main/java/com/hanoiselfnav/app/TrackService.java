@@ -63,12 +63,9 @@ public final class TrackService extends Service implements LocationListener {
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("track", MODE_PRIVATE); }
     static boolean isOn(Context c) { return prefs(c).getBoolean("on", false); }
 
-    /** Whether the question to turn this on is still open. Asked once. */
-    static boolean ask(Context c) {
-        if (isOn(c) || prefs(c).getBoolean("asked", false)) return false;
-        prefs(c).edit().putBoolean("asked", true).apply();
-        return true;
-    }
+    /** Whether the question to turn this on is still open. It is asked until answered: Android can restart the screen under it. */
+    static boolean ask(Context c) { return !isOn(c) && !prefs(c).getBoolean("asked", false); }
+    static void answered(Context c) { prefs(c).edit().putBoolean("asked", true).apply(); }
 
     static void set(Context c, boolean on) {
         prefs(c).edit().putBoolean("on", on).putBoolean("asked", true).apply();

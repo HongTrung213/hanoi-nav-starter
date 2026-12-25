@@ -1265,13 +1265,17 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
 
     // ---- Recording by itself, in the background (TrackService) ---------------------
 
-    /** Asked once. Later it is a switch in "Lịch sử". */
+    /** Answered once. Later it is a switch in "Lịch sử". */
     private void offerAuto() {
         if (!TrackService.ask(this)) return;
         new AlertDialog.Builder(this).setTitle("Tự ghi đường đi?")
                 .setMessage("TrGIS chạy ngầm và tự lưu đường bạn đi, cả khi không mở app. Dữ liệu chỉ nằm trên máy này. Bật tắt lúc nào cũng được trong mục Lịch sử.")
-                .setPositiveButton("Bật", (d, w) -> askAuto())
-                .setNegativeButton("Để sau", null).show();
+                .setPositiveButton("Bật", (d, w) -> {
+                    TrackService.answered(this);
+                    askAuto();
+                })
+                .setNegativeButton("Để sau", (d, w) -> TrackService.answered(this))
+                .setOnCancelListener(d -> TrackService.answered(this)).show();
     }
 
     private void askAuto() {
