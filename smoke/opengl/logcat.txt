@@ -1,0 +1,142 @@
+--------- beginning of main
+route search in Rust
+map ready
+voice ready in 22924 ms
+first position
+route search in Rust
+route search in Rust
+map ready
+first position
+voice ready in 22029 ms
+voice ready in 28603 ms
+route search in Rust
+map ready
+first position
+voice ready in 19374 ms
+route search in Rust
+voice ready in 14433 ms
+map ready
+first position
+route search in Rust
+voice ready in 10193 ms
+map ready
+first position
+route search in Rust
+voice ready in 8262 ms
+map ready
+first position
+route search in Rust
+voice ready in 7658 ms
+map ready
+first position
+layer limits on
+layer transit on
+layer parking on
+layer zones off
+layer zones on
+layer limits off
+layer transit off
+layer parking off
+map changed
+map changed
+vehicle moto_app
+screen PLACE
+inside AEON Mall Long Biên
+floor 1
+saved 1
+screen BROWSE
+screen ROUTE
+route 8978 m in 1109 ms
+also 1: 8796 m in 572 ms
+bus 4 trips in 5848 ms
+also 8: 8084 m in 317 ms
+also 4: 8695 m in 331 ms
+screen ROUTE
+screen ROUTE
+bus 4 trips in 2652 ms
+also 2: 7578 m in 516 ms
+also 1: 7471 m in 328 ms
+also 8: 8084 m in 168 ms
+also 4: 8251 m in 196 ms
+screen BROWSE
+screen ROUTE
+bus 4 trips in 3803 ms
+also 2: 6357 m in 658 ms
+also 1: 7647 m in 382 ms
+also 8: 5811 m in 213 ms
+also 4: 6288 m in 234 ms
+screen ROUTE
+screen BROWSE
+screen PLACE
+screen ROUTE
+route 314674 m in 3126 ms
+screen PLACE
+screen BROWSE
+screen PLACE
+screen ROUTE
+route 8191 m in 393 ms
+also 1: 8191 m in 588 ms
+bus 4 trips in 3599 ms
+also 8: 7647 m in 269 ms
+also 4: 8093 m in 385 ms
+screen DRIVE
+say Sau 250 mét, rẽ phải vào Phố Tràng Thi, nên đi sát bên phải
+voice made 1.4 s in 4947 ms
+say Đoạn 4,2 ki lô mét sắp tới có 16 điểm camera phạt nguội
+say Rẽ phải vào Phố Tràng Thi
+voice made 3.8 s in 12020 ms
+say Phía trước 110 mét, giao cắt đường sắt, chú ý quan sát
+say Sau 240 mét, đi theo nhánh bên trái vào Phố Trần Phú
+screen ROUTE
+voice made 3.0 s in 12649 ms
+screen ROUTE
+route 8191 m in 534 ms
+screen DRIVE
+drive service on
+rerouted 8191 m
+voice made 0.8 s in 1912 ms
+rerouted 8652 m
+say Sau 170 mét, rẽ trái vào Phố Lê Phụng Hiểu, nên chuyển dần sang bên trái
+trip 683 m, moving 11 s, top 0
+screen ROUTE
+route 8652 m in 985 ms
+also 1: 8652 m in 542 ms
+screen PLACE
+screen BROWSE
+bus 4 trips in 5221 ms
+voice made 4.3 s in 14149 ms
+screen DRIVE
+drive service on
+say Tốc độ tối đa 60
+say Quá tốc độ, tối đa 60
+voice made 1.2 s in 2567 ms
+voice made 1.4 s in 3714 ms
+say Tốc độ tối đa 50
+voice made 1.1 s in 1059 ms
+say Phía trước 200 mét, có thể có camera phạt nguội
+voice made 2.5 s in 2919 ms
+trip 337 m, moving 35 s, top 83
+screen BROWSE
+screen TRACK
+history shows 1 trips, 24 points
+screen BROWSE
+track service on, motion sensor false
+auto awake: start
+track service on, motion sensor false
+auto awake: start
+route search in Rust
+voice ready in 7406 ms
+map ready
+first position
+auto trip 399 m saved
+track service off
+route search in Rust
+voice ready in 8445 ms
+map ready
+first position
+track service on, motion sensor false
+auto awake: start
+auto trip 0 m dropped
+auto awake: look
+auto trip 374 m saved
+track service off

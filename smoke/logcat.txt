@@ -1,0 +1,119 @@
+--------- beginning of main
+route search in Rust
+voice ready in 12524 ms
+map ready
+first position
+route search in Rust
+voice ready in 8548 ms
+map ready
+first position
+route search in Rust
+voice ready in 10297 ms
+map ready
+first position
+route search in Rust
+voice ready in 8386 ms
+map ready
+first position
+route search in Rust
+voice ready in 7267 ms
+map ready
+first position
+route search in Rust
+voice ready in 8063 ms
+map ready
+first position
+route search in Rust
+voice ready in 10356 ms
+map ready
+first position
+layer limits on
+layer transit on
+layer parking on
+layer zones off
+layer zones on
+layer limits off
+layer transit off
+layer parking off
+map changed
+map changed
+vehicle moto_app
+screen PLACE
+inside AEON Mall Long Biên
+floor 1
+saved 1
+screen BROWSE
+screen ROUTE
+route 8978 m in 1354 ms
+also 1: 8796 m in 1542 ms
+bus 4 trips in 5347 ms
+also 8: 8084 m in 358 ms
+also 4: 8695 m in 277 ms
+screen ROUTE
+screen ROUTE
+bus 4 trips in 3330 ms
+also 2: 7578 m in 191 ms
+also 1: 7471 m in 426 ms
+also 8: 8084 m in 343 ms
+also 4: 8251 m in 265 ms
+screen BROWSE
+screen ROUTE
+bus 4 trips in 4432 ms
+also 2: 6357 m in 353 ms
+also 1: 7647 m in 700 ms
+also 8: 5811 m in 261 ms
+also 4: 6288 m in 191 ms
+screen ROUTE
+screen BROWSE
+screen PLACE
+screen ROUTE
+route 314674 m in 5369 ms
+screen PLACE
+screen BROWSE
+screen PLACE
+screen ROUTE
+route 8191 m in 396 ms
+also 1: 8191 m in 392 ms
+bus 4 trips in 2508 ms
+also 8: 7647 m in 197 ms
+also 4: 8093 m in 167 ms
+screen DRIVE
+say Sau 250 mét, rẽ phải vào Phố Tràng Thi, nên đi sát bên phải
+voice made 1.4 s in 7367 ms
+say Đoạn 4,2 ki lô mét sắp tới có 16 điểm camera phạt nguội
+say Rẽ phải vào Phố Tràng Thi
+voice made 3.7 s in 14860 ms
+say Phía trước 110 mét, giao cắt đường sắt, chú ý quan sát
+screen ROUTE
+screen ROUTE
+route 8191 m in 533 ms
+voice made 3.0 s in 8121 ms
+screen DRIVE
+drive service on
+rerouted 8191 m
+voice made 0.8 s in 2552 ms
+rerouted 8652 m
+say Sau 170 mét, rẽ trái vào Phố Lê Phụng Hiểu, nên chuyển dần sang bên trái
+trip 683 m, moving 11 s, top 0
+screen ROUTE
+route 8652 m in 1203 ms
+also 1: 8652 m in 243 ms
+screen PLACE
+screen BROWSE
+bus 4 trips in 7424 ms
+voice made 4.6 s in 14966 ms
+screen DRIVE
+drive service on
+say Tốc độ tối đa 60
+say Quá tốc độ, tối đa 60
+voice made 1.2 s in 2281 ms
+voice made 1.4 s in 4091 ms
+say Tốc độ tối đa 50
+voice made 1.1 s in 2957 ms
+say Phía trước 200 mét, có thể có camera phạt nguội
+trip 337 m, moving 33 s, top 83
+screen BROWSE
+voice made 2.6 s in 6604 ms
+screen TRACK
+history shows 1 trips, 24 points
+screen BROWSE

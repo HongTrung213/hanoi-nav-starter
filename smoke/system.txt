@@ -1,0 +1,400 @@
+12-25 08:28:42.652  1043  2280 W FontLog : No resolver, short-circuit {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} for com.hanoiselfnav.app to failure [CONTEXT service_id=132 ]
+12-25 08:28:44.580  4947  5027 D ProfileInstaller: Installing profile for com.hanoiselfnav.app
+12-25 08:28:56.054   521  1696 I ActivityManager: Force stopping com.hanoiselfnav.app appid=10193 user=0: from pid 5067
+12-25 08:28:56.056   521  1696 I ActivityManager: Killing 4947:com.hanoiselfnav.app/u0a193 (adj 0): stop com.hanoiselfnav.app due to from pid 5067
+12-25 08:28:56.056   521  1696 I am_kill : [0,4947,com.hanoiselfnav.app,0,stop com.hanoiselfnav.app due to from pid 5067]
+12-25 08:28:56.057   521  1696 W ActivityTaskManager: Force removing ActivityRecord{1549eca u0 com.hanoiselfnav.app/.MainActivity t29 f}}: app died, no saved state
+12-25 08:28:56.057   521  1696 I wm_finish_activity: [0,22322890,29,com.hanoiselfnav.app/.MainActivity,proc died without state saved]
+12-25 08:28:56.059  2514  2563 V WindowManagerShell: Transition requested: android.os.BinderProxy@ecd8953 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=29 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.hanoiselfnav.app/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity} numActivities=0 lastActiveTime=212189 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@68cf290} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-25 08:28:56.132   521   620 I input_focus: [Focus leaving 9c2dcad com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=NO_WINDOW]
+12-25 08:28:56.153   890   890 D CarrierSvcBindHelper: onHandleForceStop: [com.hanoiselfnav.app]
+12-25 08:28:56.172   521   521 I notification_cancel_all: [1000,521,com.hanoiselfnav.app,0,0,0,5,NULL]
+12-25 08:28:56.428   521   719 V ActivityManager: Got obituary of 4947:com.hanoiselfnav.app
+12-25 08:28:56.461   521  1617 I ImeTracker: com.hanoiselfnav.app:77c912a7: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-25 08:28:56.463   521  1617 I ImeTracker: com.hanoiselfnav.app:77c912a7: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:28:56.510   521   546 V WindowManager: Sent Transition #18 createdAt=12-25 08:28:56.057 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=29 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.hanoiselfnav.app/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity} numActivities=0 lastActiveTime=212189 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{8fb901b Task{3a5583b #29 type=standard A=10193:com.hanoiselfnav.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-25 08:28:56.520   521   546 V WindowManager:     info={id=18 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{8fb901b Task{3a5583b #29 type=standard A=10193:com.hanoiselfnav.app}}} m=CLOSE f=NONE leash=Surface(name=Task=29)/@0x3b27715 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{RemoteToken{f955e Task{d85820a #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xf613d8a sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{365dec4 token=android.os.Binder@2e38156})/@0x764b9c4 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-25 08:28:56.524   521  1711 I WindowManager: WIN DEATH: Window{9c2dcad u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}
+12-25 08:28:56.524   521  1711 W InputManager-JNI: Input channel object '9c2dcad com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-25 08:28:56.677   521  1711 I wm_create_activity: [0,71503397,30,com.hanoiselfnav.app/.MainActivity,NULL,NULL,NULL,268435456]
+12-25 08:28:56.682   521  1711 I ActivityTaskManager: Add Task{3a5583b #29 type=standard A=10193:com.hanoiselfnav.app} to hidden list because adding Task{74925ab #30 type=standard A=10193:com.hanoiselfnav.app}
+12-25 08:28:56.685   521  1711 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.hanoiselfnav.app/.MainActivity} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-25 08:28:56.688   521  1696 W WindowManager: Exception thrown during dispatchAppVisibility Window{9c2dcad u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity EXITING}
+12-25 08:28:56.695   521  1696 I wm_task_removed: [29,29,0,removeChild, last child = ActivityRecord{1549eca u0 com.hanoiselfnav.app/.MainActivity t-1 f} isExiting} in Task{3a5583b #29 type=standard A=10193:com.hanoiselfnav.app}]
+12-25 08:28:56.715  2514  2563 V WindowManagerShell: Transition requested: android.os.BinderProxy@a6db676 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=30 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.hanoiselfnav.app/.MainActivity } baseActivity=ComponentInfo{com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity} topActivity=ComponentInfo{com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity} numActivities=1 lastActiveTime=231143 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@392d477} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{d4ae8e4 com.hanoiselfnav.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-25 08:28:56.735   521   542 D CoreBackPreview: Window{68869d9 u0 Splash Screen com.hanoiselfnav.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ece0a7f, mPriority=0, mIsAnimationCallback=false}
+12-25 08:28:56.797   521   546 V WindowManager: Sent Transition #19 createdAt=12-25 08:28:56.629 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=30 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.hanoiselfnav.app/.MainActivity } baseActivity=ComponentInfo{com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity} topActivity=ComponentInfo{com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity} numActivities=1 lastActiveTime=231143 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{a42cf9b Task{74925ab #30 type=standard A=10193:com.hanoiselfnav.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{695cf38 com.hanoiselfnav.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-25 08:28:56.798   521   546 V WindowManager:     info={id=19 t=OPEN f=0x0 trk=1 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{a42cf9b Task{74925ab #30 type=standard A=10193:com.hanoiselfnav.app}}} m=OPEN f=NONE leash=Surface(name=Task=30)/@0xb0cca95 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{RemoteToken{f955e Task{d85820a #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xf613d8a sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-25 08:28:56.806   521   558 I am_proc_start: [0,5082,10193,com.hanoiselfnav.app,next-top-activity,{com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}]
+12-25 08:28:56.806   521   558 I ActivityManager: Start proc 5082:com.hanoiselfnav.app/u0a193 for next-top-activity {com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}
+12-25 08:28:57.024   521  1274 I am_proc_bound: [0,5082,com.hanoiselfnav.app]
+12-25 08:28:57.030   521  1274 I wm_restart_activity: [0,71503397,30,com.hanoiselfnav.app/.MainActivity]
+12-25 08:28:57.033   521  1274 I wm_set_resumed_activity: [0,com.hanoiselfnav.app/.MainActivity,minimalResumeActivityLocked - onActivityStateChanged]
+12-25 08:28:57.062  5082  5082 W ziparchive: Unable to open '/data/app/~~9ekSO7cRSinfBUZUy4W9cQ==/com.hanoiselfnav.app-COxGnNss1GiB87z8XkSPzg==/base.dm': No such file or directory
+12-25 08:28:57.062  5082  5082 W ziparchive: Unable to open '/data/app/~~9ekSO7cRSinfBUZUy4W9cQ==/com.hanoiselfnav.app-COxGnNss1GiB87z8XkSPzg==/base.dm': No such file or directory
+12-25 08:28:57.325  5082  5082 D nativeloader: Configuring clns-6 for other apk /data/app/~~9ekSO7cRSinfBUZUy4W9cQ==/com.hanoiselfnav.app-COxGnNss1GiB87z8XkSPzg==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~9ekSO7cRSinfBUZUy4W9cQ==/com.hanoiselfnav.app-COxGnNss1GiB87z8XkSPzg==/lib/x86_64:/data/app/~~9ekSO7cRSinfBUZUy4W9cQ==/com.hanoiselfnav.app-COxGnNss1GiB87z8XkSPzg==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.hanoiselfnav.app
+12-25 08:28:57.364  5082  5082 V GraphicsEnvironment: ANGLE GameManagerService for com.hanoiselfnav.app: false
+12-25 08:28:57.364  5082  5082 V GraphicsEnvironment: com.hanoiselfnav.app is not listed in per-application setting
+12-25 08:28:58.590  5082  5082 I wm_on_create_called: [71503397,com.hanoiselfnav.app.MainActivity,performCreate,1045]
+12-25 08:28:58.695  5082  5082 I wm_on_start_called: [71503397,com.hanoiselfnav.app.MainActivity,handleStartActivity,67]
+12-25 08:28:58.707  5082  5082 I wm_on_resume_called: [71503397,com.hanoiselfnav.app.MainActivity,RESUME_ACTIVITY,0]
+12-25 08:28:58.764  5082  5082 I wm_on_top_resumed_gained_called: [71503397,com.hanoiselfnav.app.MainActivity,topStateChangedWhenResumed]
+12-25 08:28:58.936   521  1710 D CoreBackPreview: Window{c45e7e5 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a721d61, mPriority=0, mIsAnimationCallback=false}
+12-25 08:28:59.073   521   550 I input_focus: [Focus request c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity,reason=UpdateInputWindows]
+12-25 08:28:59.347  5082  5121 D vulkan  : searching for layers in '/data/app/~~9ekSO7cRSinfBUZUy4W9cQ==/com.hanoiselfnav.app-COxGnNss1GiB87z8XkSPzg==/lib/x86_64'
+12-25 08:28:59.355  5082  5121 D vulkan  : searching for layers in '/data/app/~~9ekSO7cRSinfBUZUy4W9cQ==/com.hanoiselfnav.app-COxGnNss1GiB87z8XkSPzg==/base.apk!/lib/x86_64'
+12-25 08:29:00.302   521   546 W ziparchive: Unable to open '/data/app/~~9ekSO7cRSinfBUZUy4W9cQ==/com.hanoiselfnav.app-COxGnNss1GiB87z8XkSPzg==/base.dm': No such file or directory
+12-25 08:29:00.307   521   546 I sysui_multi_action: [319,174,321,157,322,3674,325,231,757,761,758,7,759,1,806,com.hanoiselfnav.app,871,com.hanoiselfnav.app.MainActivity,904,com.android.shell,905,0,945,405,1320,12,1321,1]
+12-25 08:29:00.310   521   546 I wm_activity_launch_time: [0,71503397,com.hanoiselfnav.app/.MainActivity,3674]
+12-25 08:29:00.310   521   546 I ActivityTaskManager: Displayed com.hanoiselfnav.app/.MainActivity for user 0: +3s674ms
+12-25 08:29:00.330  5082  5129 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity]#0) as ready
+12-25 08:29:00.367   521   620 I input_focus: [Focus entering c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-25 08:29:00.644   521  1711 D CoreBackPreview: Window{68869d9 u0 Splash Screen com.hanoiselfnav.app}: Setting back callback null
+12-25 08:29:00.703   521  1710 W InputManager-JNI: Input channel object '68869d9 Splash Screen com.hanoiselfnav.app (client)' was disposed without first being removed with the input manager!
+12-25 08:29:02.408   521   620 I InputDispatcher: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server) spent 2041ms processing FocusEvent(hasFocus=true)
+12-25 08:29:02.510   521  1710 I ImeTracker: com.hanoiselfnav.app:839f05b3: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 08:29:02.510   521  1710 I ImeTracker: com.hanoiselfnav.app:839f05b3: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:29:02.528  1108  1108 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hanoiselfnav.app fieldId=0 fieldName=null extras=null}, false)
+12-25 08:29:02.957  1043  2280 W FontLog : No resolver, short-circuit {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} for com.hanoiselfnav.app to failure [CONTEXT service_id=132 ]
+12-25 08:29:04.037  5082  5158 D ProfileInstaller: Installing profile for com.hanoiselfnav.app
+12-25 08:29:07.893   521   556 I am_pss  : [5082,10193,com.hanoiselfnav.app,194114560,185909248,295936,289005568,0,2,17]
+12-25 08:29:34.551  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:29:41.478   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:29:41.718   521  1710 D CoreBackPreview: Window{21e6ea3 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6661e15, mPriority=0, mIsAnimationCallback=false}
+12-25 08:29:41.809   521   550 I input_focus: [Focus request 21e6ea3 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity,reason=UpdateInputWindows]
+12-25 08:29:41.837   521   620 I input_focus: [Focus leaving c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=Waiting for window because NO_WINDOW]
+12-25 08:29:42.658   521   620 I input_focus: [Focus entering 21e6ea3 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-25 08:29:42.830   521  1710 I ImeTracker: com.hanoiselfnav.app:8a4d42f: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 08:29:42.830   521  1710 I ImeTracker: com.hanoiselfnav.app:8a4d42f: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:29:42.915  1108  1108 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hanoiselfnav.app fieldId=0 fieldName=null extras=null}, false)
+12-25 08:29:49.365   521   620 I input_interaction: Interaction with: 21e6ea3 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:29:50.649  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:29:56.767  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:30:09.854  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:30:11.540   521   620 I input_interaction: Interaction with: 21e6ea3 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), PointerEventDispatcher0 (server), 
+12-25 08:30:11.570   521  1317 D CoreBackPreview: Window{21e6ea3 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback null
+12-25 08:30:11.584   521  1317 W InputManager-JNI: Input channel object '21e6ea3 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-25 08:30:11.667   521   550 I input_focus: [Focus request c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity,reason=UpdateInputWindows]
+12-25 08:30:12.320   521   620 I input_focus: [Focus entering c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=setFocusedWindow]
+12-25 08:30:12.361   521   542 I ImeTracker: com.hanoiselfnav.app:210afc91: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 08:30:12.361   521   542 I ImeTracker: com.hanoiselfnav.app:210afc91: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:30:12.473  1108  1108 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hanoiselfnav.app fieldId=0 fieldName=null extras=null}, false)
+12-25 08:30:14.885  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:30:21.908  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:30:24.479   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:30:24.947   521   542 D CoreBackPreview: Window{bda2397 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6280b69, mPriority=0, mIsAnimationCallback=false}
+12-25 08:30:25.036   521   550 I input_focus: [Focus request bda2397 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity,reason=UpdateInputWindows]
+12-25 08:30:25.100   521   620 I input_focus: [Focus leaving c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=Waiting for window because NOT_VISIBLE]
+12-25 08:30:25.522   521   620 I input_focus: [Focus entering bda2397 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-25 08:30:25.781   521  1274 I ImeTracker: com.hanoiselfnav.app:51d49e3: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 08:30:25.781   521  1274 I ImeTracker: com.hanoiselfnav.app:51d49e3: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:30:25.817  1108  1108 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hanoiselfnav.app fieldId=0 fieldName=null extras=null}, false)
+12-25 08:30:26.923  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:30:30.633   521   620 I input_interaction: Interaction with: bda2397 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:30:44.993  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:30:46.684   521   620 I input_interaction: Interaction with: bda2397 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), PointerEventDispatcher0 (server), 
+12-25 08:30:46.696   521  1711 D CoreBackPreview: Window{bda2397 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback null
+12-25 08:30:46.729   521  1711 W InputManager-JNI: Input channel object 'bda2397 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-25 08:30:46.769   521   550 I input_focus: [Focus request c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity,reason=UpdateInputWindows]
+12-25 08:30:46.799   521   620 I input_focus: [Focus entering c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=setFocusedWindow]
+12-25 08:30:46.832   521  1711 I ImeTracker: com.hanoiselfnav.app:e53ee153: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 08:30:46.832   521  1711 I ImeTracker: com.hanoiselfnav.app:e53ee153: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:30:46.843  1108  1108 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hanoiselfnav.app fieldId=0 fieldName=null extras=null}, false)
+12-25 08:30:54.140  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:31:01.398   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:31:01.740   521   542 D CoreBackPreview: Window{5e8e942 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3a76bbc, mPriority=0, mIsAnimationCallback=false}
+12-25 08:31:01.936   521   550 I input_focus: [Focus request 5e8e942 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity,reason=UpdateInputWindows]
+12-25 08:31:02.054   521   620 I input_focus: [Focus leaving c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=Waiting for window because NO_WINDOW]
+12-25 08:31:02.191  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:31:02.339   521   620 I input_focus: [Focus entering 5e8e942 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-25 08:31:02.639   521  1617 I ImeTracker: com.hanoiselfnav.app:d9b47f15: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 08:31:02.645   521  1617 I ImeTracker: com.hanoiselfnav.app:d9b47f15: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:31:03.342  1108  1108 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hanoiselfnav.app fieldId=0 fieldName=null extras=null}, false)
+12-25 08:31:09.331   521   620 I input_interaction: Interaction with: 5e8e942 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:31:14.117   521   620 I input_interaction: Interaction with: 5e8e942 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), PointerEventDispatcher0 (server), 
+12-25 08:31:14.131   521  1274 D CoreBackPreview: Window{5e8e942 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback null
+12-25 08:31:14.153   521  1274 W InputManager-JNI: Input channel object '5e8e942 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-25 08:31:14.163   521   550 I input_focus: [Focus request c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity,reason=UpdateInputWindows]
+12-25 08:31:14.209   521   620 I input_focus: [Focus entering c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=setFocusedWindow]
+12-25 08:31:14.255   521  1274 I ImeTracker: com.hanoiselfnav.app:43795c87: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 08:31:14.255   521  1274 I ImeTracker: com.hanoiselfnav.app:43795c87: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:31:14.264  1108  1108 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hanoiselfnav.app fieldId=0 fieldName=null extras=null}, false)
+12-25 08:31:17.295  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:31:20.320  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:31:20.558   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:31:29.405  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:31:31.417  5082  5082 I ImeTracker: com.hanoiselfnav.app:103dc9a5: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-25 08:31:31.420   521  1722 I ImeTracker: com.hanoiselfnav.app:103dc9a5: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:31:31.699   521  1722 D CoreBackPreview: Window{a67db47 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@2ac8599, mPriority=0, mIsAnimationCallback=false}
+12-25 08:31:31.867   521   550 I input_focus: [Focus request a67db47 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity,reason=UpdateInputWindows]
+12-25 08:31:31.963   521   620 I input_focus: [Focus leaving c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=Waiting for window because NO_WINDOW]
+12-25 08:31:32.540   521   620 I input_focus: [Focus entering a67db47 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-25 08:31:41.808   521   620 I input_interaction: Interaction with: a67db47 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:31:42.362   521   542 D CoreBackPreview: Window{a67db47 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback null
+12-25 08:31:42.384   521   542 W InputManager-JNI: Input channel object 'a67db47 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-25 08:31:42.545   521   542 D CoreBackPreview: Window{9eb034b u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@894ed6c, mPriority=0, mIsAnimationCallback=false}
+12-25 08:31:43.000   521   550 I input_focus: [Focus request 9eb034b com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity,reason=UpdateInputWindows]
+12-25 08:31:43.633   521   620 I input_focus: [Focus entering 9eb034b com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-25 08:31:48.625   521   620 I input_interaction: Interaction with: 9eb034b com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:31:49.101   521   719 D CoreBackPreview: Window{9eb034b u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback null
+12-25 08:31:49.415   521   719 W InputManager-JNI: Input channel object '9eb034b com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-25 08:31:49.447  5082  5082 I ImeTracker: com.hanoiselfnav.app:12fed907: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-25 08:31:49.453   521   550 I input_focus: [Focus request c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity,reason=UpdateInputWindows]
+12-25 08:31:49.458   521  1696 I ImeTracker: com.hanoiselfnav.app:12fed907: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:31:49.547   521   620 I input_focus: [Focus entering c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=setFocusedWindow]
+12-25 08:31:49.931   521  1617 D CoreBackPreview: Window{959b491 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6590493, mPriority=0, mIsAnimationCallback=false}
+12-25 08:31:50.019   521   550 I input_focus: [Focus request 959b491 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity,reason=UpdateInputWindows]
+12-25 08:31:50.106   521   620 I input_focus: [Focus leaving c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=Waiting for window because NOT_VISIBLE]
+12-25 08:31:50.494   521   620 I input_focus: [Focus entering 959b491 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-25 08:31:51.680  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:31:58.673   521   620 I input_interaction: Interaction with: 959b491 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:31:58.735   521   779 D CoreBackPreview: Window{959b491 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback null
+12-25 08:31:58.875   521   779 W InputManager-JNI: Input channel object '959b491 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-25 08:31:58.968   521   550 I input_focus: [Focus request c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity,reason=UpdateInputWindows]
+12-25 08:31:59.016   521   620 I input_focus: [Focus entering c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=setFocusedWindow]
+12-25 08:31:59.048   521   779 I ImeTracker: com.hanoiselfnav.app:4aca8d19: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR
+12-25 08:31:59.048   521   779 I ImeTracker: com.hanoiselfnav.app:4aca8d19: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:31:59.071  1108  1108 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hanoiselfnav.app fieldId=0 fieldName=null extras=null}, false)
+12-25 08:32:02.805  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:32:04.256   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:32:11.901  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:32:21.951  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:32:32.021  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:32:40.195  5082  5082 I ImeTracker: com.hanoiselfnav.app:2d059c8a: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-25 08:32:40.196   521  1711 I ImeTracker: com.hanoiselfnav.app:2d059c8a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:32:46.322   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), PointerEventDispatcher0 (server), 
+12-25 08:32:50.889   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:32:50.926  5082  5082 I ImeTracker: com.hanoiselfnav.app:e9319106: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-25 08:32:50.928  1108  1108 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x1(Normal) imeOptions=0x3 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=non-empty label=null packageName=com.hanoiselfnav.app fieldId=2131231147 fieldName=null extras=null}, false)
+12-25 08:32:51.015  1108  1108 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x1(Normal) imeOptions=0x3 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=non-empty label=null packageName=com.hanoiselfnav.app fieldId=2131231147 fieldName=null extras=null}, false)
+12-25 08:32:51.352  1108  1108 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x1(Normal) imeOptions=0x3 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=non-empty label=null packageName=com.hanoiselfnav.app fieldId=2131231147 fieldName=null extras=null, IncognitoMode = false, DeviceLocked = false
+12-25 08:32:51.738   521  1696 D CoreBackPreview: Window{c45e7e5 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6439337, mPriority=0, mIsAnimationCallback=false}
+12-25 08:32:52.726   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), PointerEventDispatcher0 (server), 
+12-25 08:32:54.262  5082  6191 I jank_cuj_events_begin_request: [69,1798187574262238000,468722862037,468722863628,0@0@com.hanoiselfnav.app]
+12-25 08:32:54.561  5082  5082 I ImeTracker: com.hanoiselfnav.app:e9319106: onShown
+12-25 08:32:55.373   521   620 I InputDispatcher: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server) spent 2419ms processing KeyEvent(deviceId=-1, eventTime=467171733411, source=KEYBOARD, displayId=-1, action=UP, flags=0x00000000, keyCode=A(29), scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000
+12-25 08:33:04.832  5082  5082 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@0@com.hanoiselfnav.app>
+12-25 08:33:04.832  5082  5082 W FrameTracker: Missed App frame:UNKNOWN: 74, 20615, 0, CUJ=J<IME_INSETS_ANIMATION::0@0@com.hanoiselfnav.app>
+12-25 08:33:04.832  5082  5082 W FrameTracker: Missed SF frame:UNKNOWN: 74, 20615, 0, CUJ=J<IME_INSETS_ANIMATION::0@0@com.hanoiselfnav.app>
+12-25 08:33:18.019   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:33:18.151  5082  5082 I ImeTracker: com.hanoiselfnav.app:61657560: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-25 08:33:18.710  5082  6191 I jank_cuj_events_begin_request: [69,1798187598710792000,493171386891,493171387913,1@0@com.hanoiselfnav.app]
+12-25 08:33:18.728   521  1617 D CoreBackPreview: Window{c45e7e5 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a3082ce, mPriority=0, mIsAnimationCallback=false}
+12-25 08:33:19.267  5082  5082 I ImeTracker: com.hanoiselfnav.app:2615325a: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-25 08:33:19.268   521  1696 I ImeTracker: com.hanoiselfnav.app:2615325a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:33:19.270  5082  5082 I ImeTracker: com.hanoiselfnav.app:61657560: onHidden
+12-25 08:33:29.617  5082  5082 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@com.hanoiselfnav.app>
+12-25 08:33:41.964   521  1617 D CoreBackPreview: Window{b8b91c4 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@bd9802e, mPriority=0, mIsAnimationCallback=false}
+12-25 08:33:42.143   521   550 I input_focus: [Focus request b8b91c4 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity,reason=UpdateInputWindows]
+12-25 08:33:42.350   521   620 I input_focus: [Focus leaving c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=Waiting for window because NOT_VISIBLE]
+12-25 08:33:42.732   521   620 I input_focus: [Focus entering b8b91c4 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-25 08:33:48.125   521   620 I input_interaction: Interaction with: b8b91c4 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:33:48.332   521  1710 D CoreBackPreview: Window{b8b91c4 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback null
+12-25 08:33:49.043  5082  5108 D SharedPreferencesImpl: Time required to fsync /data/user/0/com.hanoiselfnav.app/shared_prefs/MainActivity.xml: [<1: 0, <2: 0, <4: 0, <8: 4, <16: 6, <32: 0, <64: 1, <128: 0, <256: 0, <512: 0, <1024: 1, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+12-25 08:33:49.053   521  1696 W InputManager-JNI: Input channel object 'b8b91c4 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-25 08:33:49.062   521   550 I input_focus: [Focus request c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity,reason=UpdateInputWindows]
+12-25 08:33:49.184   521   620 I input_focus: [Focus entering c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=setFocusedWindow]
+12-25 08:33:49.277   521  1317 I ImeTracker: com.hanoiselfnav.app:af5e2eab: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR
+12-25 08:33:49.277   521  1317 I ImeTracker: com.hanoiselfnav.app:af5e2eab: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:33:49.323  1108  1108 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hanoiselfnav.app fieldId=0 fieldName=null extras=null}, false)
+12-25 08:33:50.222   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), PointerEventDispatcher0 (server), 
+12-25 08:33:52.177   521  1274 W NotificationService: Toast already killed. pkg=com.hanoiselfnav.app token=android.os.BinderProxy@85162f0
+12-25 08:34:00.760   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:35:07.883  5082  5082 I ImeTracker: com.hanoiselfnav.app:c1e24adf: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-25 08:35:07.896  1108  1108 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x1(Normal) imeOptions=0x3 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=non-empty label=null packageName=com.hanoiselfnav.app fieldId=2131231147 fieldName=null extras=null}, false)
+12-25 08:35:07.922  1108  1108 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x1(Normal) imeOptions=0x3 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=non-empty label=null packageName=com.hanoiselfnav.app fieldId=2131231147 fieldName=null extras=null}, false)
+12-25 08:35:07.929  1108  1108 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x1(Normal) imeOptions=0x3 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=non-empty label=null packageName=com.hanoiselfnav.app fieldId=2131231147 fieldName=null extras=null, IncognitoMode = false, DeviceLocked = false
+12-25 08:35:08.265   521  1711 D CoreBackPreview: Window{c45e7e5 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d06e3a4, mPriority=0, mIsAnimationCallback=false}
+12-25 08:35:09.108  5082  6191 I jank_cuj_events_begin_request: [69,1798187709108599000,603569203299,603569204348,0@0@com.hanoiselfnav.app]
+12-25 08:35:09.370  5082  5082 I ImeTracker: com.hanoiselfnav.app:c1e24adf: onShown
+12-25 08:35:12.952   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), PointerEventDispatcher0 (server), 
+12-25 08:35:20.278  5082  5082 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@0@com.hanoiselfnav.app>
+12-25 08:35:33.332   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:35:33.595  5082  5082 I ImeTracker: com.hanoiselfnav.app:1b0e3eba: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-25 08:35:34.297  5082  6191 I jank_cuj_events_begin_request: [69,1798187734297672000,628758267449,628758268539,1@0@com.hanoiselfnav.app]
+12-25 08:35:34.334   521  1274 D CoreBackPreview: Window{c45e7e5 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b201da5, mPriority=0, mIsAnimationCallback=false}
+12-25 08:35:34.997  5082  5082 I ImeTracker: com.hanoiselfnav.app:136c44ee: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-25 08:35:34.998   521  1711 I ImeTracker: com.hanoiselfnav.app:136c44ee: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:35:35.001  5082  5082 I ImeTracker: com.hanoiselfnav.app:1b0e3eba: onHidden
+12-25 08:35:45.263  5082  5082 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@com.hanoiselfnav.app>
+12-25 08:35:50.587   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), PointerEventDispatcher0 (server), 
+12-25 08:35:51.131  1108  1108 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x1(Normal) imeOptions=0x3 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x3000 hintText=non-empty label=null packageName=com.hanoiselfnav.app fieldId=2131231147 fieldName=null extras=null}, true)
+12-25 08:35:56.420   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:35:56.434  5082  5082 I ImeTracker: com.hanoiselfnav.app:251fd6ad: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-25 08:35:56.441   521  1711 I am_kill : [0,3873,com.android.traceur,985,empty #17]
+12-25 08:35:56.441   521  1711 I am_kill : [0,1126,com.google.android.apps.wellbeing,995,empty #18]
+12-25 08:35:56.450   521  1711 I am_kill : [0,3845,com.android.emergency,995,empty #19]
+12-25 08:35:56.450   521  1711 I am_kill : [0,3105,com.google.android.packageinstaller,999,empty #20]
+12-25 08:35:56.450   521  1711 I am_kill : [0,3154,com.android.chrome,999,empty #21]
+12-25 08:35:56.450   521  1711 I am_kill : [0,2980,com.google.android.gm,925,empty #22]
+12-25 08:35:56.450   521  1711 I am_kill : [0,3352,com.google.android.youtube,935,empty #23]
+12-25 08:35:56.453   521  1711 I am_kill : [0,2764,com.google.android.apps.youtube.music,935,empty #24]
+12-25 08:35:56.454   521  1711 I am_kill : [0,2049,android.process.media,999,empty #25]
+12-25 08:35:56.454   521  1711 I am_kill : [0,1939,com.android.externalstorage,999,empty #26]
+12-25 08:35:56.454   521  1711 I am_kill : [0,3422,com.google.android.documentsui,999,empty #27]
+12-25 08:35:56.454   521  1711 I am_kill : [0,2174,com.google.android.tts,999,empty #28]
+12-25 08:35:56.462   521  1711 I am_kill : [0,1895,com.android.keychain,999,empty #29]
+12-25 08:35:56.462   521  1711 I am_kill : [0,2718,com.android.providers.calendar,999,empty #30]
+12-25 08:35:56.462   521  1711 I am_kill : [0,2803,com.google.android.configupdater,999,empty #31]
+12-25 08:35:56.462   521  1711 I am_kill : [0,2418,com.google.android.devicelockcontroller,999,empty #32]
+12-25 08:35:56.463   521  1711 I am_kill : [0,2739,com.android.shell,999,empty #33]
+12-25 08:35:56.463   521  1711 I am_kill : [0,2693,com.android.managedprovisioning,999,empty #34]
+12-25 08:35:56.463   521  1711 I am_kill : [0,2650,com.android.dynsystem:dynsystem,999,empty #35]
+12-25 08:35:56.465   521  1711 I am_kill : [0,1959,com.google.android.apps.wallpaper,999,empty #36]
+12-25 08:35:56.465   521  1711 I am_kill : [0,2490,com.google.android.dialer,945,empty #37]
+12-25 08:35:56.466   521  1711 I am_kill : [0,2643,com.android.imsserviceentitlement,999,empty #38]
+12-25 08:35:56.466   521  1711 I am_kill : [0,2626,com.android.dynsystem,999,empty #39]
+12-25 08:35:56.466   521  1711 I am_kill : [0,2590,com.android.camera2,999,empty #40]
+12-25 08:35:56.473   521  1711 I am_kill : [0,1738,com.android.printspooler,999,empty #41]
+12-25 08:35:56.474   521  1711 I am_kill : [0,1478,com.android.localtransport,999,empty #42]
+12-25 08:35:56.474   521  1711 I am_kill : [0,1560,com.google.android.onetimeinitializer,999,empty #43]
+12-25 08:35:56.490  1108  1108 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x1(Normal) imeOptions=0x3 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x3000 hintText=non-empty label=null packageName=com.hanoiselfnav.app fieldId=2131231147 fieldName=null extras=null}, false)
+12-25 08:35:56.549  1108  1108 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x1(Normal) imeOptions=0x3 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x3000 hintText=non-empty label=null packageName=com.hanoiselfnav.app fieldId=2131231147 fieldName=null extras=null, IncognitoMode = false, DeviceLocked = false
+12-25 08:35:56.698   521  1696 D CoreBackPreview: Window{c45e7e5 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6387683, mPriority=0, mIsAnimationCallback=false}
+12-25 08:35:56.752   521  1711 I am_proc_died: [0,2739,com.android.shell,999,19]
+12-25 08:35:56.759   521  1711 I am_kill : [0,3933,com.google.android.healthconnect.controller,985,empty #17]
+12-25 08:35:56.760   521  1711 I am_kill : [0,2908,com.google.android.contacts,985,empty #18]
+12-25 08:35:56.922   521  1696 I am_proc_died: [0,1959,com.google.android.apps.wallpaper,999,19]
+12-25 08:35:56.933   521   719 I am_proc_died: [0,1939,com.android.externalstorage,999,19]
+12-25 08:35:56.945   521  1317 I am_proc_died: [0,1560,com.google.android.onetimeinitializer,999,19]
+12-25 08:35:57.199  5082  6191 I jank_cuj_events_begin_request: [69,1798187757199403000,651659997522,651659999417,0@0@com.hanoiselfnav.app]
+12-25 08:35:57.228   521   556 I am_pss  : [5082,10193,com.hanoiselfnav.app,790294528,780439552,360448,889049088,0,2,32]
+12-25 08:35:57.317  5082  5082 I ImeTracker: com.hanoiselfnav.app:251fd6ad: onShown
+12-25 08:35:57.536   521   779 I am_proc_died: [0,2174,com.google.android.tts,999,19]
+12-25 08:35:57.544   521  1717 I am_proc_died: [0,2718,com.android.providers.calendar,999,19]
+12-25 08:35:57.551   521   596 I am_proc_died: [0,2643,com.android.imsserviceentitlement,999,19]
+12-25 08:35:57.554   521   779 I am_proc_died: [0,2980,com.google.android.gm,925,19]
+12-25 08:35:57.588   521  2133 I am_proc_died: [0,3933,com.google.android.healthconnect.controller,985,19]
+12-25 08:35:57.595   521  2133 I am_proc_died: [0,2650,com.android.dynsystem:dynsystem,999,19]
+12-25 08:35:57.598   521   779 I am_proc_died: [0,1478,com.android.localtransport,999,19]
+12-25 08:35:57.599   521   590 I am_proc_died: [0,1895,com.android.keychain,999,19]
+12-25 08:35:57.602   521  1159 I am_proc_died: [0,3154,com.android.chrome,999,19]
+12-25 08:35:57.622   521  1717 I am_proc_died: [0,2490,com.google.android.dialer,945,19]
+12-25 08:35:57.649   521  2133 I am_proc_died: [0,2626,com.android.dynsystem,999,19]
+12-25 08:35:57.653   521   543 I am_proc_died: [0,3352,com.google.android.youtube,935,19]
+12-25 08:35:57.693   521  1365 I am_proc_died: [0,3845,com.android.emergency,995,19]
+12-25 08:35:57.695   521  1717 I am_proc_died: [0,3105,com.google.android.packageinstaller,999,19]
+12-25 08:35:57.708   521  1709 I am_proc_died: [0,3422,com.google.android.documentsui,999,19]
+12-25 08:35:57.731   521  1711 I am_proc_died: [0,2418,com.google.android.devicelockcontroller,999,19]
+12-25 08:35:57.736   521  1317 I am_proc_died: [0,2803,com.google.android.configupdater,999,19]
+12-25 08:35:57.737   521  2128 I am_proc_died: [0,2049,android.process.media,999,19]
+12-25 08:35:57.741   521  2128 I am_proc_died: [0,1738,com.android.printspooler,999,19]
+12-25 08:35:57.744   521  1709 I am_proc_died: [0,2590,com.android.camera2,999,19]
+12-25 08:35:57.748   521  1709 I am_proc_died: [0,2693,com.android.managedprovisioning,999,19]
+12-25 08:35:57.769   521  1694 I am_proc_died: [0,3873,com.android.traceur,985,19]
+12-25 08:35:57.797   521  1694 I am_proc_died: [0,2764,com.google.android.apps.youtube.music,935,19]
+12-25 08:35:57.899   521  1711 I am_proc_died: [0,1126,com.google.android.apps.wellbeing,995,19]
+12-25 08:35:57.928   521   543 I am_proc_died: [0,2908,com.google.android.contacts,985,19]
+12-25 08:35:58.105   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), PointerEventDispatcher0 (server), 
+12-25 08:36:08.151  5082  5082 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@0@com.hanoiselfnav.app>
+12-25 08:36:24.263   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:36:24.380  5082  5082 I ImeTracker: com.hanoiselfnav.app:4be2f0dc: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-25 08:36:24.758  5082  6191 I jank_cuj_events_begin_request: [69,1798187784758270000,679218863640,679218864917,1@0@com.hanoiselfnav.app]
+12-25 08:36:24.785   521  1709 D CoreBackPreview: Window{c45e7e5 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@640a0f6, mPriority=0, mIsAnimationCallback=false}
+12-25 08:36:25.264  5082  5082 I ImeTracker: com.hanoiselfnav.app:a34802d: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-25 08:36:25.264   521  1709 I ImeTracker: com.hanoiselfnav.app:a34802d: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:36:25.267  5082  5082 I ImeTracker: com.hanoiselfnav.app:4be2f0dc: onHidden
+12-25 08:36:35.526  5082  5082 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@com.hanoiselfnav.app>
+12-25 08:36:53.884   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), PointerEventDispatcher0 (server), 
+12-25 08:36:53.913  5082  5082 I ImeTracker: com.hanoiselfnav.app:63db7977: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-25 08:36:53.914   521  1696 I ImeTracker: com.hanoiselfnav.app:63db7977: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:36:56.822  1108  1108 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x1(Normal) imeOptions=0x3 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x3000 hintText=non-empty label=null packageName=com.hanoiselfnav.app fieldId=2131231147 fieldName=null extras=null}, true)
+12-25 08:37:01.322   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:37:01.342  5082  5082 I ImeTracker: com.hanoiselfnav.app:a1d06155: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-25 08:37:01.366  1108  1108 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x1(Normal) imeOptions=0x3 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x3000 hintText=non-empty label=null packageName=com.hanoiselfnav.app fieldId=2131231147 fieldName=null extras=null}, false)
+12-25 08:37:01.419  1108  1108 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x1(Normal) imeOptions=0x3 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x3000 hintText=non-empty label=null packageName=com.hanoiselfnav.app fieldId=2131231147 fieldName=null extras=null, IncognitoMode = false, DeviceLocked = false
+12-25 08:37:01.561   521   543 D CoreBackPreview: Window{c45e7e5 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@53b2b71, mPriority=0, mIsAnimationCallback=false}
+12-25 08:37:02.970  5082  6191 I jank_cuj_events_begin_request: [69,1798187822969808000,717430402875,717430404650,0@0@com.hanoiselfnav.app]
+12-25 08:37:03.055   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), PointerEventDispatcher0 (server), 
+12-25 08:37:03.494  5082  5082 I ImeTracker: com.hanoiselfnav.app:a1d06155: onShown
+12-25 08:37:14.359  5082  5082 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@0@com.hanoiselfnav.app>
+12-25 08:37:30.132   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:37:30.266  5082  5082 I ImeTracker: com.hanoiselfnav.app:febb2bb: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-25 08:37:30.603  5082  6191 I jank_cuj_events_begin_request: [69,1798187850603283000,745063879048,745063880564,1@0@com.hanoiselfnav.app]
+12-25 08:37:32.212   521  1709 D CoreBackPreview: Window{c45e7e5 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6ce021e, mPriority=0, mIsAnimationCallback=false}
+12-25 08:37:32.336  5082  5082 I ImeTracker: com.hanoiselfnav.app:9b4a9cc5: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-25 08:37:32.337   521   543 I ImeTracker: com.hanoiselfnav.app:9b4a9cc5: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:37:32.341  5082  5082 I ImeTracker: com.hanoiselfnav.app:febb2bb: onHidden
+12-25 08:37:39.218   521  1694 D CoreBackPreview: Window{50d08ea u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ec4e24, mPriority=0, mIsAnimationCallback=false}
+12-25 08:37:39.289   521   550 I input_focus: [Focus request 50d08ea com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity,reason=UpdateInputWindows]
+12-25 08:37:39.389   521   620 I input_focus: [Focus leaving c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=Waiting for window because NO_WINDOW]
+12-25 08:37:39.554   521   620 I input_focus: [Focus entering 50d08ea com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-25 08:37:49.176   521   620 I input_interaction: Interaction with: 50d08ea com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:37:49.304   521  2122 D CoreBackPreview: Window{50d08ea u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback null
+12-25 08:37:49.361   521  2122 W InputManager-JNI: Input channel object '50d08ea com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-25 08:37:49.429   521   550 I input_focus: [Focus request c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity,reason=UpdateInputWindows]
+12-25 08:37:49.531   521   620 I input_focus: [Focus entering c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=setFocusedWindow]
+12-25 08:37:49.634   521  2122 I ImeTracker: com.hanoiselfnav.app:a76817d5: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR
+12-25 08:37:49.635   521  2122 I ImeTracker: com.hanoiselfnav.app:a76817d5: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:37:49.700  1108  1108 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hanoiselfnav.app fieldId=0 fieldName=null extras=null}, false)
+12-25 08:37:54.105   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:37:56.758  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:37:58.763  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:38:03.780  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:38:05.782  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:38:11.724   521  1709 I MediaFocusControl: requestAudioFocus() from uid/pid 10193/5082 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@f2bb3be callingPack=com.hanoiselfnav.app req=3 flags=0x0 sdk=36
+12-25 08:38:14.795  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:38:17.907  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:38:27.917   521  1669 I MediaFocusControl: requestAudioFocus() from uid/pid 10193/5082 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@f2bb3be callingPack=com.hanoiselfnav.app req=3 flags=0x0 sdk=36
+12-25 08:38:42.252  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:39:00.375  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:39:01.114   521  1669 I MediaFocusControl: requestAudioFocus() from uid/pid 10193/5082 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@f2bb3be callingPack=com.hanoiselfnav.app req=3 flags=0x0 sdk=36
+12-25 08:39:03.050   521  1669 I MediaFocusControl: requestAudioFocus() from uid/pid 10193/5082 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@f2bb3be callingPack=com.hanoiselfnav.app req=3 flags=0x0 sdk=36
+12-25 08:39:03.274   521   556 I am_pss  : [5082,10193,com.hanoiselfnav.app,1085853696,1074282496,547840,1183424512,0,2,59]
+12-25 08:39:03.517   521  1711 I sysui_multi_action: [757,856,758,1,806,com.hanoiselfnav.app,857,drive,858,2]
+12-25 08:39:03.546   521  1711 I ActivityManager: Background started FGS: Allowed [callingPackage: com.hanoiselfnav.app; callingUid: 10193; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=com.hanoiselfnav.app/.DriveService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-25 08:39:03.552   521  1711 I am_foreground_service_start: [0,com.hanoiselfnav.app/.DriveService,1,PROC_STATE_TOP,36,36,0,0,0,1,UNKNOWN,8]
+12-25 08:39:05.390  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:39:06.733   521  1696 I MediaFocusControl: requestAudioFocus() from uid/pid 10193/5082 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@f2bb3be callingPack=com.hanoiselfnav.app req=3 flags=0x0 sdk=36
+12-25 08:39:12.084   521  1696 I MediaFocusControl: requestAudioFocus() from uid/pid 10193/5082 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@f2bb3be callingPack=com.hanoiselfnav.app req=3 flags=0x0 sdk=36
+12-25 08:39:13.571   521   521 I notification_enqueue: [10193,5082,com.hanoiselfnav.app,1,NULL,0,Notification(channel=drive shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x42 color=0x00000000 vis=PRIVATE),0]
+12-25 08:39:13.775   521   521 I sysui_multi_action: [757,1501,758,1,793,222,794,0,795,222,796,1,806,com.hanoiselfnav.app,857,drive,858,2,947,0,1500,0,1688,1]
+12-25 08:39:18.165   521   521 I sysui_multi_action: [757,128,758,5,759,8,793,4612,794,0,795,4612,796,1,806,com.hanoiselfnav.app,857,drive,858,2,947,0,1500,4390,1688,1]
+12-25 08:39:18.165   521   521 I notification_canceled: [0|com.hanoiselfnav.app|1|null|10193,8,4612,4612,0,-1,-1,NULL]
+12-25 08:39:18.180   521  1669 I am_foreground_service_stop: [0,com.hanoiselfnav.app/.DriveService,1,PROC_STATE_TOP,36,36,1,1,14614,1,STOP_SERVICE,8]
+12-25 08:39:19.416  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:39:21.113   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), PointerEventDispatcher0 (server), 
+12-25 08:39:21.134  5082  5082 I ImeTracker: com.hanoiselfnav.app:1ae9b7d9: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-25 08:39:21.134   521   543 I ImeTracker: com.hanoiselfnav.app:1ae9b7d9: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:39:21.993   521   543 W NotificationService: Toast already killed. pkg=com.hanoiselfnav.app token=android.os.BinderProxy@4291849
+12-25 08:39:26.433  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:39:28.568   521   543 I MediaFocusControl: requestAudioFocus() from uid/pid 10193/5082 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@f2bb3be callingPack=com.hanoiselfnav.app req=3 flags=0x0 sdk=36
+12-25 08:39:34.424   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:39:34.484  5082  5082 I ImeTracker: com.hanoiselfnav.app:a6c4166e: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-25 08:39:34.485   521  1711 I ImeTracker: com.hanoiselfnav.app:a6c4166e: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:39:34.951   521  1711 I ActivityManager: Background started FGS: Allowed [callingPackage: com.hanoiselfnav.app; callingUid: 10193; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=com.hanoiselfnav.app/.DriveService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-25 08:39:34.959   521  1711 I am_foreground_service_start: [0,com.hanoiselfnav.app/.DriveService,1,PROC_STATE_TOP,36,36,0,0,0,1,UNKNOWN,8]
+12-25 08:39:34.975   521   521 I notification_enqueue: [10193,5082,com.hanoiselfnav.app,1,NULL,0,Notification(channel=drive shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x42 color=0x00000000 vis=PRIVATE),0]
+12-25 08:39:35.236   521   521 I sysui_multi_action: [757,1501,758,1,793,268,794,0,795,268,796,1,806,com.hanoiselfnav.app,857,drive,858,2,947,0,1500,0,1688,1]
+12-25 08:39:39.111   521  1711 I MediaFocusControl: requestAudioFocus() from uid/pid 10193/5082 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@f2bb3be callingPack=com.hanoiselfnav.app req=3 flags=0x0 sdk=36
+12-25 08:39:40.474  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:39:44.267   521   543 I MediaFocusControl: requestAudioFocus() from uid/pid 10193/5082 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@f2bb3be callingPack=com.hanoiselfnav.app req=3 flags=0x0 sdk=36
+12-25 08:39:54.560  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:39:58.627   521   543 I MediaFocusControl: requestAudioFocus() from uid/pid 10193/5082 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@f2bb3be callingPack=com.hanoiselfnav.app req=3 flags=0x0 sdk=36
+12-25 08:40:05.585  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:40:10.617  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:40:12.185   521   521 I sysui_multi_action: [757,128,758,5,759,8,793,37216,794,0,795,37216,796,1,806,com.hanoiselfnav.app,857,drive,858,2,947,0,1500,36948,1688,1]
+12-25 08:40:12.190   521   521 I notification_canceled: [0|com.hanoiselfnav.app|1|null|10193,8,37216,37216,0,-1,-1,NULL]
+12-25 08:40:12.194   521  1694 I am_foreground_service_stop: [0,com.hanoiselfnav.app/.DriveService,1,PROC_STATE_TOP,36,36,0,0,37224,1,STOP_SERVICE,8]
+12-25 08:40:15.989   521  2122 W NotificationService: Toast already killed. pkg=com.hanoiselfnav.app token=android.os.BinderProxy@7bfba0c
+12-25 08:40:16.667   521  2122 I MediaFocusControl: requestAudioFocus() from uid/pid 10193/5082 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@f2bb3be callingPack=com.hanoiselfnav.app req=3 flags=0x0 sdk=36
+12-25 08:40:19.469  5082  5082 I ImeTracker: com.hanoiselfnav.app:ddd6bac0: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-25 08:40:19.469   521  2122 I ImeTracker: com.hanoiselfnav.app:ddd6bac0: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:40:19.799   521  2122 D CoreBackPreview: Window{e4c5b3 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ea73ca5, mPriority=0, mIsAnimationCallback=false}
+12-25 08:40:19.879   521   550 I input_focus: [Focus request e4c5b3 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity,reason=UpdateInputWindows]
+12-25 08:40:19.991   521   620 I input_focus: [Focus leaving c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=Waiting for window because NO_WINDOW]
+12-25 08:40:20.882   521   620 I input_focus: [Focus entering e4c5b3 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-25 08:40:21.523   521  2122 I ImeTracker: com.hanoiselfnav.app:7bd2fb93: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 08:40:21.523   521  2122 I ImeTracker: com.hanoiselfnav.app:7bd2fb93: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:40:21.633  1108  1108 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hanoiselfnav.app fieldId=0 fieldName=null extras=null}, false)
+12-25 08:40:27.700  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:40:28.073   521   620 I input_interaction: Interaction with: e4c5b3 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-25 08:40:28.142   521   543 D CoreBackPreview: Window{e4c5b3 u0 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity}: Setting back callback null
+12-25 08:40:28.163   521  1711 W InputManager-JNI: Input channel object 'e4c5b3 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-25 08:40:28.215   521   550 I input_focus: [Focus request c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity,reason=UpdateInputWindows]
+12-25 08:40:28.410   521   620 I input_focus: [Focus entering c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server),reason=setFocusedWindow]
+12-25 08:40:28.880   521   543 I ImeTracker: com.hanoiselfnav.app:126d51b8: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 08:40:28.881   521   543 I ImeTracker: com.hanoiselfnav.app:126d51b8: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 08:40:28.900  1108  1108 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hanoiselfnav.app fieldId=0 fieldName=null extras=null}, false)
+12-25 08:40:32.719  5082  5134 E androidemu: 	 process name: com.hanoiselfnav.app
+12-25 08:40:38.086   521   620 I input_interaction: Interaction with: c45e7e5 com.hanoiselfnav.app/com.hanoiselfnav.app.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 

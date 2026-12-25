@@ -1,0 +1,4 @@
+total 292448
+drwxr-xr-x  2 runner runner      4096 Dec 25 08:40 .
+drwxr-xr-x 19 runner runner      4096 Dec 25 08:40 ..
+-rw-r--r--  1 runner runner 299450751 Dec 25 07:51 app-x86_64-debug.apk

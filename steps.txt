@@ -1,0 +1,36 @@
+android | Set up job | success
+android | Run actions/checkout@v4 | success
+android | Run actions/checkout@v4 | success
+android | Unpack the offline data | success
+android | Get the speech engine and the Vietnamese voice | success
+android | Run actions/setup-java@v4 | success
+android | Run actions/cache@v4 | success
+android | Build the route search for each processor type | success
+android | Build, test and lint | success
+android | Build the emulator-only version | success
+android | Prepare the emulator (free disk space, allow KVM) | success
+android | Try the app on an emulator with the network off | success
+android | Run actions/upload-artifact@v4 | success
+android | Publish the release | success
+android | Temporary report | null
+android | Post Run actions/cache@v4 | null
+android | Post Run actions/setup-java@v4 | null
+android | Post Run actions/checkout@v4 | null
+android | Post Run actions/checkout@v4 | null
+core | Set up job | success
+core | Run actions/checkout@v4 | success
+core | Run actions/checkout@v4 | success
+core | Run actions/setup-java@v4 | success
+core | Build, test and compare | success
+core | Post Run actions/setup-java@v4 | success
+core | Post Run actions/checkout@v4 | success
+core | Post Run actions/checkout@v4 | success
+core | Complete job | success
+server | Set up job | success
+server | Run actions/checkout@v4 | success
+server | Build and start the server image | success
+server | Post Run actions/checkout@v4 | success
+server | Complete job | success
+warning: Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+warning: setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5.
+warning: Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
