@@ -100,10 +100,15 @@ public final class TrackService extends Service implements LocationListener {
         if (on) running.rest(); else running.wake("drive ended");
     }
 
-    /** After the phone restarts or the app is updated. */
+    /** After the phone restarts or the app is updated, and for the alarm. The alarm must not start the service again:
+     *  a service started from the background without "allow all the time" loses its right to GPS. */
     public static final class Starter extends BroadcastReceiver {
         @Override
         public void onReceive(Context c, Intent i) {
+            if (CHECK.equals(i.getAction())) {
+                if (running != null) running.look();
+                return;
+            }
             if (!Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) && !Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) return;
             if (!isOn(c) || running != null) return;
             if (!precise(c) || !always(c)) {
@@ -155,8 +160,6 @@ public final class TrackService extends Service implements LocationListener {
                 Log.w(TAG, "passive", e);
             }
             if (driving) rest(); else wake("start");
-        } else if (CHECK.equals(what)) {
-            if (!awake) wake("look"); else if (!restIfStill()) lookIn(AutoTrip.limit(metres()));
         }
         return START_STICKY;
     }
@@ -235,6 +238,10 @@ public final class TrackService extends Service implements LocationListener {
         lookIn(sensor ? LOOK_WITH_SENSOR_MS : LOOK_ALONE_MS);
     }
 
+    private void look() {
+        if (!awake) wake("look"); else if (!restIfStill()) lookIn(AutoTrip.limit(metres()));
+    }
+
     private boolean restIfStill() {
         if (!AutoTrip.over(metres(), SystemClock.elapsedRealtime() - movedAt)) return false;
         rest();
@@ -247,7 +254,7 @@ public final class TrackService extends Service implements LocationListener {
     }
 
     private PendingIntent check() {
-        return PendingIntent.getService(this, 1, new Intent(this, TrackService.class).setAction(CHECK), PendingIntent.FLAG_IMMUTABLE);
+        return PendingIntent.getBroadcast(this, 1, new Intent(this, Starter.class).setAction(CHECK), PendingIntent.FLAG_IMMUTABLE);
     }
 
     @Override

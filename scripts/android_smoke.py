@@ -375,11 +375,35 @@ print(wait_log(r"history shows \d+ trips, \d+ points", 20, start))
 time.sleep(4)
 shot("11_track")
 tap(text="Đóng")
+SWITCH = "Tự ghi đường đi khi chạy ngầm"
+
+
+def ride_west() -> None:
+    for k in range(36):
+        fix(21.0282, 105.8500 - k * 0.00012, 15)
+        time.sleep(1.1)
+
+
+def switch_off() -> str:
+    """Opens the app, looks at the trip in the history and turns the recording off, which ends the trip."""
+    begin = len(log())
+    adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
+    time.sleep(8)
+    tap(text="Lịch sử")
+    find(text="đang ghi")
+    shot("13_auto_history")
+    tap(text=SWITCH)
+    trip = wait_log(r"auto trip \d+ m \w+", 20, begin)
+    wait_log("track service off", 20, begin)
+    assert trip.endswith("saved") and int(trip.split()[2]) > 300, trip
+    return trip
+
+
 if away:  # Recording by itself: turned on once, then with the app never opened.
     time.sleep(2)
     tap(text="Lịch sử")
     start = len(log())
-    tap(text="Tự ghi đường đi khi chạy ngầm")
+    tap(text=SWITCH)
     print(wait_log("track service on.*", 30, start), "/", wait_log("auto awake.*", 10, start))
     shot("12_auto_on")
     adb("shell", "input", "keyevent", "HOME")
@@ -387,24 +411,27 @@ if away:  # Recording by itself: turned on once, then with the app never opened.
     adb("install", "-r", APK)  # closes the app, then Android starts only the service, the same way as after a restart of the phone
     has_sensor = "sensor true" in wait_log("track service on.*", 60, start)
     wait_log("auto awake: start", 10, start)
-    for i in range(36):
-        fix(21.0282, 105.8500 - i * 0.00012, 15)
-        time.sleep(1.1)
-    for _ in range(3):
-        fix(21.0282, 105.8500 - 35 * 0.00012, 0)
-        time.sleep(1)
-    auto = wait_log(r"auto trip \d+ m \w+", 400, start)  # five minutes of standing still
-    print(auto)
-    assert auto.endswith("saved") and int(auto.split()[2]) > 300, "the trip was not recorded with the app closed"
+    ride_west()
     assert "map ready" not in log()[start:], "the screen was open: this proves nothing"
+    print("app closed:", switch_off())
+    # Without "allow all the time": GPS must still work after a rest, when only the alarm has run.
     if not has_sensor:
-        print("after a rest:", wait_log("auto awake: look", 400, start))
-    adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
-    wait_log("map ready", 60, start)
-    time.sleep(6)
-    tap(text="Lịch sử")
-    find(text="Tự ghi\n")
-    shot("13_auto_history")
+        adb("shell", "pm", "revoke", APP, "android.permission.ACCESS_BACKGROUND_LOCATION")
+        time.sleep(3)
+        start = len(log())
+        adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
+        wait_log("map ready", 60, start)
+        time.sleep(6)
+        tap(text="Lịch sử")
+        tap(text=SWITCH)
+        find(text="Chọn Luôn cho phép")
+        shot("14_always")
+        tap(text="Để sau")
+        adb("shell", "input", "keyevent", "HOME")
+        print("standing still:", wait_log(r"auto trip 0 m dropped", 420, start))
+        print("after a rest:", wait_log("auto awake: look", 660, start))  # Android may run a 5-minute alarm 75% late
+        ride_west()
+        print("only while in use:", switch_off())
 crash = adb("logcat", "-d", "-b", "crash")
 keep_logs()
 assert APP not in crash, crash[:3000]
