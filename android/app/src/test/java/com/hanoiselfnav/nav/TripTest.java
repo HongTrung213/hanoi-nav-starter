@@ -51,6 +51,22 @@ public class TripTest {
         assertEquals(65, m.movingSeconds, 0);
     }
 
+    @Test public void aRedLightDoesNotEndATrip() {
+        assertFalse(AutoTrip.over(3000, 4 * 60_000));
+        assertTrue(AutoTrip.over(3000, 5 * 60_000));
+        assertFalse(AutoTrip.over(0, 2 * 60_000));
+        assertTrue(AutoTrip.over(0, 3 * 60_000));
+    }
+
+    @Test public void onlyRealTripsAreKept() {
+        assertTrue(AutoTrip.worth(350, 330));
+        assertFalse(AutoTrip.worth(150, 140));
+        assertFalse(AutoTrip.worth(600, 70));  // wandering inside a house
+        assertTrue(AutoTrip.onFoot(900, 700, 7));
+        assertFalse(AutoTrip.onFoot(900, 200, 30));
+        assertFalse(AutoTrip.onFoot(900, 300, 11));  // slow traffic
+    }
+
     @Test public void speedWithoutASpeedReading() {
         assertEquals(36, TripMeter.speed(21, 105.85, 5, 0, 21 + 10 * NORTH_M, 105.85, 5, 1000), 0.5);
         assertEquals(0, TripMeter.speed(21, 105.85, 60, 0, 21 + 10 * NORTH_M, 105.85, 5, 1000), 0);

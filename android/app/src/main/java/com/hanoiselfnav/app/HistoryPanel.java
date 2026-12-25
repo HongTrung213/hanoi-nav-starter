@@ -11,6 +11,7 @@ import android.widget.TextView;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.switchmaterial.SwitchMaterial;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -25,21 +26,29 @@ import java.util.Map;
 /** The "Lịch sử" panel: one month of trips, day by day. */
 final class HistoryPanel {
     interface Picked { void show(List<History.Trip> trips); }
+    /** The background record, which needs the activity to ask for permissions. */
+    interface Auto {
+        void turn(boolean on);
+        void allowAlways();
+        void settings();
+    }
 
     private static final Locale VI = new Locale("vi", "VN");
 
     private final Activity activity;
     private final History history;
     private final Picked picked;
+    private final Auto auto;
     /** The first moment of the month on show. */
     private final Calendar month = Calendar.getInstance();
     private BottomSheetDialog sheet;
     private LinearLayout box;
 
-    HistoryPanel(Activity activity, History history, Picked picked) {
+    HistoryPanel(Activity activity, History history, Picked picked, Auto auto) {
         this.activity = activity;
         this.history = history;
         this.picked = picked;
+        this.auto = auto;
         thisMonth();
     }
 
@@ -71,6 +80,7 @@ final class HistoryPanel {
         Calendar next = (Calendar) month.clone();
         next.add(Calendar.MONTH, 1);
         List<History.Trip> trips = history.between(month.getTimeInMillis(), next.getTimeInMillis());
+        trips.removeIf(t -> t.metres < History.SHORTEST_M);  // one that has only just begun
 
         LinearLayout head = new LinearLayout(activity);
         head.setGravity(Gravity.CENTER_VERTICAL);
@@ -80,6 +90,7 @@ final class HistoryPanel {
         head.addView(text((month.get(Calendar.MONTH) + 1) + "/" + month.get(Calendar.YEAR), 16, R.color.ink, true));
         head.addView(arrow("›", "Tháng sau", 1, next.getTimeInMillis() <= now));
         box.addView(head);
+        addAuto();
 
         if (trips.isEmpty()) {
             box.addView(space(text("Tháng này chưa có chuyến nào.", 16, R.color.ink, false), 14));
@@ -100,7 +111,7 @@ final class HistoryPanel {
             if (list.size() > 1) row.addView(map);
             box.addView(space(row, 18));
             for (History.Trip t : list) {
-                TextView one = text(clock(t.began) + " – " + clock(t.ended) + "  ·  " + MainActivity.modeName(t.mode) + "\n" + ends(t) + "\n" + numbers(t), 15, R.color.ink, false);
+                TextView one = text(clock(t.began) + " – " + (history.isLive(t.id) ? "đang ghi" : clock(t.ended)) + "  ·  " + MainActivity.modeName(t.mode) + "\n" + ends(t) + "\n" + numbers(t), 15, R.color.ink, false);
                 one.setBackgroundResource(R.drawable.trip_card);
                 one.setPadding(dp(14), dp(10), dp(14), dp(10));
                 one.setLineSpacing(dp(3), 1);
@@ -108,7 +119,36 @@ final class HistoryPanel {
                 box.addView(space(one, 8));
             }
         }
-        box.addView(space(text("App tự ghi khi bạn bấm Bắt đầu hoặc Lái xe. Dữ liệu chỉ nằm trên máy này; gỡ app là mất.", 13, R.color.muted, false), 18));
+        box.addView(space(text("Bấm Bắt đầu hoặc Lái xe thì app luôn ghi. Dữ liệu chỉ nằm trên máy này; gỡ app là mất.", 13, R.color.muted, false), 18));
+    }
+
+    private void addAuto() {
+        boolean on = TrackService.isOn(activity) && TrackService.precise(activity);
+        SwitchMaterial s = new SwitchMaterial(activity);
+        s.setText("Tự ghi đường đi khi chạy ngầm");
+        s.setTextSize(16);
+        s.setTextColor(activity.getColor(R.color.ink));
+        s.setMinHeight(dp(48));
+        s.setChecked(on);
+        s.setOnCheckedChangeListener((b, now) -> {
+            if (now) sheet.dismiss();  // questions about permissions come next
+            auto.turn(now);
+            if (!now) fill();
+        });
+        box.addView(space(s, 8));
+        if (!on) {
+            box.addView(text("Bật để app ghi cả khi bạn không mở app.", 13, R.color.muted, false));
+            return;
+        }
+        boolean always = TrackService.always(activity);
+        box.addView(text(always ? "GPS chỉ chạy khi máy di chuyển. Đứng yên 5 phút là hết một chuyến." : "Sẽ dừng khi máy khởi động lại, vì vị trí chưa được đặt là Luôn cho phép.", 13, R.color.muted, false));
+        TextView more = text(always ? "Bị ngắt giữa chừng? Mở cài đặt pin và tự khởi chạy" : "Đặt Luôn cho phép", 15, R.color.nav_blue, true);
+        more.setPadding(0, dp(12), 0, dp(4));
+        more.setOnClickListener(v -> {
+            sheet.dismiss();
+            if (always) auto.settings(); else auto.allowAlways();
+        });
+        box.addView(more);
     }
 
     private void pick(List<History.Trip> trips) {
@@ -155,7 +195,7 @@ final class HistoryPanel {
     static String clock(long ms) { return new SimpleDateFormat("HH:mm", Locale.ROOT).format(new Date(ms)); }
 
     static String ends(History.Trip t) {
-        boolean from = !t.start.isEmpty(), to = !t.finish.isEmpty() && !t.finish.equals("?");
+        boolean from = !t.start.isEmpty() && !t.start.equals("?"), to = !t.finish.isEmpty() && !t.finish.equals("?");
         if (from && to) return t.start.equals(t.finish) ? "Quanh " + t.start : "Từ " + t.start + " đến " + t.finish;
         return from ? "Từ " + t.start : to ? "Đến " + t.finish : "Đường chưa có tên";
     }

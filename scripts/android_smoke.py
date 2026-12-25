@@ -126,6 +126,8 @@ fix(21.0287, 105.8522)
 adb("logcat", "-c")
 adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
 wait_log("map ready", 120)
+tap(text="Để sau")  # the one-time question about recording in the background
+time.sleep(2)
 for n in range(6):  # it must open every time, not only the first
     adb("shell", "am", "force-stop", APP)
     start = len(log())
@@ -373,6 +375,36 @@ print(wait_log(r"history shows \d+ trips, \d+ points", 20, start))
 time.sleep(4)
 shot("11_track")
 tap(text="Đóng")
+if away:  # Recording by itself: turned on once, then with the app never opened.
+    time.sleep(2)
+    tap(text="Lịch sử")
+    start = len(log())
+    tap(text="Tự ghi đường đi khi chạy ngầm")
+    print(wait_log("track service on.*", 30, start), "/", wait_log("auto awake.*", 10, start))
+    shot("12_auto_on")
+    adb("shell", "input", "keyevent", "HOME")
+    start = len(log())
+    adb("install", "-r", APK)  # closes the app, then Android starts only the service, the same way as after a restart of the phone
+    has_sensor = "sensor true" in wait_log("track service on.*", 60, start)
+    wait_log("auto awake: start", 10, start)
+    for i in range(36):
+        fix(21.0282, 105.8500 - i * 0.00012, 15)
+        time.sleep(1.1)
+    for _ in range(3):
+        fix(21.0282, 105.8500 - 35 * 0.00012, 0)
+        time.sleep(1)
+    auto = wait_log(r"auto trip \d+ m \w+", 400, start)  # five minutes of standing still
+    print(auto)
+    assert auto.endswith("saved") and int(auto.split()[2]) > 300, "the trip was not recorded with the app closed"
+    assert "map ready" not in log()[start:], "the screen was open: this proves nothing"
+    if not has_sensor:
+        print("after a rest:", wait_log("auto awake: look", 400, start))
+    adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
+    wait_log("map ready", 60, start)
+    time.sleep(6)
+    tap(text="Lịch sử")
+    find(text="Tự ghi\n")
+    shot("13_auto_history")
 crash = adb("logcat", "-d", "-b", "crash")
 keep_logs()
 assert APP not in crash, crash[:3000]

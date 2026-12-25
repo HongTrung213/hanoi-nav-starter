@@ -137,7 +137,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     /** Past trips on the map, or null. */
     private List<History.Trip> track;
     private boolean visible;
-    private long movedAt;
+    private long movedAt, askedAlwaysAt;
     private static final long IDLE_MS = 30 * 60_000;
 
     private EditText searchText;
@@ -185,8 +185,12 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         });
         locations = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
         reports = new Reports(this);
-        history = new History(this);
-        historyPanel = new HistoryPanel(this, history, this::showTrack);
+        history = History.of(this);
+        historyPanel = new HistoryPanel(this, history, this::showTrack, new HistoryPanel.Auto() {
+            @Override public void turn(boolean on) { if (on) askAuto(); else TrackService.set(MainActivity.this, false); }
+            @Override public void allowAlways() { askAlways(); }
+            @Override public void settings() { appSettings(); }
+        });
         voice = new Voice(this, ok -> vietnamese = ok);
         SharedPreferences prefs = getPreferences(MODE_PRIVATE);
         panel = new LayerPanel(this, prefs, this::loadStyle);
@@ -289,7 +293,12 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             }
             findViewById(R.id.loading).setVisibility(View.GONE);
             Log.i(TAG, "map ready");
-            if (allowed()) startGps(); else permission.launch(locationPermissions());
+            if (allowed()) {
+                startGps();
+                offerAuto();
+            } else {
+                permission.launch(locationPermissions());
+            }
         });
     }
 
@@ -334,7 +343,9 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         tile(tabs, R.drawable.ic_drive, "Lái xe", 0, v -> withLocation(this::startFreeDrive));
         tile(tabs, R.drawable.ic_history, "Lịch sử", 0, v -> {
             hideKeyboard();
-            if (pack != null) historyPanel.open(false);
+            if (pack == null) return;
+            tidyHistory();  // names the ends of trips recorded in the background
+            historyPanel.open(false);
         });
         findViewById(R.id.closeTrack).setOnClickListener(v -> show(Screen.BROWSE));
         findViewById(R.id.trackList).setOnClickListener(v -> back());
@@ -1205,7 +1216,8 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     // ---- The record of trips ---------------------------------------------------
 
     private void record() {
-        recording = History.begin(MODES[mode] == BUS ? RoadGraph.MOTO : MODES[mode]);
+        TrackService.driving(true);
+        recording = history.begin(MODES[mode] == BUS ? RoadGraph.MOTO : MODES[mode]);
         movedAt = SystemClock.elapsedRealtime();
         DriveService.start(this);
         SharedPreferences prefs = getPreferences(MODE_PRIVATE);
@@ -1230,15 +1242,73 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private void endRecord(String at) {
         History.Trip t = recording;
         recording = null;
+        if (t != null) TrackService.driving(false);
         if (t == null || t.id == 0) return;
+        history.end(t);
         try {
             if (at != null && t.metres >= History.SHORTEST_M) history.name(t.id, at);
+        } catch (android.database.SQLException e) {
+            Log.e(TAG, "history", e);
+        }
+        tidyHistory();
+        Log.i(TAG, "trip " + Math.round(t.metres) + " m, moving " + Math.round(t.moving) + " s, top " + Math.round(t.top));
+        if (visible && t.metres >= History.SHORTEST_M) toast("Đã lưu chuyến đi " + distance(t.metres) + " vào Lịch sử");
+    }
+
+    private void tidyHistory() {
+        try {
             history.close(pack.graph::roadAt);
         } catch (android.database.SQLException e) {
             Log.e(TAG, "history", e);
         }
-        Log.i(TAG, "trip " + Math.round(t.metres) + " m, moving " + Math.round(t.moving) + " s, top " + Math.round(t.top));
-        if (visible && t.metres >= History.SHORTEST_M) toast("Đã lưu chuyến đi " + distance(t.metres) + " vào Lịch sử");
+    }
+
+    // ---- Recording by itself, in the background (TrackService) ---------------------
+
+    /** Asked once. Later it is a switch in "Lịch sử". */
+    private void offerAuto() {
+        if (!TrackService.ask(this)) return;
+        new AlertDialog.Builder(this).setTitle("Tự ghi đường đi?")
+                .setMessage("TrGIS chạy ngầm và tự lưu đường bạn đi, cả khi không mở app. Dữ liệu chỉ nằm trên máy này. Bật tắt lúc nào cũng được trong mục Lịch sử.")
+                .setPositiveButton("Bật", (d, w) -> askAuto())
+                .setNegativeButton("Để sau", null).show();
+    }
+
+    private void askAuto() {
+        List<String> need = new ArrayList<>(Arrays.asList(locationPermissions()));
+        if (android.os.Build.VERSION.SDK_INT >= 33) need.add(Manifest.permission.POST_NOTIFICATIONS);
+        afterPermission = () -> {
+            if (!TrackService.precise(this)) {
+                toast("Tự ghi đường đi cần quyền vị trí chính xác.");
+                return;
+            }
+            TrackService.set(this, true);
+            if (TrackService.always(this)) toast("Đã bật tự ghi đường đi."); else askAlways();
+        };
+        permission.launch(need.toArray(new String[0]));
+    }
+
+    /** Android wants this asked by itself, after the ordinary location permission. */
+    private void askAlways() {
+        if (android.os.Build.VERSION.SDK_INT < 29) return;
+        new AlertDialog.Builder(this).setTitle("Chọn Luôn cho phép")
+                .setMessage("Ở màn hình tiếp theo, hãy chọn “Luôn cho phép” cho vị trí. Nhờ đó app tự ghi lại được sau khi máy khởi động lại.\n\nVới máy Xiaomi, bạn cũng nên bật Tự khởi chạy và đặt pin của TrGIS thành Không hạn chế, nếu không hệ thống có thể tắt việc ghi.")
+                .setPositiveButton("Tiếp tục", (d, w) -> {
+                    askedAlwaysAt = SystemClock.elapsedRealtime();
+                    requestPermissions(new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION}, 2);
+                })
+                .setNegativeButton("Để sau", null).show();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, @NonNull String[] names, @NonNull int[] results) {
+        super.onRequestPermissionsResult(code, names, results);
+        // After two refusals Android answers at once and shows nothing, so open the page where it can still be set.
+        if (code == 2 && !TrackService.always(this) && SystemClock.elapsedRealtime() - askedAlwaysAt < 700) appSettings();
+    }
+
+    private void appSettings() {
+        startActivity(new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", getPackageName(), null)));
     }
 
     private void showTrack(List<History.Trip> trips) {
@@ -1271,6 +1341,10 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private void deleteTrack() {
         if (track == null || track.size() != 1) return;
         History.Trip t = track.get(0);
+        if (history.isLive(t.id)) {
+            toast("Chuyến này đang được ghi. Bạn xóa được khi nó kết thúc.");
+            return;
+        }
         new AlertDialog.Builder(this).setMessage("Xóa chuyến lúc " + HistoryPanel.clock(t.began) + " khỏi lịch sử? Không lấy lại được.")
                 .setPositiveButton("Xóa", (d, w) -> {
                     history.delete(t.id);
@@ -1556,7 +1630,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
 
     static String modeName(int m) {
         for (int i = 0; i < MODES.length; i++) if (MODES[i] == m) return MODE_NAMES[i];
-        return "";
+        return m == History.AUTO ? "Tự ghi" : "";
     }
 
     static String distance(double m) {
@@ -1575,6 +1649,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         mapView.onStart();
         visible = true;
         if (layers != null && allowed()) startGps();
+        TrackService.start(this);
     }
 
     private void stopGps() {

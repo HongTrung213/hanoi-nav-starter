@@ -10,8 +10,8 @@ android {
         applicationId = "com.hanoiselfnav.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 21
-        versionName = "0.18.1"
+        versionCode = 22
+        versionName = "0.19.0"
     }
 
     // Read in place from the APK, so they are not on the phone twice.

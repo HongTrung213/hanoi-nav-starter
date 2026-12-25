@@ -9,6 +9,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Only for "Tự ghi đường đi", which the rider turns on: it starts again by itself after the phone restarts. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:largeHeap="true"
         android:allowBackup="true"
@@ -34,6 +38,18 @@
             android:name=".DriveService"
             android:exported="false"
             android:foregroundServiceType="location" />
+        <service
+            android:name=".TrackService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+        <receiver
+            android:name=".TrackService$Starter"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 
     <!-- Lets Android 11+ show the app which speech engines and ride apps are installed. -->

@@ -6,10 +6,15 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import com.hanoiselfnav.nav.AutoTrip;
+import com.hanoiselfnav.nav.Geo;
+import com.hanoiselfnav.nav.RoadGraph;
 import com.hanoiselfnav.nav.TripMeter;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Trips the rider has made. Kept only on this phone, and left out of Google's backup (res/xml/backup_rules.xml). */
 final class History extends SQLiteOpenHelper {
@@ -22,6 +27,7 @@ final class History extends SQLiteOpenHelper {
         /** Only while it is being recorded. */
         TripMeter meter;
         private long clock;
+        private double firstLat, firstLon, reach;
 
         double average() { return moving < 1 ? 0 : metres / moving * 3.6; }
     }
@@ -29,8 +35,18 @@ final class History extends SQLiteOpenHelper {
     interface Namer { String at(double lat, double lon); }
 
     static final int SHORTEST_M = 50;
+    /** The mode of a trip recorded in the background: nobody said what they were riding. */
+    static final int AUTO = -1;
+    private static History one;
+    /** Trips still being recorded, by the screen or by TrackService. */
+    private final Set<Long> live = new HashSet<>();
 
-    History(Context c) {
+    static synchronized History of(Context c) {
+        if (one == null) one = new History(c.getApplicationContext());
+        return one;
+    }
+
+    private History(Context c) {
         super(c, "history.db", null, 1);
         setWriteAheadLoggingEnabled(true);
     }
@@ -44,7 +60,7 @@ final class History extends SQLiteOpenHelper {
 
     @Override public void onUpgrade(SQLiteDatabase db, int from, int to) { }
 
-    static Trip begin(int mode) {
+    Trip begin(int mode) {
         Trip t = new Trip();
         t.mode = mode;
         t.meter = new TripMeter();
@@ -53,7 +69,7 @@ final class History extends SQLiteOpenHelper {
 
     /** Saved at every kept fix, so a flat battery loses nothing.
      *  @param now the calendar time, @param clock a clock that only goes forward */
-    void add(Trip t, double lat, double lon, double accuracy, double kmh, long now, long clock, Namer names) {
+    synchronized void add(Trip t, double lat, double lon, double accuracy, double kmh, long now, long clock, Namer names) {
         if (!t.meter.add(lat, lon, accuracy, kmh, clock)) return;
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
@@ -62,8 +78,12 @@ final class History extends SQLiteOpenHelper {
                 t.began = now;
                 t.clock = clock;
                 t.start = names.at(lat, lon);
+                t.firstLat = lat;
+                t.firstLon = lon;
                 t.id = db.insertOrThrow("trips", null, row(t));
+                live.add(t.id);
             }
+            t.reach = Math.max(t.reach, Geo.distance(t.firstLat, t.firstLon, lat, lon));
             t.ended = t.began + clock - t.clock;
             t.metres = t.meter.metres;
             t.moving = t.meter.movingSeconds;
@@ -95,24 +115,52 @@ final class History extends SQLiteOpenHelper {
         return v;
     }
 
-    /** Ends trips that are still open, also those cut off when the phone switched off, and forgets the very short ones. */
-    void close(Namer names) {
+    /** This trip gets no more points. */
+    synchronized void end(Trip t) { live.remove(t.id); }
+
+    synchronized boolean isLive(long id) { return live.contains(id); }
+
+    /** Ends a trip recorded in the background. @return whether it was worth keeping */
+    synchronized boolean finishAuto(Trip t) {
+        if (t.id == 0) return false;
+        live.remove(t.id);
+        if (!AutoTrip.worth(t.metres, t.reach)) {
+            delete(t.id);
+            return false;
+        }
+        if (AutoTrip.onFoot(t.metres, t.moving, t.top)) {
+            t.mode = RoadGraph.FOOT;
+            ContentValues v = new ContentValues();
+            v.put("mode", t.mode);
+            getWritableDatabase().update("trips", v, "id=" + t.id, null);
+        }
+        return true;
+    }
+
+    /** Tidies the trips that have ended, also those cut off when the phone switched off: forgets the very short ones and names both ends of the others. */
+    synchronized void close(Namer names) {
         SQLiteDatabase db = getWritableDatabase();
-        db.execSQL("DELETE FROM points WHERE trip IN (SELECT id FROM trips WHERE metres < " + SHORTEST_M + ")");
-        db.execSQL("DELETE FROM trips WHERE metres < " + SHORTEST_M);
-        try (Cursor c = db.rawQuery("SELECT id, (SELECT lat FROM points WHERE trip = id ORDER BY t DESC LIMIT 1), (SELECT lon FROM points WHERE trip = id ORDER BY t DESC LIMIT 1) FROM trips WHERE finish = ''", null)) {
-            while (c.moveToNext()) name(c.getLong(0), names.at(c.getDouble(1), c.getDouble(2)));
+        String ended = "id NOT IN (" + android.text.TextUtils.join(",", live) + ")", small = "metres < " + SHORTEST_M + " AND " + ended;
+        db.execSQL("DELETE FROM points WHERE trip IN (SELECT id FROM trips WHERE " + small + ")");
+        db.execSQL("DELETE FROM trips WHERE " + small);
+        for (String[] end : new String[][]{{"start", "ASC"}, {"finish", "DESC"}}) {
+            String point = " FROM points WHERE trip = id ORDER BY t " + end[1] + " LIMIT 1)";
+            try (Cursor c = db.rawQuery("SELECT id, (SELECT lat" + point + ", (SELECT lon" + point + " FROM trips WHERE " + end[0] + " = '' AND " + ended, null)) {
+                while (c.moveToNext()) name(c.getLong(0), end[0], names.at(c.getDouble(1), c.getDouble(2)));
+            }
         }
     }
 
     /** Where a trip ended. */
-    void name(long id, String finish) {
+    void name(long id, String finish) { name(id, "finish", finish); }
+
+    private void name(long id, String end, String place) {
         ContentValues v = new ContentValues();
-        v.put("finish", finish.isEmpty() ? "?" : finish);
+        v.put(end, place.isEmpty() ? "?" : place);
         getWritableDatabase().update("trips", v, "id=" + id, null);
     }
 
-    void delete(long id) {
+    synchronized void delete(long id) {
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
         try {
