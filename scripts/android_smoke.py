@@ -125,12 +125,15 @@ adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
 fix(21.0287, 105.8522)
 adb("logcat", "-c")
 adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
-shot("0_start")  # no loading page: the screen itself, before the map data is open
 wait_log("map ready", 120)
 for n in range(6):  # it must open every time, not only the first
     adb("shell", "am", "force-stop", APP)
     start = len(log())
     adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
+    if n < 3:  # what a rider sees before the map data is open; there is no loading page
+        for k in range(3):
+            shot(f"0_start_{n}_{k}")
+            print("start", n, k, "map ready" if "map ready" in log()[start:] else "still opening")
     wait_log("map ready", 60, start)
     time.sleep(8)
     if not adb("shell", "pidof", APP, check=False).strip():
