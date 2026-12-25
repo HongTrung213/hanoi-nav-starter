@@ -188,7 +188,9 @@ public final class TrackService extends Service implements LocationListener {
                 return;
             }
             if (still == null) still = l;
-            if (l.distanceTo(still) > 100 || (l.hasSpeed() && l.getSpeed() > 2.5)) wake("passive");
+            // A speed alone can be a stale or odd reading, and each wrong guess costs minutes of GPS.
+            float gone = l.distanceTo(still);
+            if (gone > 100 || (gone > 30 && l.hasSpeed() && l.getSpeed() > 2.5)) wake("passive");
         }
         @Override public void onProviderEnabled(@NonNull String p) { }
         @Override public void onProviderDisabled(@NonNull String p) { }
