@@ -1,6 +1,6 @@
 """Bus and metro lines for trip planning without a server, from OpenStreetMap route relations.
 
-Writes android/app/src/main/assets/transit.txt, read by Transit.java and app/transit.py. One record per line, tab separated:
+Writes android/app/src/<area>/assets/transit.txt, read by Transit.java and app/transit.py. One record per line, tab separated:
   S  lat  lon  name                                  a stop; lines below refer to stops by their position in the file
   R  kind  ref  name  colour  fare  minutes between two buses  first  last  (minutes after midnight, last may pass 1440)
   T  stop:metres stop:metres ...                     the stops of the line above, with the distance along the line
@@ -18,10 +18,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
-from app.region import PBF  # noqa: E402
+from app.region import ASSETS, DOCKER_WORK, ID, PBF  # noqa: E402
 from build_offline_pack import opl  # noqa: E402
 
-OUT = ROOT / "android" / "app" / "src" / "main" / "assets" / "transit.txt"
+OUT = ASSETS / "transit.txt"
 
 
 def metres(a, b) -> float:
@@ -213,7 +213,7 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     if "--keep-opl" not in sys.argv:
         subprocess.run(["docker", "run", "--rm", "--entrypoint", "sh", "-v", f"{ROOT / 'data'}:/data", "iboates/osmium:latest", "-c",
-                        f"osmium tags-filter -O -o /tmp/r.pbf /data/osm/{PBF} r/route=bus,subway,light_rail && osmium cat /tmp/r.pbf -f opl,add_metadata=false -O -o /data/work/transit.opl"], check=True)
+                        f"osmium tags-filter -O -o /tmp/r.pbf /data/osm/{PBF} r/route=bus,subway,light_rail && osmium cat /tmp/r.pbf -f opl,add_metadata=false -O -o {DOCKER_WORK}/transit.opl"], check=True)
     node, node_name, way, routes = {}, {}, {}, []
     for t, oid, tags, members, lon, lat, refs in opl("transit.opl"):
         if t == "n" and lon is not None:
@@ -298,6 +298,12 @@ def main() -> None:
                 row = conn.execute("SELECT name FROM road_segment WHERE name IS NOT NULL AND ST_DWithin(geom, ST_SetSRID(ST_MakePoint(%s,%s),4326), 0.001) "
                                    "ORDER BY geom <-> ST_SetSRID(ST_MakePoint(%s,%s),4326) LIMIT 1", (b, a, b, a)).fetchone()
                 stops[i] = ((a, b), f"Trạm trên {row[0]}" if row else "Trạm chưa có tên")
+        if ID != "north":  # the northern stops come from Timbus
+            conn.execute("DELETE FROM transit_stop")
+            source = conn.execute("SELECT id FROM data_source ORDER BY id LIMIT 1").fetchone()[0]
+            with conn.cursor() as cur:
+                cur.executemany("INSERT INTO transit_stop(source_id, source_stop_id, name, geom) VALUES (%s, %s, %s, ST_SetSRID(ST_MakePoint(%s,%s),4326))",
+                                [(source, str(i), n, b, a) for i, ((a, b), n) in enumerate(stops)])
     lines = ["# Made by scripts/transit.py from OpenStreetMap (ODbL). Do not edit."]
     lines += [f"S\t{a:.5f}\t{b:.5f}\t{n}" for (a, b), n in stops]
     lines += [x for r in out for x in r]

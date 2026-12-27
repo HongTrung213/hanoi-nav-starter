@@ -18,10 +18,9 @@ from psycopg.rows import dict_row
 
 from app import low_emission
 from app.poi_groups import GROUPS, PLAIN
-from app.region import BBOX
+from app.region import BBOX, CENTER, DATABASE_URL, ID, PACK
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://nav:navpass@127.0.0.1:5432/hanoi_nav")
 # Set in production, for example https://map.example.vn, so tile URLs are right behind a proxy.
 PUBLIC_URL = os.getenv("PUBLIC_URL", "").rstrip("/")
 # Optional font glyphs. Browsers use their own fonts, Android draws labels only with these.
@@ -31,7 +30,7 @@ FONT = os.getenv("MAP_FONT", "Noto Sans Regular")
 # Zoom 14 holds all the close-up detail; the apps enlarge it for closer views.
 MIN_ZOOM, MAX_ZOOM = 5, 14
 DEM_ZOOM = (5, 10)  # ground height tiles for the mountain shading
-DEM_FILE = BASE_DIR / "data" / "pack" / "dem.mbtiles"
+DEM_FILE = PACK / "dem.mbtiles"
 DEM_ATTRIBUTION = "Độ cao: GEDTM30, OpenGeoHub (CC BY 4.0)"
 ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Overture Maps Foundation'
 
@@ -453,8 +452,8 @@ def build_style(base: str, labels: bool, glyph_url: str | None, theme: str = "li
             x.setdefault("layout", {})["visibility"] = "none"
     ids = {x["id"] for x in layers}
     style: dict[str, Any] = {
-        "version": 8, "name": "Hanoi", "center": [105.8522, 21.0287], "zoom": 15.6, "pitch": 55, "bearing": -15,
-        "metadata": {"theme": theme, "groups": [{**g, "layers": [x for x in g["layers"] if x in ids]} for g in LAYER_GROUPS]},
+        "version": 8, "name": "TrGIS", "center": [CENTER[1], CENTER[0]], "zoom": 15.6, "pitch": 55, "bearing": -15,
+        "metadata": {"theme": theme, "region": ID, "bounds": [[BBOX[0] - 0.5, BBOX[1] - 0.5], [BBOX[2] + 0.5, BBOX[3] + 0.5]], "groups": [{**g, "layers": [x for x in g["layers"] if x in ids]} for g in LAYER_GROUPS if g["id"] != "zones" or low_emission.ZONES]},
         "sources": {"dem": {"type": "raster-dem", "tiles": [f"{base}/dem/{{z}}/{{x}}/{{y}}.png"], "encoding": "terrarium", "tileSize": 256,
                             "minzoom": DEM_ZOOM[0], "maxzoom": DEM_ZOOM[1], "bounds": list(BBOX), "attribution": DEM_ATTRIBUTION},
                     "low-emission": {"type": "geojson", "data": low_emission.geojson()},
@@ -485,7 +484,7 @@ def style(request: Request, platform: str = "web", theme: str = Query(default="l
 def search(q: str = Query(min_length=2, max_length=100), lat: float | None = None,
            lon: float | None = None, limit: int = Query(default=8, ge=1, le=20)) -> dict[str, Any]:
     """Find a place, street, address or bus stop. Accents are optional."""
-    lat, lon = (21.0287, 105.8522) if lat is None or lon is None else (lat, lon)
+    lat, lon = CENTER if lat is None or lon is None else (lat, lon)
     with _db() as conn:
         rows = conn.execute(
             """

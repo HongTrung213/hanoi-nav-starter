@@ -1,6 +1,6 @@
 # Dữ liệu thật và cách triển khai
 
-Kiểm tra lần cuối: 23/12/2026.
+Kiểm tra lần cuối: 28/12/2026.
 
 ## 1. Hệ thống gồm những gì
 
@@ -18,7 +18,10 @@ nên không hợp để phát hành ứng dụng.
 
 ## 2. Dữ liệu hiện có
 
-Vùng phủ: 25 tỉnh thành cũ của miền Bắc, tới hết thành phố Thanh Hóa. Khung nằm ở `app/region.py`, cắt theo biên giới và phần biển của Việt Nam.
+Có hai vùng: **miền Bắc** (mặc định) và **miền Nam**. Mỗi vùng có cơ sở dữ liệu, dữ liệu tìm đường, gói cho điện thoại và ứng dụng Android riêng.
+Biến môi trường `REGION=north` hoặc `REGION=south` chọn vùng cho mọi lệnh. Xem miền Nam ở mục 2.4.
+
+Miền Bắc: 25 tỉnh thành cũ của miền Bắc, tới hết thành phố Thanh Hóa. Khung nằm ở `app/region.py`, cắt theo biên giới và phần biển của Việt Nam.
 Đếm từ bản OSM ngày 22/12/2026:
 
 | Loại | Số lượng | Nhận xét |
@@ -76,6 +79,18 @@ Quy tắc nằm ở `app/roads.py` (web) và `LaneAdvisor.java` (Android), cùng
 
 Đây là tính toán, không phải biển báo thật. Độ cao là giá trị trung bình ô 30 m nên con số phần trăm chỉ gần đúng.
 
+### 2.4 Miền Nam
+
+Vùng phủ: TP HCM, Đông Nam Bộ, đồng bằng sông Cửu Long, Phú Quốc, Côn Đảo, và phía bắc tới Đà Lạt, Phan Thiết, Nha Trang, Buôn Ma Thuột.
+Đếm từ bản OSM tải ngày 28/12/2026: 1.063.983 đoạn đường (15.062 có tốc độ tối đa, 28.760 có số làn), 353.337 tòa nhà, 247.424 mục tìm kiếm,
+4.651 đèn giao thông, khoảng 5.700 cảnh báo khúc cua gấp, 424 chiều tuyến xe buýt và metro số 1. 79/80 chuyến thử giữa 25 thành phố khớp với Valhalla.
+
+- **Camera TP HCM:** 28 điểm trong danh sách 31 camera AI của Phòng CSGT TP HCM, đăng trên [Tuổi Trẻ 25/11/2025](https://tuoitre.vn/nld/danh-sach-1395-xe-bi-camera-ghi-hinh-o-tphcm-196251125161811628.htm). App báo "có camera".
+- **Camera nơi khác:** chưa tìm thấy danh sách chính thức. Lấy nơi từng ghi nhận vi phạm trên kiemtraphatnguoi.com và báo, trang địa phương. Chưa kiểm chứng, app báo "có thể có camera". Chưa xem được điều khoản sử dụng của trang này, cần hỏi trước khi phát hành công khai. Nơi chỉ ghi số km thì chưa đặt lên bản đồ được.
+- **Vùng phát thải thấp:** chưa nơi nào ở miền Nam áp dụng (dự thảo tháng 12/2026 mới nói thí điểm ở Côn Đảo từ 1/1/2028), nên bản miền Nam ẩn mục này. Khi có, điền vào `seed/low_emission_south.json`, `android/app/src/south/assets/low_emission.txt` và bật `has_zones`.
+- **Mặt bằng tầng:** OpenStreetMap chỉ có Vincom+ Nam Long, Đại học Kiến trúc (Thủ Đức), Đại học FPT và Trung tâm đào tạo Khu công nghệ cao. Chưa có trung tâm thương mại lớn nào.
+- **Xe buýt:** không tìm thấy dữ liệu mở chính thức của TP HCM, nên dùng tuyến trong OpenStreetMap. Không có bảng giờ.
+
 ## 3. Lấy thêm dữ liệu ở đâu
 
 | Cần | Nguồn | Giấy phép | Ghi chú |
@@ -95,6 +110,8 @@ Không sao chép dữ liệu, mô hình 3D hay ảnh từ 2GIS, Google Maps. Ch�
 Các mô hình công trình chi tiết như 2GIS phải tự dựng, nên bắt đầu với vài công trình nổi bật.
 
 ### Cập nhật từ OSM
+
+Miền Nam: `scripts\RUN_SOUTH.bat` làm hết các bước, rồi đẩy `data/pack-south` lên nhánh `data-pack-south` theo cùng cách. Miền Bắc:
 
 Chạy lần lượt trong thư mục dự án, khi Docker Desktop đang mở. Lệnh đầu tải bản đồ mới, cắt miền Bắc và nạp vào cơ sở dữ liệu:
 
@@ -117,15 +134,17 @@ App đọc `hanoi.nav` (đường, `scripts/pack_nav.py`) và `hanoi.tiles` (b�
 Phần tìm đường nằm ở `rust/navcore`, Actions build cho từng loại chip. `nav/Router.java` giữ bản Java làm dự phòng và để đối chiếu:
 đổi cách tính thì sửa cả hai, job `core` trên Actions so 400 chuyến và báo lỗi nếu khác nhau.
 
-### Mở rộng ra cả nước
+### Thêm vùng khác
 
-Đổi khung trong `app/region.py` và chạy lại các bước trên. Cả nước sẽ lớn gấp vài lần, nên tách gói dữ liệu theo vùng để tải riêng thay vì gói hết trong APK.
+Thêm một mục trong `app/region.py`, tệp camera và tên thành phố trong `seed/`, một `productFlavor` trong `android/app/build.gradle.kts` với `src/<vùng>/`, và một dòng trong ma trận của `.github/workflows/build.yml`.
 
 ## 4. Chạy trên máy
 
 ```powershell
 scripts\RUN_NAV_API.bat
 ```
+
+Miền Nam: `scripts\RUN_NAV_API.bat -Region south`. Mỗi lúc chạy một vùng, vì Valhalla dùng chung cổng 8002.
 
 Mở http://127.0.0.1:8088/ui. Kiểm tra tự động, khi API đang chạy:
 
@@ -137,7 +156,7 @@ Mở http://127.0.0.1:8088/ui. Kiểm tra tự động, khi API đang chạy:
 
 Ứng dụng mang sẵn bản đồ, tìm kiếm, đường đi và cảnh báo. Không có máy chủ, không xin quyền mạng.
 
-1. Mở mục [Releases](https://github.com/HongTrung213/hanoi-nav-starter/releases) trên GitHub, tải `TrGIS-….apk`. Tệp `may-cu` chỉ dành cho máy 32-bit đời cũ.
+1. Mở mục [Releases](https://github.com/HongTrung213/hanoi-nav-starter/releases) trên GitHub, tải `TrGIS-….apk` (miền Bắc) hoặc `TrGIS-mien-Nam-….apk` (miền Nam). Hai bản cài cùng lúc được, mỗi bản có lịch sử và địa điểm lưu riêng. Tệp `may-cu` chỉ dành cho máy 32-bit đời cũ.
 2. Chép vào điện thoại, mở tệp, cho phép cài từ nguồn này. Cần Android 8 trở lên và khoảng 700 MB trống lúc cài (cài xong chiếm khoảng 400 MB).
 3. Cho phép quyền vị trí chính xác.
 4. Giọng đọc tiếng Việt có sẵn trong ứng dụng, không cần cài gì thêm. Âm lượng theo nút âm lượng đa phương tiện.
@@ -192,12 +211,14 @@ GPS trên trình duyệt chỉ chạy qua HTTPS; Caddy tự xin chứng chỉ.
 
 5. Mở `https://TÊN-MIỀN/ui`.
 
+Máy chủ cho miền Nam: xuất cơ sở dữ liệu `south_nav`, chép `data/valhalla-south`, và mở ba dòng cuối trong `deploy/.env`.
+
 Giới hạn hiện tại: phiên dẫn đường nằm trong bộ nhớ của một tiến trình, nên khởi động lại API sẽ mất phiên đang chạy.
 Chưa có đăng nhập và giới hạn lượt gọi; cần thêm trước khi mở cho nhiều người.
 
 ## 7. Pháp lý cần kiểm tra trước khi công bố
 
-- Bản đồ Việt Nam phải thể hiện đúng chủ quyền, gồm Hoàng Sa và Trường Sa. Ứng dụng đang khóa trong miền Bắc,
+- Bản đồ Việt Nam phải thể hiện đúng chủ quyền, gồm Hoàng Sa và Trường Sa. Ứng dụng đang khóa trong từng miền,
   không phải bản đồ cả nước và không vẽ đường biên giới. Trước khi phát hành công khai cần hỏi lại việc này. Nghị định 228/2026/NĐ-CP sửa mức phạt về đo đạc và bản đồ.
 - Vị trí người dùng là dữ liệu cá nhân: cần xin đồng ý, nói rõ mục đích và thời gian lưu. API hiện không ghi vị trí xuống đĩa.
 - Phần này là danh sách cần hỏi, không phải tư vấn pháp lý.
@@ -205,7 +226,7 @@ Chưa có đăng nhập và giới hạn lượt gọi; cần thêm trước khi
 ## Vùng phát thải thấp Hà Nội
 
 - Luật nằm trong `seed/low_emission_rules.json` (khu vực, loại xe, ngày, giờ). Nguồn: báo chí về Quyết định 3273/QĐ-UBND ngày 29/6/2026; chưa đọc được văn bản gốc và bản đồ kèm theo.
-- `scripts/low_emission.py` dò ranh giới theo tên phố, ghi ra `seed/low_emission_hanoi.json` (web) và `android/app/src/main/assets/low_emission.txt` (điện thoại).
+- `scripts/low_emission.py` dò ranh giới theo tên phố, ghi ra `seed/low_emission_hanoi.json` (web) và `android/app/src/north/assets/low_emission.txt` (điện thoại).
 - Đổi luật hoặc tên phố: chạy `scripts/low_emission.py`, `scripts/build_offline_pack.py --styles`, `scripts/test_low_emission.py --web`.
 - Khu vực 1 tính cả các phố bao quanh. Khu vực 2, 3 và Vành đai 1 coi phố bao quanh là đi được; báo chí không nói rõ điểm này.
 - Hết ngày 31/12/2029 thì chưa có luật nào trong tệp, phải cập nhật.

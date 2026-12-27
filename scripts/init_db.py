@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 from __future__ import annotations
-import os, time
+import sys, time
 from pathlib import Path
 import psycopg
 
 ROOT=Path(__file__).resolve().parents[1]
-DSN=os.environ.get('DATABASE_URL','postgresql://nav:navpass@localhost:5432/hanoi_nav')
+sys.path.insert(0,str(ROOT))
+from app.region import DATABASE_URL as DSN  # noqa: E402
 files=[ROOT/'sql/001_extensions.sql',ROOT/'sql/010_core_schema.sql',ROOT/'sql/020_transit_schema.sql',ROOT/'sql/030_views.sql']
 last=None
 for _ in range(60):

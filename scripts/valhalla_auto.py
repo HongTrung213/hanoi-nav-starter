@@ -13,11 +13,10 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from app.region import PBF as PBF_NAME  # noqa: E402
+from app.region import CENTER, PBF as PBF_NAME, VALHALLA_DIR as VAL_DIR  # noqa: E402
 
 OSM_DIR = ROOT / "data" / "osm"
 PBF = OSM_DIR / PBF_NAME
-VAL_DIR = ROOT / "data" / "valhalla"
 TILES_DIR = VAL_DIR / "valhalla_tiles"
 CONFIG = VAL_DIR / "valhalla.json"
 IMAGE = "ghcr.io/valhalla/valhalla:3.8.3"
@@ -92,7 +91,7 @@ def generate_config() -> None:
 def build_graph(force: bool = False) -> None:
     if not PBF.exists():
         raise FileNotFoundError(
-            f"Missing {PBF}. Run scripts\\RUN_NORTH.bat first."
+            f"Missing {PBF}. Run scripts\\RUN_NORTH.bat or RUN_SOUTH.bat first."
         )
 
     VAL_DIR.mkdir(parents=True, exist_ok=True)
@@ -134,6 +133,7 @@ def build_graph(force: bool = False) -> None:
 
 
 def start_service() -> None:
+    os.environ["VALHALLA_DIR"] = str(VAL_DIR)  # read by docker-compose.valhalla.yml: one area at a time
     run([
         "docker", "compose",
         "-f", "docker-compose.yml",
@@ -160,11 +160,11 @@ def wait_for_service(timeout_s: int = 90) -> dict:
 
 
 def test_route() -> dict:
-    # Pilot points: north-west Hanoi -> Hoan Kiem area. Valhalla will snap to routable roads.
+    # From the north-west of the main city to its centre. Valhalla will snap to routable roads.
     payload = {
         "locations": [
-            {"lat": 21.0722, "lon": 105.7730, "type": "break"},
-            {"lat": 21.0285, "lon": 105.8542, "type": "break"},
+            {"lat": CENTER[0] + 0.043, "lon": CENTER[1] - 0.08, "type": "break"},
+            {"lat": CENTER[0], "lon": CENTER[1], "type": "break"},
         ],
         "costing": "auto",
         "units": "kilometers",
@@ -198,7 +198,7 @@ def main() -> int:
     print("=" * 60)
     print("Hanoi Valhalla Auto v0.6")
     print("- own stack: OSM + Valhalla")
-    print("- reuses data/osm/north.osm.pbf")
+    print("- reuses data/osm/" + PBF_NAME)
     print("- NO Vietnam download")
     print("- pinned Valhalla 3.8.3")
     print("=" * 60, flush=True)
@@ -213,7 +213,7 @@ def main() -> int:
         out.mkdir(parents=True, exist_ok=True)
         (out / "status.json").write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
         test_route()
-        print("[OK] Valhalla Hanoi routing is ready on http://127.0.0.1:8002", flush=True)
+        print("[OK] Valhalla routing is ready on http://127.0.0.1:8002", flush=True)
         return 0
     except subprocess.CalledProcessError as exc:
         print(f"\n[ERROR] command exited with code {exc.returncode}", file=sys.stderr)

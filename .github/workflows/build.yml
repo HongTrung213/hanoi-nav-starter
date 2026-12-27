@@ -7,19 +7,27 @@ on:
 permissions:
   contents: write  # to attach the APK to a release
 jobs:
+  # Two editions of the app: the north and the south, each with its own map data.
   android:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { area: north, variant: North, data: data-pack, file: TrGIS }
+          - { area: south, variant: South, data: data-pack-south, file: TrGIS-mien-Nam }
     runs-on: ubuntu-latest
     timeout-minutes: 80
+    env: { AREA: "${{ matrix.area }}", VARIANT: "${{ matrix.variant }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: { ref: data-pack, path: pack }
+        with: { ref: "${{ matrix.data }}", path: pack }
       - name: Unpack the offline data
         run: |
-          for f in pack/*.part-aa; do cat "${f%aa}"* > "${f%.part-aa}"; rm "${f%aa}"*; done  # GitHub takes at most 100 MB per file
+          for f in pack/*.part-aa; do [ -e "$f" ] || continue; cat "${f%aa}"* > "${f%.part-aa}"; rm "${f%aa}"*; done  # GitHub takes at most 100 MB per file
           gunzip pack/*.gz
-          mkdir -p android/app/src/main/assets/pack
-          mv pack/hanoi.* pack/places.db pack/style-*.json pack/pack.json android/app/src/main/assets/pack/
+          mkdir -p android/app/src/$AREA/assets/pack
+          mv pack/hanoi.* pack/places.db pack/style-*.json pack/pack.json android/app/src/$AREA/assets/pack/
       - name: Get the speech engine and the Vietnamese voice
         run: python3 scripts/get_voice.py
       - uses: actions/setup-java@v4
@@ -32,13 +40,13 @@ jobs:
         run: bash scripts/build_navcore.sh
       - name: Build, test and lint
         working-directory: android
-        run: sh gradlew assembleDebug testDebugUnitTest lintDebug --no-daemon
+        run: sh gradlew assemble${VARIANT}Debug test${VARIANT}DebugUnitTest lint${VARIANT}Debug --no-daemon
       # The emulator's software OpenGL draws no map text (maplibre-native#4625), so the screenshots use a Vulkan build.
       - name: Build the emulator-only version
         run: |
-          mkdir apk && cp android/app/build/outputs/apk/debug/*.apk apk/
-          cd android && sh gradlew assembleDebug -PmapRenderer=vulkan --no-daemon -q
-          mv app/build/outputs/apk/debug/app-x86_64-debug.apk ../vulkan-x86_64.apk
+          mkdir apk && cp android/app/build/outputs/apk/$AREA/debug/*.apk apk/
+          cd android && sh gradlew assemble${VARIANT}Debug -PmapRenderer=vulkan --no-daemon -q
+          mv app/build/outputs/apk/$AREA/debug/app-$AREA-x86_64-debug.apk ../vulkan-x86_64.apk
       - name: Prepare the emulator (free disk space, allow KVM)
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/lib/android/sdk/ndk
@@ -50,17 +58,17 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           bash scripts/ci_emulator.sh
-          python3 scripts/android_smoke.py apk/app-x86_64-debug.apk smoke/opengl
+          python3 scripts/android_smoke.py apk/app-$AREA-x86_64-debug.apk smoke/opengl $AREA
           # The emulator gets slower the longer it runs, so the second pass starts on a fresh one.
           adb reboot && sleep 20 && adb wait-for-device
           for _ in $(seq 1 90); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
           adb shell settings put global hide_error_dialogs 1; sleep 30
-          python3 scripts/android_smoke.py vulkan-x86_64.apk smoke
+          python3 scripts/android_smoke.py vulkan-x86_64.apk smoke $AREA
       - uses: actions/upload-artifact@v4
         if: always()
         continue-on-error: true  # GitHub's storage for these files can be full; the release does not need them
         with:
-          name: android-screenshots
+          name: android-screenshots-${{ matrix.area }}
           retention-days: 3
           path: smoke
           if-no-files-found: ignore
@@ -69,36 +77,43 @@ jobs:
       # cached debug key, so their APK would not install over the last one. The key is checked here for the same reason.
       - name: Publish the release
         if: github.ref == 'refs/heads/web-android-v012' || github.ref == 'refs/heads/main'
-        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", FILE: "${{ matrix.file }}" }
         run: |
           V=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' android/app/build.gradle.kts)
-          if gh release view "v$V" > /dev/null 2>&1; then echo "v$V is already published"; exit 0; fi
+          if gh release view "v$V" --json assets --jq '.assets[].name' 2> /dev/null | grep -qx "$FILE-$V.apk"; then echo "$FILE $V is already published"; exit 0; fi
           git ls-remote --exit-code --tags origin "v$V" > /dev/null || { echo "No tag v$V yet: not published"; exit 0; }
-          mv apk/app-arm64-v8a-debug.apk TrGIS-$V.apk
-          mv apk/app-armeabi-v7a-debug.apk TrGIS-$V-may-cu.apk
+          mv apk/app-$AREA-arm64-v8a-debug.apk $FILE-$V.apk
+          mv apk/app-$AREA-armeabi-v7a-debug.apk $FILE-$V-may-cu.apk
           SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)/apksigner
-          "$SIGNER" verify --print-certs TrGIS-$V.apk | grep -q 5c07a4bf12baf081c97f3b353026309f23da558bb85209414f3c838e66c964fe \
+          "$SIGNER" verify --print-certs $FILE-$V.apk | grep -q 5c07a4bf12baf081c97f3b353026309f23da558bb85209414f3c838e66c964fe \
             || { echo "Signed with another key: phones would have to remove the app first. Not published."; exit 1; }
-          gh release create "v$V" TrGIS-$V.apk TrGIS-$V-may-cu.apk --verify-tag --title "TrGIS $V" \
-            --notes "Tải TrGIS-$V.apk. File may-cu chỉ dành cho máy Android 32-bit đời cũ."
+          # Both editions go into one release. Whichever job ends first makes it.
+          gh release create "v$V" --verify-tag --title "TrGIS $V" --notes "TrGIS-$V.apk là bản miền Bắc, TrGIS-mien-Nam-$V.apk là bản miền Nam. Hai bản cài cùng lúc được. File may-cu chỉ dành cho máy Android 32-bit đời cũ." \
+            || gh release view "v$V" > /dev/null
+          gh release upload "v$V" $FILE-$V.apk $FILE-$V-may-cu.apk
   # The Rust route search against the Java one, on the real road network.
   core:
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{ area: north, data: data-pack }, { area: south, data: data-pack-south }]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: { ref: data-pack, path: pack }
+        with: { ref: "${{ matrix.data }}", path: pack }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - name: Build, test and compare
         run: |
+          if [ -e pack/hanoi.nav.gz.part-aa ]; then cat pack/hanoi.nav.gz.part-* > pack/hanoi.nav.gz; fi
           gunzip pack/hanoi.nav.gz
           cargo test --release --manifest-path rust/navcore/Cargo.toml
           cargo build --release --manifest-path rust/navcore/Cargo.toml
           javac -encoding UTF-8 -d classes android/app/src/main/java/com/hanoiselfnav/nav/*.java scripts/nav_check/com/hanoiselfnav/nav/*.java
           java -Xmx600m -Djava.library.path=rust/navcore/target/release -cp classes com.hanoiselfnav.nav.CoreCheck \
-            pack/hanoi.nav android/app/src/main/assets/low_emission.txt 400 | tee core.log
+            pack/hanoi.nav android/app/src/${{ matrix.area }}/assets/low_emission.txt 400 ${{ matrix.area }} | tee core.log
           exit ${PIPESTATUS[0]}
         shell: bash
   server:

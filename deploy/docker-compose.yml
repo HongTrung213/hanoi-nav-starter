@@ -15,7 +15,8 @@ services:
   api:
     build: { context: .., dockerfile: deploy/Dockerfile }
     environment:
-      DATABASE_URL: postgresql://nav:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}@db:5432/hanoi_nav
+      DATABASE_URL: postgresql://nav:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}@db:5432/${DATABASE:-hanoi_nav}
+      REGION: ${REGION:-north}
       VALHALLA_URL: http://valhalla:8002
       PUBLIC_URL: https://${DOMAIN}
       FONTS_DIR: /fonts
@@ -29,18 +30,18 @@ services:
     image: ghcr.io/valhalla/valhalla:3.8.3
     command: ["valhalla_service", "/custom_files/valhalla.json", "2"]
     volumes:
-      - ../data/valhalla:/custom_files:ro
+      - ${VALHALLA_DIR:-../data/valhalla}:/custom_files:ro
     restart: unless-stopped
   db:
     image: postgis/postgis:16-3.4
     environment:
-      POSTGRES_DB: hanoi_nav
+      POSTGRES_DB: ${DATABASE:-hanoi_nav}
       POSTGRES_USER: nav
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U nav -d hanoi_nav"]
+      test: ["CMD-SHELL", "pg_isready -U nav -d ${DATABASE:-hanoi_nav}"]
       interval: 5s
       retries: 20
     restart: unless-stopped

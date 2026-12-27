@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -17,8 +16,9 @@ DATA = ROOT / 'data' / 'osm'
 OUT = ROOT / 'out' / 'osm'
 PBF_VN = DATA / 'vietnam-latest.osm.pbf'
 PBF_HANOI = DATA / 'hanoi-pilot.osm.pbf'
+sys.path.insert(0, str(ROOT))
+from app.region import DATABASE_URL as DB_URL, DOCKER_DATABASE_URL  # noqa: E402
 GEOFABRIK = 'https://download.geofabrik.de/asia/vietnam-latest.osm.pbf'
-DB_URL = os.environ.get('DATABASE_URL', 'postgresql://nav:navpass@localhost:5432/hanoi_nav')
 
 
 def run(cmd: list[str], *, check: bool = True) -> subprocess.CompletedProcess:
@@ -44,8 +44,13 @@ def ensure_db() -> None:
                 with conn.cursor() as cur:
                     cur.execute('SELECT 1')
                     return
-        except Exception as e:
+        except psycopg.OperationalError as e:
             last = e
+            if 'does not exist' in str(e):  # the first run for this area
+                server, name = DB_URL.rsplit('/', 1)
+                with psycopg.connect(f'{server}/postgres', autocommit=True) as conn:
+                    conn.execute(f'CREATE DATABASE "{name}"')
+                continue
             time.sleep(2)
     raise RuntimeError(f'PostGIS did not become ready: {last}')
 
@@ -121,7 +126,7 @@ def import_osm2pgsql(pbf: str = PBF_HANOI.name) -> None:
         '-O','flex',
         '-S','/work/etl/osm2pgsql_hanoi.lua',
         '--create', '--slim', '--drop', '--cache=2000',
-        '-d','postgresql://nav:navpass@host.docker.internal:5432/hanoi_nav',
+        '-d', DOCKER_DATABASE_URL,
         f'/work/data/osm/{pbf}'
     ])
 

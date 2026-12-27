@@ -20,7 +20,7 @@ from shapely.ops import transform, unary_union
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "seed" / "low_emission_hanoi.json"
-PHONE = ROOT / "android" / "app" / "src" / "main" / "assets" / "low_emission.txt"
+PHONE = ROOT / "android" / "app" / "src" / "north" / "assets" / "low_emission.txt"
 DB_URL = os.environ.get("DATABASE_URL", "postgresql://nav:navpass@127.0.0.1:5432/hanoi_nav")
 BOX = (105.79, 20.99, 105.88, 21.11)
 KX, KY = 111320 * math.cos(math.radians(21.03)), 110574

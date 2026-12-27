@@ -12,9 +12,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from app.region import ID  # noqa: E402
 from app.transit import FILE, metres, network  # noqa: E402
 
-CITIES = [(21.03, 105.82, 0.07, 150), (20.86, 106.68, 0.04, 25), (21.18, 106.07, 0.03, 15), (21.31, 105.60, 0.04, 10)]
+CITIES = {"north": [(21.03, 105.82, 0.07, 150), (20.86, 106.68, 0.04, 25), (21.18, 106.07, 0.03, 15), (21.31, 105.60, 0.04, 10)],
+          "south": [(10.79, 106.68, 0.07, 150), (10.97, 106.68, 0.04, 15), (10.95, 106.84, 0.04, 20), (10.04, 105.76, 0.03, 15)]}[ID]
 
 
 def questions() -> list[tuple]:

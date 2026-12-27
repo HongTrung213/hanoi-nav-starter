@@ -1,16 +1,17 @@
-"""Hanoi's low-emission zones: who may not drive where, and when. Data: seed/low_emission_hanoi.json."""
+"""Low-emission zones: who may not drive where, and when. Data: seed/low_emission_hanoi.json. The south has none in force yet."""
 from __future__ import annotations
 
 import json
 import math
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 from typing import Any
 
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
-DATA = json.loads((Path(__file__).resolve().parents[1] / "seed" / "low_emission_hanoi.json").read_text(encoding="utf-8"))
+from app.region import LOW_EMISSION
+
+DATA = json.loads(LOW_EMISSION.read_text(encoding="utf-8"))
 ZONES = {z["id"]: z for z in DATA["zones"]}
 VN = timezone(timedelta(hours=7))
 KM_X, KM_Y = 103.9, 110.6  # one degree at Hanoi

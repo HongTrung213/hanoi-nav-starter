@@ -7,10 +7,11 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 from functools import lru_cache
-from pathlib import Path
 from typing import Any
 
-FILE = Path(__file__).resolve().parent.parent / "android" / "app" / "src" / "main" / "assets" / "transit.txt"
+from app.region import ASSETS
+
+FILE = ASSETS / "transit.txt"
 WALK = 75.0 / 1.3        # metres in a straight line per minute on foot, streets being longer than that
 REACH, CHANGE = 1200.0, 350.0   # how far to walk to a stop, and between two stops
 LESS_REACH, LESS_CHANGE = 450.0, 120.0  # the same when the rider wants to walk less

@@ -22,7 +22,7 @@ subprocess.run([JAVAC, "-encoding", "UTF-8", "--release", "11", "-d", str(OUT), 
 
 def java(lines: list[str]) -> list[str]:
     r = subprocess.run([JAVAC.replace("javac", "java"), "-Xmx600m", "-Dfile.encoding=UTF-8", "-cp", str(OUT), "com.hanoiselfnav.nav.ZoneCheck",
-                        str(ROOT / "data/pack/hanoi.nav"), str(ROOT / "android/app/src/main/assets/low_emission.txt")],
+                        str(ROOT / "data/pack/hanoi.nav"), str(ROOT / "android/app/src/north/assets/low_emission.txt")],
                        input="\n".join(lines), capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 0, r.stderr
     return r.stdout.splitlines()

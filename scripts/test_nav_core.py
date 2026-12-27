@@ -19,6 +19,7 @@ import requests
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from app import roads  # noqa: E402
+from app.region import CENTER, ID, PACK  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
 JAVAC = os.getenv("JAVAC") or next(iter(glob.glob(r"C:\Program Files\JetBrains\*\jbr\bin\javac.exe")), "javac")
@@ -38,7 +39,7 @@ src = glob.glob(str(ROOT / "android/app/src/main/java/com/hanoiselfnav/nav/*.jav
 subprocess.run([JAVAC, "-encoding", "UTF-8", "--release", "11", "-d", str(OUT), *src], check=True)
 
 if len(sys.argv) == 6:  # one trip in detail: mode lat lon lat lon
-    print("\n".join(java([str(ROOT / "data/pack/hanoi.nav"), "v"], " ".join(sys.argv[1:]))))
+    print("\n".join(java([str(PACK / "hanoi.nav"), "v"], " ".join(sys.argv[1:]))))
     raise SystemExit
 
 cases = [c for c in json.loads((ROOT / "seed/lane_cases.json").read_text(encoding="utf-8")) if c["pick"]]
@@ -60,6 +61,15 @@ TOWNS = {"Hà Nội": (21.0285, 105.8542), "Hải Phòng": (20.8580, 106.6838), 
          "Nam Định": (20.4200, 106.1680), "Thái Bình": (20.4460, 106.3420), "Hưng Yên": (20.6460, 106.0510), "Hải Dương": (20.9370, 106.3140),
          "Ninh Bình": (20.2540, 105.9750), "Thanh Hóa": (19.8070, 105.7760)}
 
+if ID == "south":
+    TOWNS = {"TP Hồ Chí Minh": (10.7769, 106.7009), "Vũng Tàu": (10.3460, 107.0843), "Biên Hòa": (10.9574, 106.8427), "Đồng Xoài": (11.5350, 106.8900),
+             "Tây Ninh": (11.3100, 106.0980), "Mỹ Tho": (10.3600, 106.3600), "Bến Tre": (10.2415, 106.3759), "Vĩnh Long": (10.2530, 105.9720),
+             "Trà Vinh": (9.9340, 106.3450), "Cần Thơ": (10.0340, 105.7880), "Sóc Trăng": (9.6030, 105.9740), "Bạc Liêu": (9.2850, 105.7240),
+             "Cà Mau": (9.1770, 105.1520), "Đất Mũi": (8.6110, 104.7250), "Long Xuyên": (10.3860, 105.4390), "Châu Đốc": (10.7060, 105.1180),
+             "Rạch Giá": (10.0120, 105.0810), "Hà Tiên": (10.3830, 104.4880), "Phan Thiết": (10.9290, 108.1020), "Bảo Lộc": (11.5480, 107.8070),
+             "Đà Lạt": (11.9400, 108.4380), "Gia Nghĩa": (11.9980, 107.6900), "Buôn Ma Thuột": (12.6800, 108.0440), "Phan Rang": (11.5650, 108.9890),
+             "Nha Trang": (12.2450, 109.1920)}
+
 
 def valhalla(t):
     r = requests.post("http://127.0.0.1:8002/route", timeout=60, json={
@@ -69,7 +79,7 @@ def valhalla(t):
 
 
 def compare(title: str, trips: list, names: list | None = None) -> None:
-    mine = [x.split("\t") for x in java([str(ROOT / "data/pack/hanoi.nav")], "\n".join(" ".join(map(str, t)) for t in trips))]
+    mine = [x.split("\t") for x in java([str(PACK / "hanoi.nav")], "\n".join(" ".join(map(str, t)) for t in trips))]
     print(f"\n== {title}")
     with ThreadPoolExecutor(4) as pool:
         theirs = list(pool.map(valhalla, trips))
@@ -99,15 +109,19 @@ rnd = random.Random(5)
 trips = []
 for i in range(150):
     s = 0.05 if i % 3 else 0.2
-    a, b = ((21.02 + rnd.uniform(-s, s), 105.83 + rnd.uniform(-s, s)) for _ in range(2))
+    a, b = ((CENTER[0] + rnd.uniform(-s, s), CENTER[1] - 0.02 + rnd.uniform(-s, s)) for _ in range(2))
     trips.append((1 if i % 2 else 2, *a, *b))
-compare("Hanoi", trips)
+compare("In the city", trips)
 pairs = [(a, b) for a in TOWNS for b in TOWNS if a != b]
 picked = rnd.sample(pairs, 80)
 compare("Between provinces", [(1 if i % 2 else 2, *TOWNS[a], *TOWNS[b]) for i, (a, b) in enumerate(picked)], picked)
 known = {("Hà Nội", "Hải Phòng"): 1.8, ("Hà Nội", "Hạ Long"): 2.5, ("Hà Nội", "Lạng Sơn"): 2.8, ("Hà Nội", "Sa Pa"): 5.5, ("Hà Nội", "Hà Giang"): 6.2,
          ("Hà Giang", "Đồng Văn"): 4, ("Hà Nội", "Sơn La"): 6.5, ("Hà Nội", "Điện Biên Phủ"): 10, ("Hà Nội", "Ninh Bình"): 1.8, ("Hà Nội", "Cao Bằng"): 5.5}
-out = java([str(ROOT / "data/pack/hanoi.nav")], "\n".join(" ".join(map(str, (1, *TOWNS[a], *TOWNS[b]))) for a, b in known))
+if ID == "south":
+    S = "TP Hồ Chí Minh"
+    known = {(S, "Vũng Tàu"): 2, (S, "Cần Thơ"): 3, (S, "Đà Lạt"): 6.5, (S, "Phan Thiết"): 2.7, (S, "Nha Trang"): 6, (S, "Cà Mau"): 6.5, (S, "Buôn Ma Thuột"): 7.5,
+             (S, "Tây Ninh"): 2.2, (S, "Mỹ Tho"): 1.4, ("Đà Lạt", "Nha Trang"): 3}
+out = java([str(PACK / "hanoi.nav")], "\n".join(" ".join(map(str, (1, *TOWNS[a], *TOWNS[b]))) for a, b in known))
 print("\nhours by car, ours against the usual driving time (rough, from memory):")
 for (a, b), row in zip(known, out):
     m = row.split("\t")

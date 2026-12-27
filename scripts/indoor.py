@@ -1,4 +1,4 @@
-"""Floor plans of malls and museums from OpenStreetMap, for the floor picker. Writes android/app/src/main/assets/indoor.json.
+"""Floor plans of malls and museums from OpenStreetMap, for the floor picker. Writes android/app/src/<area>/assets/indoor.json.
 
 Only buildings with a real plan (at least 15 rooms) are kept. OSM counts the ground floor as 0; signs in Vietnam call it 1.
 """
@@ -13,13 +13,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from app.poi_groups import GROUPS  # noqa: E402
-from app.region import PBF  # noqa: E402
+from app.region import ASSETS, DOCKER_WORK, ID, PBF, WORK as WORK_DIR  # noqa: E402
 
-OUT = ROOT / "android" / "app" / "src" / "main" / "assets" / "indoor.json"
-WORK = ROOT / "data" / "work" / "indoor.geojsonseq"
+OUT, WORK = ASSETS / "indoor.json", WORK_DIR / "indoor.geojsonseq"
 # name, south, west, north, east
-PLACES = [("Royal City", 20.999, 105.812, 21.005, 105.819), ("Times City", 20.992, 105.866, 20.998, 105.872), ("AEON Mall Long Biên", 21.025, 105.897, 21.030, 105.903),
-          ("Vincom Smart City", 21.003, 105.751, 21.009, 105.757), ("Bảo tàng Hồ Chí Minh", 21.034, 105.831, 21.038, 105.835)]
+PLACES = {
+    "north": [("Royal City", 20.999, 105.812, 21.005, 105.819), ("Times City", 20.992, 105.866, 20.998, 105.872), ("AEON Mall Long Biên", 21.025, 105.897, 21.030, 105.903),
+              ("Vincom Smart City", 21.003, 105.751, 21.009, 105.757), ("Bảo tàng Hồ Chí Minh", 21.034, 105.831, 21.038, 105.835)],
+    # OpenStreetMap has no plan of a large mall in the south yet.
+    "south": [("Vincom+ Nam Long", 10.742, 106.730, 10.746, 106.735), ("Đại học Kiến trúc, cơ sở Thủ Đức", 10.840, 106.762, 10.844, 106.766),
+              ("Đại học FPT TP Hồ Chí Minh", 10.840, 106.808, 10.843, 106.811), ("Trung tâm đào tạo Khu công nghệ cao", 10.853, 106.784, 10.857, 106.788)],
+}[ID]
 GROUP = {t: n for n, g in GROUPS.items() for t in g["types"]}
 
 
@@ -54,7 +58,7 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     if "--keep" not in sys.argv:
         subprocess.run(["docker", "run", "--rm", "--entrypoint", "sh", "-v", f"{ROOT / 'data'}:/data", "iboates/osmium:latest", "-ec",
-                        f"osmium tags-filter -O -o /tmp/i.pbf /data/osm/{PBF} nw/indoor && osmium export /tmp/i.pbf -f geojsonseq -o /data/work/indoor.geojsonseq -O"], check=True)
+                        f"osmium tags-filter -O -o /tmp/i.pbf /data/osm/{PBF} nw/indoor && osmium export /tmp/i.pbf -f geojsonseq -o {DOCKER_WORK}/indoor.geojsonseq -O"], check=True)
     found: dict[str, list] = {p[0]: [] for p in PLACES}
     for row in filter(None, WORK.read_text(encoding="utf-8").split("\n")):
         f = json.loads(row.strip("\x1e\n "))

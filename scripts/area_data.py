@@ -1,9 +1,9 @@
-"""Fetch the newest open map data for northern Vietnam and load it into PostGIS.
+"""Fetch the newest open map data for one area (REGION=north or south, see app/region.py) and load it into PostGIS.
 
 Steps (run all, or name some): download outline extract roads basemap sea places index
   download  Vietnam from Geofabrik (OpenStreetMap, ODbL), checked against its md5
-  outline   the country outline cut to app/region.py, so no road in China or Laos gets in
-  extract   data/osm/north.osm.pbf
+  outline   the country outline cut to app/region.py, so no road in a neighbouring country gets in
+  extract   data/osm/<area>.osm.pbf
   roads     road_segment and friends          basemap  buildings, water, parks, places
   sea       sea areas (osmdata.openstreetmap.de, ODbL)
   places    restaurants, hotels, hospitals ... from Overture Maps (CDLA Permissive 2.0), where OSM has none
@@ -30,11 +30,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 import basemap_import  # noqa: E402
 import osm_auto  # noqa: E402
-from app.region import BBOX, PBF  # noqa: E402
+from app.region import BBOX, ID, PBF  # noqa: E402
 
-OSM, WORK = ROOT / "data" / "osm", ROOT / "data" / "work" / "north"
+OSM, WORK = ROOT / "data" / "osm", ROOT / "data" / "work" / ID
 VIETNAM = OSM / "vietnam-latest.osm.pbf"
-OUTLINE = WORK / "north.geojson"
+OUTLINE = WORK / f"{ID}.geojson"
 SEA_URL = "https://osmdata.openstreetmap.de/download/water-polygons-split-4326.zip"
 OVERTURE = "https://overturemaps-us-west-2.s3.amazonaws.com/?prefix=release/&delimiter=/"
 
@@ -71,7 +71,7 @@ def download() -> None:
 
 def outline() -> None:
     WORK.mkdir(parents=True, exist_ok=True)
-    osmium("cd /data/work/north; osmium getid -r -t -O /data/osm/vietnam-latest.osm.pbf r49915 -o /tmp/v.pbf || true; "  # it reports members outside the file as an error
+    osmium(f"cd /data/work/{ID}; osmium getid -r -t -O /data/osm/vietnam-latest.osm.pbf r49915 -o /tmp/v.pbf || true; "  # it reports members outside the file as an error
            "osmium cat /tmp/v.pbf -f opl,add_metadata=false -O -o vietnam.opl")
     ways, nodes, outer = {}, {}, set()
     with open(WORK / "vietnam.opl", encoding="utf-8") as f:
@@ -92,11 +92,12 @@ def outline() -> None:
 
 
 def extract() -> None:
-    osmium(f"osmium extract -p /data/work/north/north.geojson --set-bounds -s smart -S types=multipolygon,boundary -O -o /data/osm/{PBF} /data/osm/vietnam-latest.osm.pbf")
+    osmium(f"osmium extract -p /data/work/{ID}/{ID}.geojson --set-bounds -s smart -S types=multipolygon,boundary -O -o /data/osm/{PBF} /data/osm/vietnam-latest.osm.pbf")
 
 
 def roads() -> None:
     osm_auto.ensure_db()
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "init_db.py")], check=True)
     osm_auto.import_osm2pgsql(PBF)
     print(json.dumps(osm_auto.transform(), indent=2))
 
@@ -106,11 +107,11 @@ def basemap() -> None:
 
 
 def sea() -> None:
-    zipped = WORK / "water.zip"
+    zipped = OSM / "water.zip"  # the whole world, shared by the areas
     if not zipped.exists():
         fetch(SEA_URL, zipped)
     import shapefile  # pyshp
-    folder = WORK / "water"
+    folder = OSM / "water"
     with zipfile.ZipFile(zipped) as z:
         names = [n for n in z.namelist() if n.endswith((".shp", ".shx", ".dbf"))]
         for n in names:

@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 public class SpeechTest {
-    private static final File PACK = new File("src/main/assets/pack/hanoi.nav"), TABLE = new File("src/main/assets/voice/syllables.txt");
+    private static final File PACK = Area.PACK, TABLE = new File("src/main/assets/voice/syllables.txt");
 
     private static String say(String s) { return String.join(" ", Speech.words(s)); }
 
@@ -45,9 +45,8 @@ public class SpeechTest {
         for (String row : new String(Files.readAllBytes(TABLE.toPath()), StandardCharsets.UTF_8).split("\n")) known.add(row.split("\t")[0]);
         Router router = new Router(new RoadGraph(PACK));
         Set<String> silent = new TreeSet<>();
-        double[][] ends = {{21.0368, 105.7823}, {20.9716, 105.7770}, {21.2187, 105.8042}, {21.1390, 105.5050}, {20.8567, 105.7680}};
-        for (double[] end : ends) {
-            Route r = router.route(21.0287, 105.8522, Double.NaN, end[0], end[1], RoadGraph.MOTO);
+        for (double[] end : Area.ENDS) {
+            Route r = router.route(Area.HOME[0], Area.HOME[1], Double.NaN, end[0], end[1], RoadGraph.MOTO);
             assertNotNull(r);
             Navigator nav = new Navigator(r);
             for (double d = 0; d <= r.length; d += 15) {

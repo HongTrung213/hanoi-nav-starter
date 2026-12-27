@@ -1,4 +1,7 @@
+param([ValidateSet("north", "south")] [string] $Region = "north")
 $ErrorActionPreference = "Stop"
+$env:REGION = $Region
+$env:VALHALLA_DIR = if ($Region -eq "north") { "./data/valhalla" } else { "./data/valhalla-$Region" }
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $Py = Join-Path $Root ".venv\Scripts\python.exe"
 
@@ -25,7 +28,6 @@ try {
 
   $env:PYTHONPATH = $Root
   $env:VALHALLA_URL = "http://127.0.0.1:8002"
-  $env:DATABASE_URL = "postgresql://nav:navpass@127.0.0.1:5432/hanoi_nav"
 
   Write-Host ""
   Write-Host "[OK] Starting API: http://127.0.0.1:8088"

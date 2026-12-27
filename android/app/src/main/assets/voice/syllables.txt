@@ -1,21 +1,39 @@
 a	ˈaː
 ab	ˈaːb
 abc	ˈaːbc
+academic	ˌakədˈɛmɪk
 academy	ɐkˈadəmi
 access	ˈaksɛs
+adb	ˈaːzb
 aeon	ˈiːɒn
+aeonmall	ˈiːənmˌɔːl
 ai	ˈaːj
+airport	ˈaːjzpɔzt̪
+al	ˈal
+alexandre	ˌalɪɡzˈandə
+align	ɐlˈaɪn
 alleyway	ˈalɪwˌeɪ
 along	ɐlˈɒŋ
+alumin	ɐlˈuːmɪn
+alê	ɐlˈeə
+alêô	ɐlˈeəɹəʊ
 am	ˈaːm
+ama	ˈɑːmə
+amata	amˈɑːtə
 an	ˈaːn
 ancient	ˈeɪnʃənt
 ang	ˈaːŋ
 anh	ˈe-ɲ
+ankroet	ˈaŋkɹəʊt
 ao	ˈaːw
+apple	ˈapəl
+aqua	ˈakwə
+around	ɐɹˈaʊnd
 atlas	ˈatləs
 au	ˈaw
 ave	ˈɑːveɪ
+avenue	ˈavənjˌuː
+avigo	ˈavɪɡˌəʊ
 ay	ˈaj
 aì	ˈaː2j
 aí	ˈaːɜj
@@ -47,6 +65,7 @@ ban	bˈaːn
 bang	bˈaːŋ
 banh	bˈe-ɲ
 bao	bˈaːw
+basement	bˈeɪsmənt
 bat	bˈat
 bau	bˈaw
 bay	bˈaj
@@ -70,22 +89,31 @@ baỳ	bˈe ˈaː ˈi2
 baỵ	bˈa6j
 baỷ	bˈa4j
 baỹ	bˈa5j
+bb	bˌebˈe
+bd	bˌedˈe
 be	bˈɛ
+beginnings	bɪɡˈɪnɪŋz
 bem	bˈɛm
 ben	bˈɛn
 beng	bˈɛŋ
 beo	bˈɛw
+bergholz	bˈɜːɡɒlz
+bertrand	bˈɜːtɹand
 beò	bˈɛ2w
 beó	bˈɛɜw
 beõ	bˈeɪəʊ
 beọ	bˈɛ6w
 beỏ	bˈɛ4w
+bhin	bhˈin
 bi	bˈi
 bia	bˈiə
+biang	bˈiəŋ
 bien	baɪˈɛn
+bih	bˈih
 bim	bˈim
 bin	bˈin
 binh	bˈiɲ
+bis	bˈɪs
 biu	bˈiw
 bià	bˈiə2
 biá	bˈiəɜ
@@ -96,6 +124,7 @@ biêng	bˈiɛŋ
 biêu	bˈiɛw
 biù	bˈi2w
 biú	bˈiɜw
+biđoúp	bˈɪduːp
 biũ	bˈi5w
 biạ	bˈiə6
 biả	bˈiə4
@@ -128,6 +157,14 @@ biệu	bˈiɛ6w
 biụ	bˈi6w
 biủ	bˈi4w
 bkim	bˈe kˈaː ˈi ˈɛməː2
+blao	blˈaːw
+bleh	blˈɛh
+blossom	blˈɔssɔm
+blue	blwˈɛ
+blunder	blˈʌndə
+blôk	blˈɒk
+bmt	bˌeˌɛməː2tˈe
+bn	bˌeˈɛnəː2
 bo	bˈɔ
 boa	bwˈaː
 boai	bwˈaːj
@@ -145,8 +182,11 @@ boi	bˈɔj
 bom	bˈɔm
 bon	bˈɔn
 bong	bˈɔŋ
+book	bˈʊk
 boong	bˈɔŋ
 border	bˈɔːdə
+botanical	bətˈanɪkəl
+boulevard	bˈuːlɪvˌɑːd
 boà	bwˈaː2
 boài	bwˈaː2j
 boàm	bwˈaː2m
@@ -245,7 +285,12 @@ boọc	bwˈɔ6k
 boọng	bwˈɔ6ŋ
 boỏng	bwˈɔ4ŋ
 bridge	bɹˈɪdʒ
+brilliant	bɹˈɪliənt
+brun	bzˈun
+brăm	bzˈam
 bt	bˌetˈe
+btt	bˌetˌetˈe
+btđ	bˌetˌedˈəː
 bu	bˈu
 bua	bˈuə
 buai	bˈuəj
@@ -258,6 +303,7 @@ bue	bwˈɛ
 buffalo	bˈʌfəlˌəʊ
 bui	bˈuj
 build	bˈɪld
+building	bˈujlziŋ
 bum	bˈum
 bun	bˈun
 bung	bˈuŋ
@@ -1001,8 +1047,10 @@ bỹnh	bˈi5ɲ
 c	sˈe
 ca	kˈaː
 cai	kˈaːj
+calmette	kɑːmˈɛt
 cam	kˈaːm
 cambridge	kˈeɪmbɹɪdʒ
+camelia	kamˈiːliə
 can	kˈaːn
 cang	kˈaːŋ
 canh	kˈe-ɲ
@@ -1034,12 +1082,14 @@ caỳ	sˈe ˈaː ˈi2
 caỵ	kˈa6j
 caỷ	kˈa4j
 caỹ	kˈa5j
+cbcnv	sˌebˌesˈeˌɛnəː2vˈe
 cc	sˌesˈe
 ce	sˈiː
 cem	kˈɛm
 cen	kˈɛn
 ceng	kˈɛŋ
 central	sˈɛntɹəl
+centre	sˈɛntə
 ceo	kˈɛw
 ceò	kˈɛ2w
 ceó	kˈɛɜw
@@ -1052,8 +1102,10 @@ cham	tʃˈaːm
 champs	tʃˈamps
 chan	tʃˈaːn
 chang	tʃˈaːŋ
+changelog	tʃˈeɪndʒlɒɡ
 chanh	tʃˈe-ɲ
 chao	tʃˈaːw
+chateau	ʃˈatəʊ
 chau	tʃˈaw
 chay	tʃˈaj
 chaì	tʃˈaː2j
@@ -1081,6 +1133,7 @@ chem	tʃˈɛm
 chen	tʃˈɛn
 cheng	tʃˈɛŋ
 cheo	tʃˈɛw
+cherry	tʃˈɛɹi
 cheò	tʃˈɛ2w
 cheó	tʃˈɛɜw
 cheõ	tʃˈiːəʊ
@@ -1436,6 +1489,7 @@ chuỹ	tʃwˈi5
 chuỹa	tʃwˈiə5
 chuỹnh	tʃwˈi5ɲ
 chuỹu	tʃwˈi5w
+chxd	sˌehˌaɜtˌiɜcdˈe
 chy	tʃˈi
 chynh	tʃˈiɲ
 chyê	tʃˈiɛ
@@ -2003,6 +2057,7 @@ cim	kˈim
 cin	kˈin
 cinh	kˈiɲ
 ciputra	sˈɪpʌtɹə
+citizen	sˈɪtɪzən
 city	sˈɪti
 ciu	kˈiw
 cià	kˈiə2
@@ -2065,12 +2120,15 @@ coffee	sˈe ˈɔ ˈɛɜp ˈɛɜp ˈɛ ˈɛ
 coi	kˈɔj
 colani	kəlˈɑːni
 collection	kəlˈɛkʃən
+coluso	kəlˈuːsəʊ
 com	kˈɔm
 con	kˌɔn
 concordia	kˈɔnkɔzzˌiə
 cong	kˈɔŋ
 construction	kənstɹˈʌkʃən
 coong	kˈɔŋ
+corazon	kˈɔːɹəzˌɒn
+court	kwwzt̪
 cozy	kˈɔzi
 coà	kwˈaː2
 coài	kwˈaː2j
@@ -2169,6 +2227,7 @@ coị	kwˈi6
 coọc	kwˈɔ6k
 coọng	kwˈɔ6ŋ
 coỏng	kwˈɔ4ŋ
+crocodile	kɹˈɒkədˌaɪl
 ct	sˌetˈe
 cty	sˌiːtˌiːwˈaɪ
 cu	kˈu
@@ -2184,6 +2243,7 @@ cui	kˈuj
 cum	kˈum
 cun	kˈun
 cung	kˈuŋ
+curie	kjˈʊəɹi
 cuy	kwˈi
 cuya	kwˈiə
 cuynh	kwˈiɲ
@@ -2407,6 +2467,7 @@ cá	kˈaːɜ
 các	kˌaːɜc
 cách	kˈe-ɜc
 cái	kˌaːɜj
+cáisơn	kˈaːɜjsəːn
 cám	kˈaːɜm
 cán	kˈaːɜn
 cáng	kˈaːɜŋ
@@ -2490,6 +2551,7 @@ cóe	kwˈɛɜ
 cóen	kwˈɛɜn
 cóet	kwˈɛɜt̪
 cói	kˈɔɜj
+cólchester	kˈɒltʃɛstə
 cóm	kˈɔɜm
 cón	kˈɔɜn
 cóng	kˈɔɜŋ
@@ -2556,6 +2618,7 @@ cýt	kˈiɜt̪
 căm	kˈam
 căn	kˈan
 căng	kˈaŋ
+cău	kˈaw
 cĩ	kˈi5
 cĩa	kˈiə5
 cĩm	kˈi5m
@@ -2649,6 +2712,7 @@ cấp	kˈəɜp
 cất	kˈəɜt̪
 cấu	kˈəɜw
 cấy	kˈəɪɜ
+cầ	kˈə2
 cầm	kˈə2m
 cần	kˈə2n
 cầng	kˈə2ŋ
@@ -2924,10 +2988,14 @@ da	zˈaː
 dai	zˈaːj
 daithang	zˈaːjtaːŋ
 dam	zˈaːm
+dambri	dˈambɹi
 dan	zˈaːn
 dang	zˈaːŋ
 danh	zˈe-ɲ
+dankia	dˈaŋkiə
 dao	zˈaːw
+darle	dˈɑːl
+datanla	dˈeɪtənlə
 dau	zˈaw
 day	zˈaj
 daì	zˈaː2j
@@ -2950,18 +3018,28 @@ daỳ	dˈe ˈaː ˈi2
 daỵ	zˈa6j
 daỷ	zˈa4j
 daỹ	zˈa5j
+db	dˌebˈe
+dc	dˌesˈe
+dct	dˌesˌetˈe
+dd	dˌedˈe
 de	zˈɛ
 dead	dˈɛd
+del	dˈɛl
 dem	zˈɛm
 den	zˈɛn
 deng	zˈɛŋ
 deo	zˈɛw
+der	dˈeə
+descent	dɪsˈɛnt
 deò	zˈɛ2w
 deó	zˈɛɜw
 deõ	diːˈəʊ
 deọ	zˈɛ6w
 deỏ	zˈɛ4w
+df	dˌeˈɛɜp
+dg	dˌeðˈe7
 dh	dˌehˈaɜt
+dhă	zhˈa
 di	zˈi
 dia	zˈiə
 diamond	dˈaɪəmənd
@@ -2969,6 +3047,7 @@ difficult	dˈɪfɪkəlt
 dim	zˈim
 din	zˈin
 dinh	zˈiɲ
+distances	dˈɪstənsɪz
 diu	zˈiw
 dià	zˈiə2
 diá	zˈiəɜ
@@ -3010,8 +3089,12 @@ diệt	zˈiɛ6t̪
 diệu	zˈiɛ6w
 diụ	zˈi6w
 diủ	zˈi4w
+dj	dˌeɡˈi
 djarin	dʒˈɑːɹɪn
+dk	dˌekˈaː
 dm	dˌeˈɛməː2
+dn	dˌeˈɛnəː2
+dna	znˈaː
 do	zˈɔ
 doa	zwˈaː
 doai	zwˈaːj
@@ -3026,6 +3109,7 @@ doen	zwˈɛn
 doeo	zwˈɛw
 doi	zˈɔj
 dom	zˈɔm
+domaine	dəmˈeɪn
 don	zˈɔn
 dong	zˈɔŋ
 doong	zˈɔŋ
@@ -3128,6 +3212,8 @@ doọng	zwˈɔ6ŋ
 doỏng	zwˈɔ4ŋ
 dragon	dɹˈaɡən
 dream	dɹˈiːm
+drive	dɹˈaɪv
+ds	dˌeˈɛɜs
 dt	dˌetˈe
 du	zˈu
 dua	zˈuə
@@ -3142,6 +3228,7 @@ dui	zˈuj
 dum	zˈum
 dun	zˈun
 dung	zˈuŋ
+duong	zwˈɔŋ
 duy	zwˈi
 duya	zwˈiə
 duynh	zwˈiɲ
@@ -3203,6 +3290,7 @@ duăn	zwˈan
 duăng	zwˈaŋ
 duĩ	zˈu5j
 duơ	zwˈəː
+duơng	zwˈəːŋ
 duạ	zˈuə6
 duạc	zˈuə6c
 duạch	zˈuə6c
@@ -3318,6 +3406,8 @@ duỹa	zwˈiə5
 duỹnh	zwˈi5ɲ
 duỹu	zwˈi5w
 dv	dˌevˈe
+dvb	dˌevˌebˈe
+dx	dˌeˈiɜc
 dy	zˈi
 dynh	zˈiɲ
 dyê	zˈiɛ
@@ -3509,6 +3599,7 @@ dúych	zwˈiɜc
 dúynh	zwˈiɜɲ
 dúyt	zwˈiɜt̪
 dúóng	zwˈɔɜŋ
+dúối	zwˈoɜj
 dúờng	zwˈəː2ŋ
 dý	zˈiɜ
 dých	zˈiɜc
@@ -3517,6 +3608,7 @@ dýt	zˈiɜt̪
 dăm	zˈam
 dăn	zˈan
 dăng	zˈaŋ
+dđường	zˈyə2ŋ
 dĩ	zˈi5
 dĩa	zˈiə5
 dĩm	zˈi5m
@@ -3881,8 +3973,12 @@ dỷnh	zˈi4ɲ
 dỹ	zˈi5
 dỹnh	zˈi5ɲ
 e	ˈɛ
+ea	ˈiː
 eco	ˈiːkəʊ
 ecopark	ˈɛkəpˌɑːk
+edison	ˈɛdɪsən
+edu	ˈɛduː
+einstein	ˈaɪnstaɪn
 em	ˈɛm
 en	ˈɛn
 end	ˈɛnd
@@ -3892,6 +3988,7 @@ eureka	juːɹˈiːkɐ
 ex	ˈɛks
 exit	ˈɛɡzɪt
 exp	ˈɛksp
+export	ˈɛkspɔːt
 eò	ˈɛ2w
 eó	ˈɛɜw
 eõ	ˈiːəʊ
@@ -3900,13 +3997,19 @@ eỏ	ˈɛ4w
 f	ˈɛɜp
 fan	fˈan
 fansipan	fˈansɪpˌan
+farm	fˈɑːm
+faro	fˈaɹəʊ
 fast	fˈast
 feliz	fˈɛlɪz
+festival	fˈɛstɪvəl
 field	fˈiːld
 fire	fˈaɪə
 flc	ˌɛɜpˌɛləː2sˈe
 floating	flˈəʊtɪŋ
+florida	flˈɒɹɪdə
+flower	flˈaʊə
 follow	fˈɒləʊ
+forbidden	fəbˈɪdən
 forensa	fˈɔːnsə
 foresa	fˈɔːsə
 fpt	ˌɛɜppˌetˈe
@@ -3916,12 +4019,15 @@ g	ðˈe7
 ga	ɣˈaː
 gai	ɣˈaːj
 galaxy	ɡˈalɐksi
+galilei	ɡˈalɪlˌeɪ
+galileo	ɡˌalɪlˈeɪəʊ
 gam	ɣˈaːm
 gamuda	ɡamjˈuːdə
 gan	ɣˈaːn
 gang	ɣˈaːŋ
 ganh	ɣˈe-ɲ
 gao	ɣˈaːw
+garage	ɡˈaɹɪdʒ
 garden	ɡˈɑːdən
 gate	ɡˈeɪt
 gau	ɣˈaw
@@ -3950,6 +4056,7 @@ ge	dʒˈiː
 gelexia	dʒɛlˈɛksiə
 gem	dʒˈɛm
 gen	dʒˈɛn
+genesis	dʒˈɛnɪsˌɪs
 geng	dʒˈɛŋ
 geo	dʒˈiːəʊ
 geò	dʒˈiːəʊ
@@ -5878,6 +5985,7 @@ goeo	ɣwˈɛw
 goi	ɣˈɔj
 golden	ɡˈəʊldən
 goldmark	ɡˈəʊldmɑːk
+goldview	ɡˈəʊldvjuː
 gom	ɣˈɔm
 gon	ɣˈɔn
 gong	ɣˈɔŋ
@@ -5980,7 +6088,9 @@ goọc	ɣwˈɔ6k
 goọng	ɣwˈɔ6ŋ
 goỏng	ɣwˈɔ4ŋ
 grade	ɡɹˈeɪd
+graner	ɡɹˈeɪnə
 green	ɡɹˈiːn
+gs	ðˌe7ˈɛɜs
 gu	ɣˈu
 gua	ɣˈuə
 guai	ɣˈuəj
@@ -6365,6 +6475,7 @@ gýt	dʒˈɪt
 găm	ɣˈam
 găn	ɣˈan
 găng	ɣˈaŋ
+gđ	ðˌe7dˈəː
 gĩ	zˈi5
 gĩa	zˈiə5
 gĩm	zˈi5m
@@ -6389,6 +6500,7 @@ gơm	ɣˈəːm
 gơn	ɣˈəːn
 gư	ɣˈy
 gưa	ɣˈyə
+gưh	ɣˈyh
 gưi	ɣˈyj
 gưng	ɣˈyŋ
 gưu	ɣˈiw
@@ -6734,6 +6846,7 @@ hac	hˈak
 hai	hˈaːj
 hall	hˈɔːl
 ham	hˈaːm
+hamasin	hˈamɐsˌɪn
 han	hˈaːn
 hang	hˈaːŋ
 hanh	hˈe-ɲ
@@ -6743,6 +6856,7 @@ hao	hˈaːw
 happy	hˈapi
 hau	hˈaw
 hay	hˈaj
+haze	hˈeɪz
 haì	hˈaː2j
 haí	hˈaːɜj
 haò	hˈaː2w
@@ -6764,12 +6878,17 @@ haỵ	hˈa6j
 haỷ	hˈa4j
 haỹ	hˈa5j
 hc	hˌaɜtsˈe
+hcm	hˌaɜtsˌeˈɛməː2
+hct	hˌaɜtsˌetˈe
 hd	hˌaɜtdˈe
 he	hˈɛ
+heights	hˈaɪts
 hem	hˈɛm
+hemr	hˈɛmə
 hen	hˈɛn
 heng	hˈɛŋ
 heo	hˈɛw
+herber	hˈɜːbə
 heò	hˈɛ2w
 heó	hˈɛɜw
 heõ	hˈiːəʊ
@@ -6778,6 +6897,8 @@ heỏ	hˈɛ4w
 hh	hˌaɜthˈaɜt
 hi	hˈi
 hia	hˈiə
+hien	hˈiːn
+highway	hˈaɪweɪ
 hill	hˈɪl
 him	hˈim
 hin	hˈin
@@ -6786,9 +6907,11 @@ hiu	hˈiw
 hià	hˈiə2
 hiá	hˈiəɜ
 hiã	hˈiə5
+hiép	hɪˈeɪp
 hiêm	hˈiɛm
 hiên	hˈiɛn
 hiêng	hˈiɛŋ
+hiêp	hˈiɛp
 hiêu	hˈiɛw
 hiù	hˈi2w
 hiú	hˈiɜw
@@ -6835,9 +6958,11 @@ hoang	hwˈaːŋ
 hoanh	hwˈe-ɲ
 hoao	hwˈaːw
 hoay	hwˈaj
+hoc	hˈɔk
 hoe	hwˈɛ
 hoen	hwˈɛn
 hoeo	hwˈɛw
+hoeẹp	hˈaɜt ˈɔ ˈɛ ˈɛ6 pˈe
 hoi	hˈɔj
 hom	hˈɔm
 home	hˈɔmɛ
@@ -6846,6 +6971,7 @@ hon	hˈɔn
 hong	hˈɔŋ
 honor	ˈɒnə
 hoong	hˈɔŋ
+horizon	həɹˈaɪzən
 hospital	hˈɒspɪtəl
 house	hwwsˈɛ
 hoà	hwˈaː2
@@ -6947,8 +7073,10 @@ hoọc	hwˈɔ6k
 hoọng	hwˈɔ6ŋ
 hoỏng	hwˈɔ4ŋ
 hp	hˌaɜtpˈe
+hpn	hˌaɜtpˌeˈɛnəː2
 hq	hˌaɜtkwˈi
 ht	hˌaɜttˈe
+htx	hˌaɜttˌeˈiɜc
 hu	hˈu
 hua	hˈuə
 huai	hˈuəj
@@ -6957,6 +7085,7 @@ huang	hˈuəŋ
 huanh	hˈuəɲ
 huau	hˈuəw
 huay	hˈuəi
+hubspot	hˈʌbspɒt
 hue	hwˈɛ
 hui	hˈuj
 hum	hˈum
@@ -7141,6 +7270,7 @@ huỹu	hwˈi5w
 hvnh	hˌaɜtvˌeˌɛnəː2hˈaɜt
 hx	hˌaɜtˈiɜc
 hy	hˈi
+hyeo	hˈaɪɪˌəʊ
 hynh	hˈiɲ
 hyê	hˈiɛ
 hyêm	hˈiɛm
@@ -7337,6 +7467,7 @@ hăm	hˈam
 hăn	hˈan
 hăng	hˈaŋ
 hđ	hˌaɜtdˈəː
+hėm	hˌaɜtˌiːwɪðdˌɒtɐbˌʌvˈɛməː2
 hĩ	hˈi5
 hĩa	hˈiə5
 hĩm	hˈi5m
@@ -7353,6 +7484,7 @@ hũi	hˈu5j
 hũm	hˈu5m
 hũn	hˈu5n
 hũng	hˈu5ŋ
+hũu	hww
 hũy	hwˈi5
 hũynh	hwˈi5ɲ
 hơ	hˈəː
@@ -7705,13 +7837,20 @@ i	ˈi
 ia	ˈiə
 ic	ˈaɪk
 ii	ɹˌəʊmən tˈuː
+iii	ɹˌəʊmən θɹˈiː
 im	ˈim
+import	ɪmpˈɔːt
 in	ˈin
 industrial	ɪndˈʌstɹɪəl
 inh	ˈiɲ
+internal	ɪntˈɜːnəl
 intracom	ˈɪntɹəkˌɒm
+is	ɪz
+isaac	ˈaɪsək
 island	ˈaɪlənd
 iu	ˈiw
+iv	ɹˌəʊmən fˈɔː
+ivy	ˈaɪvi
 ià	ˈiə2
 iá	ˈiəɜ
 iã	ˈiə5
@@ -7753,6 +7892,11 @@ iệu	ˈiɛ6w
 iụ	ˈi6w
 iủ	ˈi4w
 j	ɡˈi
+jasmine	dʒˈazmɪn
+jhao	ʒhˈaːw
+jyugiuj	dʒjˈuːdʒɪˌʌdʒ
+jút	ʒˈuɜt̪
+jỗn	ʒˈo5n
 k	kˈaː
 ka	kˈaː
 kai	kˈaːj
@@ -7784,10 +7928,13 @@ kaỳ	kˈaː ˈaː ˈi2
 kaỵ	kˈa6j
 kaỷ	kˈa4j
 kaỹ	kˈa5j
+kbuôr	kˈeɪbjˈuːə
+kc	kˌaːsˈe
 kcn	kˌaːsˌeˈɛnəː2
 kdc	kˌaːdˌesˈe
 kdl	kˌaːdˌeˈɛləː2
 kdt	kˌaːdˌetˈe
+kdăm	kzˈam
 ke	kˈɛ
 kem	kˈɛm
 ken	kˈɛn
@@ -7798,6 +7945,7 @@ keó	kˈɛɜw
 keõ	kˈiːəʊ
 keọ	kˈɛ6w
 keỏ	kˈɛ4w
+kh	kˌaːhˈaɜt
 kha	xˈaː
 khai	xˈaːj
 kham	xˈaːm
@@ -8752,6 +8900,7 @@ king	kˈiŋ
 kinh	kˈiɲ
 kiot	kˈɪət
 kiu	kˈiw
+kiwi	kˈiːwiː
 kià	kˈiə2
 kiá	kˈiəɜ
 kiã	kˈiə5
@@ -8792,8 +8941,11 @@ kiệt	kˈiɛ6t̪
 kiệu	kˈiɛ6w
 kiụ	kˈi6w
 kiủ	kˈi4w
+kj	kˌaːɡˈi
 kjhu	kʒhˈu
+kk	kˌaːkˈaː
 km	kˌaːˈɛməː2
+kn	kˌaːˈɛnəː2
 ko	kˈɔ
 koa	kwˈaː
 koai	kwˈaːj
@@ -8910,6 +9062,13 @@ koị	kwˈi6
 koọc	kwˈɔ6k
 koọng	kwˈɔ6ŋ
 koỏng	kwˈɔ4ŋ
+kp	kˌaːpˈe
+kpa	kpˈaː
+kqh	kˌaːkwˌihˈaɜt
+krai	kzˈaːj
+krông	kzˈoŋ
+ksor	kˈeɪsˈɔː
+kt	kˌaːtˈe
 ktx	kˌaːtˌeˈiɜc
 ku	kˈu
 kua	kˈuə
@@ -9180,6 +9339,7 @@ kéc	kˈɛɜc
 kém	kˈɛɜm
 kén	kˈɛɜn
 kéng	kˈɛɜŋ
+kénh	kˈɛɜɲ
 kéo	kˈɛɜw
 kép	kˈɛɜp
 két	kˈɛɜt̪
@@ -9674,7 +9834,9 @@ lao	lˈaːw
 lapho	lˈafəʊ
 lat	lˈat
 lau	lˈaw
+lavang	lˈavaŋ
 lay	lˈaj
+layout	lˈajwwt̪
 laì	lˈaː2j
 laí	lˈaːɜj
 laò	lˈaː2w
@@ -9695,23 +9857,32 @@ laỳ	ˈɛləː2 ˈaː ˈi2
 laỵ	lˈa6j
 laỷ	lˈa4j
 laỹ	lˈa5j
+lda	lzˈaː
 le	lˈɛ
 lem	lˈɛm
+lemon	lˈɛmən
 len	lˈɛn
+lena	lˈiːnə
 leng	lˈɛŋ
 leo	lˈɛw
+leonardo	liənˈɑːdəʊ
 leò	lˈɛ2w
 leó	lˈɛɜw
 leõ	lˈiːəʊ
 leọ	lˈɛ6w
 leỏ	lˈɛ4w
+lh	ˌɛləː2hˈaɜt
 li	lˈi
 lia	lˈiə
 lich	lˈɪx
+lien	lˈiːən
+liho	lˈiːhəʊ
+lila	lˈiːlə
 lily	lˈɪli
 lim	lˈim
 lin	lˈin
 line	lˈaɪn
+ling	lˈiŋ
 linh	lˈiɲ
 little	lˈɪtəl
 liu	lˈiw
@@ -9724,6 +9895,7 @@ liêm	lˈiɛm
 liên	lˈiɛn
 liêng	lˈiɛŋ
 liêu	lˈiɛw
+liông	lˈaɪəŋɡ
 liù	lˈi2w
 liú	lˈiɜw
 liũ	lˈi5w
@@ -9759,6 +9931,7 @@ liụ	lˈi6w
 liủ	lˈi4w
 lk	ˌɛləː2kˈaː
 llum	llˈum
+ln	ˌɛləː2ˈɛnəː2
 lo	lˈɔ
 loa	lwˈaː
 loai	lwˈaːj
@@ -9768,6 +9941,7 @@ loang	lwˈaːŋ
 loanh	lwˈe-ɲ
 loao	lwˈaːw
 loay	lwˈaj
+lobby	lˈɔbbi
 loe	lwˈɛ
 loen	lwˈɛn
 loeo	lwˈɛw
@@ -9781,6 +9955,8 @@ loong	lˈɔŋ
 loop	lˈɔp
 lotus	lˈəʊtəs
 louis	lˈuːi
+louris	lˈɜːɹɪs
+love	lˈɔvɛ
 loà	lwˈaː2
 loài	lwˈaː2j
 loàm	lwˈaː2m
@@ -9879,6 +10055,8 @@ loọc	lwˈɔ6k
 loọng	lwˈɔ6ŋ
 loỏng	lwˈɔ4ŋ
 ls	ˌɛləː2ˈɛɜs
+lt	ˌɛləː2tˈe
+ltk	ˌɛləː2tˌekˈaː
 lu	lˈu
 lua	lˈuə
 luai	lˈuəj
@@ -9893,6 +10071,7 @@ lum	lˈum
 lun	lˈun
 lung	lˈuŋ
 luong	lwˈɔŋ
+luther	lˈuːðə
 luy	lwˈi
 luya	lwˈiə
 luynh	lwˈiɲ
@@ -10288,6 +10467,7 @@ lơ	lˈəː
 lơi	lˈəːj
 lơm	lˈəːm
 lơn	lˈəːn
+lơng	lˈəːŋ
 lư	lˈy
 lưa	lˈyə
 lưi	lˈyj
@@ -10632,7 +10812,9 @@ lỹ	lˈi5
 lỹnh	lˈi5ɲ
 m	ˈɛməː2
 ma	mˈaː
+mac	mˈak
 madeleine	mˈadəlɪn
+mah	mˈaːh
 mai	mˈaːj
 main	mˈeɪn
 mall	mˈal
@@ -10643,7 +10825,12 @@ manh	mˈe-ɲ
 manhattan	manhˈatən
 manor	mˈanə
 mao	mˈaːw
+marie	mɐɹˈiː
+marina	məɹˈiːnə
 market	mˈɑːkɪt
+masjid	mˈasdʒɪd
+maspero	maspˈeəɹəʊ
+masteri	mˈastəɹi
 mau	mˈaw
 may	mˈaj
 maì	mˈaː2j
@@ -10666,22 +10853,31 @@ maỳ	ˈɛməː2 ˈaː ˈi2
 maỵ	mˈa6j
 maỷ	mˈa4j
 maỹ	mˈa5j
+mb	ˌɛməː2bˈe
+mcauliffe	məkˈɒlɪf
 me	mˈɛ
+measure	mˈɛʒə
 megawatt	mˈɛɡəwˌɒt
 mem	mˈɛm
 men	mˈɛn
 meng	mˈɛŋ
 meo	mˈɛw
+mesh	mˈɛʃ
 meò	mˈɛ2w
 meó	mˈɛɜw
 meõ	mˈiːəʊ
 meọ	mˈɛ6w
 meỏ	mˈɛ4w
+mh	ˌɛməː2hˈaɜt
 mi	mˈi
 mia	mˈiə
+miami	mˈiəmi
+mieu	mˈiːuː
 mim	mˈim
+mimosa	mɪmˈəʊsə
 min	mˈin
 minh	mˈiɲ
+mining	mˈaɪnɪŋ
 miu	mˈiw
 mià	mˈiə2
 miá	mˈiəɜ
@@ -10741,6 +10937,7 @@ mon	mˈɔn
 monaco	mˈɒnəkˌəʊ
 mong	mˈɔŋ
 moong	mˈɔŋ
+morison	mˈɔːɹɪsən
 mosquito	mˈɔskwjt̪ɔ
 mountain	mˈaʊntɪn
 moà	mwˈaː2
@@ -10841,6 +11038,7 @@ moọc	mwˈɔ6k
 moọng	mwˈɔ6ŋ
 moỏng	mwˈɔ4ŋ
 mt	ˌɛməː2tˈe
+mttqvn	ˌɛməː2tˌetˈekwˌivˌeˈɛnəː2
 mu	mˈu
 mua	mˈuə
 muai	mˈuəj
@@ -10851,6 +11049,7 @@ muau	mˈuəw
 muay	mˈuəi
 mue	mwˈɛ
 mui	mˈuj
+mul	mˈʌl
 mulberry	mˈʌlbəɹi
 mum	mˈum
 mun	mˈun
@@ -11086,6 +11285,7 @@ máp	mˈaːɜp
 mát	mˈaːɜt̪
 máu	mˈaɜw
 máy	mˈaɜj
+mâ	mˈə
 mâm	mˈəm
 mân	mˈən
 mâng	mˈəŋ
@@ -11622,18 +11822,22 @@ naỷ	nˈa4j
 naỹ	nˈa5j
 nb	ˌɛnəː2bˈe
 nbk	ˌɛnəː2bˌekˈaː
+nc	ˌɛnəː2sˈe
 nd	ˌɛnəː2dˈe
 ne	nˈɛ
+nebula	nˈɛbjʊlə
 nem	nˈɛm
 nen	nˈɛn
 neng	nˈɛŋ
 neo	nˈɛw
 new	njˈuː
+newton	njˈuːtən
 neò	nˈɛ2w
 neó	nˈɛɜw
 neõ	nˈiːəʊ
 neọ	nˈɛ6w
 neỏ	nˈɛ4w
+nf	ˌɛnəː2ˈɛɜp
 ng	ˌɛnəː2ðˈe7
 nga	ŋˈaː
 ngach	ŋˈe-c
@@ -12799,9 +13003,11 @@ ngun	ŋˈun
 ngung	ŋˈuŋ
 nguy	ŋwˈi
 nguya	ŋwˈiə
+nguyen	nˈuːjɛn
 nguynh	ŋwˈiɲ
 nguyu	ŋwˈiw
 nguyên	ŋwˈiɛn
+nguyẽn	ŋwˈiɛ5n
 nguyến	ŋwˈiɛɜn
 nguyết	ŋwˈiɛɜt̪
 nguyền	ŋwˈiɛ2n
@@ -12858,6 +13064,7 @@ nguăn	ŋwˈan
 nguăng	ŋwˈaŋ
 nguĩ	ŋˈu5j
 nguơ	ŋwˈəː
+nguơn	ŋwˈəːn
 nguạ	ŋˈuə6
 nguạc	ŋˈuə6c
 nguạch	ŋˈuə6c
@@ -13533,6 +13740,7 @@ ngỷ	ŋˈi4
 ngỷnh	ŋˈi4ɲ
 ngỹ	ŋˈi5
 ngỹnh	ŋˈi5ɲ
+nh	ˌɛnəː2hˈaɜt
 nha	ɲˈaː
 nhai	ɲˈaːj
 nham	ɲˈaːm
@@ -14489,6 +14697,7 @@ niu	nˈiw
 nià	nˈiə2
 niá	nˈiəɜ
 niã	nˈiə5
+niê	nˈiɛ
 niêm	nˈiɛm
 niên	nˈiɛn
 niêng	nˈiɛŋ
@@ -14526,6 +14735,9 @@ niệt	nˈiɛ6t̪
 niệu	nˈiɛ6w
 niụ	nˈi6w
 niủ	nˈi4w
+nj	ˌɛnəː2ɡˈi
+nk	ˌɛnəː2kˈaː
+nlmt	ˌɛnəː2ˌɛləː2ˌɛməː2tˈe
 no	nˈɔ
 noa	nwˈaː
 noai	nwˈaːj
@@ -14543,6 +14755,9 @@ nom	nˈɔm
 non	nˈɔn
 nong	nˈɔŋ
 noong	nˈɔŋ
+north	nˈɔːθ
+northeast	nˈɔːθiːst
+novaland	nˈəʊvələnd
 noà	nwˈaː2
 noài	nwˈaː2j
 noàm	nwˈaː2m
@@ -14652,6 +14867,7 @@ nuay	nˈuəi
 nue	nwˈɛ
 nui	nˈuj
 num	nˈum
+number	nˈʌmbə
 nun	nˈun
 nung	nˈuŋ
 nuy	nwˈi
@@ -14702,6 +14918,7 @@ nuì	nˈu2j
 nuí	nˈuɜj
 nuít	nˈuɜjt̪
 nuôi	nˈuəj
+nuôl	njˈuːɒl
 nuôm	nˈuəm
 nuôn	nˈuən
 nuông	nˈuəŋ
@@ -14829,6 +15046,7 @@ nuỹ	nwˈi5
 nuỹa	nwˈiə5
 nuỹnh	nwˈi5ɲ
 nuỹu	nwˈi5w
+nvc	ˌɛnəː2vˌesˈe
 nvh	ˌɛnəː2vˌehˈaɜt
 ny	nˈi
 nynh	nˈiɲ
@@ -15394,6 +15612,7 @@ nỹnh	nˈi5ɲ
 o	ˈɔ
 oa	wˈaː
 oai	wˈaːj
+oakwood	ˈəʊkwʊd
 oam	wˈaːm
 oan	wˈaːn
 oang	wˈaːŋ
@@ -15401,6 +15620,7 @@ oanh	wˈe-ɲ
 oao	wˈaːw
 oasis	əʊˈeɪsɪs
 oay	wˈaj
+oc	ˈɔk
 ocean	ˈəʊʃən
 oe	wˈɛ
 oen	wˈɛn
@@ -15414,7 +15634,12 @@ on	ˈɔn
 ong	ˈɔŋ
 oong	ˈɔŋ
 orange	ˈɒɹɪndʒ
+orchard	ˈɔːtʃəd
+orchid	ˈɔːkɪd
+organik	ˈɔːɡɐnˌɪk
+origins	ˈɒɹɪdʒˌɪnz
 osaka	ɒsˈɑːkə
+oto	ˈɔt̪ɔ
 oxford	ˈɔ ˈiɜc ˈɛɜp ˈɔ ˈɛʐəː2 dˈe
 oà	wˈaː2
 oài	wˈaː2j
@@ -15516,12 +15741,15 @@ oỏng	wˈɔ4ŋ
 p	pˈe
 pa	pˈaː
 pai	pˈaːj
+pakao	pˈakaʊ
+palm	pˈaːlm
 pam	pˈaːm
 pan	pˈaːn
 pang	pˈaːŋ
 panh	pˈe-ɲ
 pao	pˈaːw
 papaya	pɐpˈaɪə
+paradise	pˈaɹədˌaɪs
 paris	pˈaɹɪs
 park	pˈɑːk
 parking	pˈɑːkɪŋ
@@ -15550,8 +15778,10 @@ paỳ	pˈe ˈaː ˈi2
 paỵ	pˈa6j
 paỷ	pˈa4j
 paỹ	pˈa5j
+pb	pˌebˈe
 pe	pˈɛ
 peak	pˈiːk
+peany	pˈiːni
 pearl	pˈɜːl
 pegasus	pˈɛɡəsəs
 pem	pˈɛm
@@ -15559,6 +15789,7 @@ pen	pˈɛn
 peng	pˈɛŋ
 peo	pˈɛw
 petersburg	pˈiːtəzbˌɜːɡ
+petrolimex	pˈɛtɹəlˌaɪmɛks
 peò	pˈɛ2w
 peó	pˈɛɜw
 peõ	pˈiːəʊ
@@ -15571,6 +15802,8 @@ phan	fˈaːn
 phang	fˈaːŋ
 phanh	fˈe-ɲ
 phao	fˈaːw
+phaolô	fˈaːwlo
+phat	fˈat
 phau	fˈaw
 phay	fˈaj
 phaì	fˈaː2j
@@ -15666,6 +15899,7 @@ phom	fˈɔm
 phon	fˈɔn
 phong	fˈɔŋ
 phoong	fˈɔŋ
+photomatch	fˈəʊtəʊmˌatʃ
 phoà	fwˈaː2
 phoài	fwˈaː2j
 phoàm	fwˈaː2m
@@ -15776,6 +16010,7 @@ phui	fˈuj
 phum	fˈum
 phun	fˈun
 phung	fˈuŋ
+phuong	fwˈɔŋ
 phuy	fwˈi
 phuya	fwˈiə
 phuynh	fwˈiɲ
@@ -15823,6 +16058,7 @@ phuênh	fwˈeɲ
 phuì	fˈu2j
 phuí	fˈuɜj
 phuít	fˈuɜjt̪
+phuóc	fwˈɔɜk
 phuôi	fˈuəj
 phuôm	fˈuəm
 phuôn	fˈuən
@@ -16566,6 +16802,15 @@ piệt	pˈiɛ6t̪
 piệu	pˈiɛ6w
 piụ	pˈi6w
 piủ	pˈi4w
+pkv	pˌekˌaːvˈe
+pla	plˈɑː
+pleiku	plˈeɪkuː
+ploa	plˈəʊə
+plv	pˌeˌɛləː2vˈe
+plá	plˈɑː
+plô	plˈəʊ
+pnbn	pˌeˌɛnəː2bˌeˈɛnəː2
+pnđt	pˌeˌɛnəː2dˌəːtˈe
 po	pˈɔ
 poa	pwˈaː
 poai	pwˈaːj
@@ -16579,6 +16824,9 @@ poe	pwˈɛ
 poen	pwˈɛn
 poeo	pwˈɛw
 poi	pˈɔj
+point	pˈɔjnt̪
+pointcab	pˈɔjnt̪kaːb
+points	pˈɔɪnts
 pom	pˈɔm
 pomelo	pɒmˈiːləʊ
 pon	pˈɔn
@@ -16683,9 +16931,14 @@ poị	pwˈi6
 poọc	pwˈɔ6k
 poọng	pwˈɔ6ŋ
 poỏng	pwˈɔ4ŋ
+pr	pˌeˈɛʐəː2
 praha	pɹˈɑːhə
+prem	pɹˈɛm
+prenn	pɹˈɛn
 primitive	pɹˈɪmɪtˌɪv
 promenade	pɹˌɒmənˈɑːd
+provincial	pɹəvˈɪnʃəl
+prŏng	pˌeˌɛʐəː2ˌəʊbɹˈiːvˌɛnəː2ðˈe7
 pta	tˈɑː
 pu	pˈu
 pua	pˈuə
@@ -16751,6 +17004,7 @@ puôi	pˈuəj
 puôm	pˈuəm
 puôn	pˈuən
 puông	pˈuəŋ
+puôr	pjˈuːə
 puý	pwˈiɜ
 puýa	pwˈiəɜ
 puých	pwˈiɜc
@@ -17464,6 +17718,7 @@ qaỳ	kwˈi ˈaː ˈi2
 qaỵ	kˈa6j
 qaỷ	kˈa4j
 qaỹ	kˈa5j
+qcầu	kkˈə2w
 qe	kˈɛ
 qem	kˈɛm
 qen	kˈɛn
@@ -17474,6 +17729,7 @@ qeó	kˈɛɜw
 qeõ	kˈiːəʊ
 qeọ	kˈɛ6w
 qeỏ	kˈɛ4w
+qh	kwˌihˈaɜt
 qi	kˈi
 qia	kˈiə
 qim	kˈim
@@ -17642,7 +17898,9 @@ qual	kwˈal
 quan	kwˈaːn
 quanag	kwˈɒnaɡ
 quang	kwˈaːŋ
+quangk	kwˈɒŋɡk
 quanh	kwˈe-ɲ
+quao	kwˈaːw
 quau	kwˈaw
 quay	kwˈaj
 que	kwˈɛ
@@ -17651,6 +17909,7 @@ qum	kwm
 qun	kwn
 qunag	kwˈi ˈu ˈɛnəː2 ˈaː ðˈe7
 qung	kwŋ
+quo	kwˈɔ
 quy	kwˈi
 quya	kwˈiə
 quynh	kwˈiɲ
@@ -17693,6 +17952,7 @@ quãu	kwˈa5w
 quãy	kwˈa5j
 què	kwˈɛ2
 qué	kwˈɛɜ
+quéo	kwˈɛɜw
 quét	kwˈɛɜt̪
 quê	kwˈe
 quênh	kwˈeɲ
@@ -17765,6 +18025,7 @@ quặn	kwˈa6n
 quặng	kwˈa6ŋ
 quặt	kwˈa6t̪
 quẹ	kwˈɛ6
+quẹo	kwˈɛ6w
 quẹt	kwˈɛ6t̪
 quẻ	kwˈɛ4
 quẽ	kwˈɛ5
@@ -17809,7 +18070,9 @@ quộn	kˈuə6n
 quộng	kˈuə6ŋ
 quột	kˈuə6t̪
 quớ	kwˈəːɜ
+quới	kwˈəːɜj
 quờ	kwˈəː2
+quờn	kwˈəː2n
 quở	kwˈəː4
 quỡ	kwˈəː5
 quợ	kwˈəː6
@@ -18392,14 +18655,17 @@ qỹ	kˈi5
 qỹnh	kˈi5ɲ
 r	ˈɛʐəː2
 ra	zˈaː
+radar	ɹˈeɪdɑː
 rai	zˈaːj
 ram	zˈaːm
+ramp	zˈaːmp
 ran	zˈaːn
 rang	zˈaːŋ
 ranh	zˈe-ɲ
 rao	zˈaːw
 rau	zˈaw
 ray	zˈaj
+raymondienne	ɹˈeɪməndˌiən
 raì	zˈaː2j
 raí	zˈaːɜj
 raò	zˈaː2w
@@ -18422,6 +18688,9 @@ raỷ	zˈa4j
 raỹ	zˈa5j
 rd	ˌɛʐəː2dˈe
 re	zˈɛ
+red	ɹˈɛd
+registration	ɹˌɛdʒɪstɹˈeɪʃən
+reiss	ɹiːˈɪs
 rem	zˈɛm
 ren	zˈɛn
 reng	zˈɛŋ
@@ -18433,14 +18702,18 @@ reó	zˈɛɜw
 reõ	ɹˈiːəʊ
 reọ	zˈɛ6w
 reỏ	zˈɛ4w
+rhodes	ɹˈəʊdz
 ri	zˈi
 ria	zˈiə
 rim	zˈim
 rin	zˈin
+ring	zˈiŋ
 rinh	zˈiɲ
 riu	zˈiw
 river	ɹˈɪvə
 riverside	ɹˈɪvəsˌaɪd
+riverview	ɹˈɪvəvjˌuː
+riviera	ɹˌɪviˈɛɹə
 rià	zˈiə2
 riá	zˈiəɜ
 riã	zˈiə5
@@ -18481,6 +18754,7 @@ riệt	zˈiɛ6t̪
 riệu	zˈiɛ6w
 riụ	zˈi6w
 riủ	zˈi4w
+rmit	ˌɑːɹɪmˈɪt
 ro	zˈɔ
 roa	zwˈaː
 road	ɹˈəʊd
@@ -18493,6 +18767,7 @@ roao	zwˈaːw
 roay	zwˈaj
 roche	zˈɔkhɛ
 rock	ɹˈɒk
+rodeo	zˈɔzɛw
 roe	zwˈɛ
 roen	zwˈɛn
 roeo	zwˈɛw
@@ -18503,6 +18778,8 @@ rome	zˈɔmɛ
 ron	zˈɔn
 rong	zˈɔŋ
 roong	zˈɔŋ
+rose	zˈɔsɛ
+rou	zww
 royal	ɹˈɔɪəl
 roà	zwˈaː2
 roài	zwˈaː2j
@@ -18614,6 +18891,7 @@ rui	zˈuj
 rum	zˈum
 run	zˈun
 rung	zˈuŋ
+russell	ɹˈʌsəl
 ruy	zwˈi
 ruya	zwˈiə
 ruynh	zwˈiɲ
@@ -19051,6 +19329,7 @@ rượu	zˈyə6w
 rạ	zˈaː6
 rạc	zˈaː6c
 rạch	zˈe-6c
+rạchcái	ˌɑːlˌetəmˈozt̪əʍmˌozt̪sˌiːˈeɪtʃkˈaɪ
 rại	zˈaː6j
 rạm	zˈaː6m
 rạn	zˈaː6n
@@ -19102,6 +19381,7 @@ rật	zˈə6t̪
 rậu	zˈə6w
 rậy	zˈəɪ6
 rắc	zˈaɜc
+rắk	zˈaɜc
 rắm	zˈaɜm
 rắn	zˈaɜn
 rắng	zˈaɜŋ
@@ -19350,8 +19630,12 @@ rỹ	zˈi5
 rỹnh	zˈi5ɲ
 s	ˈɛɜs
 sa	sˈaː
+sacom	sˈakɒm
+sadi	sˈadi
 sai	sˈaːj
 saint	sˈeɪnt
+saintard	sˈeɪntɑːd
+sakeo	sˈeɪkɪˌəʊ
 sam	sˈaːm
 samsung	sˈamsʌŋ
 san	sˈaːn
@@ -19381,9 +19665,15 @@ saỳ	ˈɛɜs ˈaː ˈi2
 saỵ	sˈa6j
 saỷ	sˈa4j
 saỹ	sˈa5j
+sb	ˌɛɜsbˈe
+sc	ˌɛɜssˈe
 sculpture	skˈʌlptʃə
+sd	ˌɛɜsdˈe
+sda	szˈaː
 se	sˈɛ
+seafront	sˈiːfɹʌnt
 season	sˈiːzən
+section	sˈɛkʃən
 sem	sˈɛm
 sen	sˈɛn
 seng	sˈɛŋ
@@ -19394,14 +19684,21 @@ seó	sˈɛɜw
 seõ	sˈiːəʊ
 seọ	sˈɛ6w
 seỏ	sˈɛ4w
+sg	ˌɛɜsðˈe7
+shakespeare	ʃˈeɪkspiə
+share	ʃˈeə
 shortcut	ʃˈɔːtkʌt
 si	sˈi
 sia	sˈiə
+siat	sˈiət̪
 silverstone	sˈɪlvəstˌəʊn
 sim	sˈim
 sin	sˈin
+sinco	sˈɪŋkəʊ
+sincô	sˈɪŋkəʊ
 singapore	sˈɪŋɡɐpˌɔː
 sinh	sˈiɲ
+sinô	sˈiːnəʊ
 siu	sˈiw
 sià	sˈiə2
 siá	sˈiəɜ
@@ -19443,7 +19740,9 @@ siệt	sˈiɛ6t̪
 siệu	sˈiɛ6w
 siụ	sˈi6w
 siủ	sˈi4w
+sketch	ˈɛɜs kˈaː ˈɛ tˈe sˈe hˈaɜt
 sky	ˈɛɜs kˈaː ˈi
+sl	ˌɛɜsˈɛləː2
 sn	ˌɛɜsˈɛnəː2
 so	sˈɔ
 soa	swˈaː
@@ -19458,11 +19757,15 @@ soe	swˈɛ
 soen	swˈɛn
 soeo	swˈɛw
 soi	sˈɔj
+sol	sˈɒl
 solo	sˈɔlɔ
 som	sˈɔm
 son	sˈɔn
+soncargo	səŋkˈɑːɡəʊ
 song	sˈɔŋ
 soong	sˈɔŋ
+sor	sˈɔː
+soul	sˈəʊl
 soà	swˈaː2
 soài	swˈaː2j
 soàm	swˈaː2m
@@ -19560,13 +19863,21 @@ soị	swˈi6
 soọc	swˈɔ6k
 soọng	swˈɔ6ŋ
 soỏng	swˈɔ4ŋ
+space	spˈeɪs
 speed	spˈiːd
 splendora	splˈɛndɔːɹə
 spring	spɹˈɪŋ
+square	skwˈeə
 squirrel	skwˈɪɹəl
+srah	szˈaːh
+sre	szˈɛ
 ssm	ˌɛɜsˌɛɜsˈɛməː2
 st	ˌɛɜstˈe
+stage	stˈeɪdʒ
+star	stˈɑː
+steffen	stˈɛfən
 steps	stˈɛps
+stone	st̪ˈɔnɛ
 stop	st̪ˈɔp
 stream	stɹˈiːm
 street	stɹˈiːt
@@ -19581,11 +19892,13 @@ suay	sˈuəi
 sue	swˈɛ
 sui	sˈuj
 sum	sˈum
+summit	sˈʌmɪt
 sun	sˈun
 sung	sˈuŋ
 sunny	sˈʌni
 sunrise	sˈʌnɹaɪz
 sunshine	sˈʌnʃaɪn
+suoi	swˈɔj
 super	sˈuːpə
 suspension	səspˈɛnʃən
 suy	swˈi
@@ -19981,6 +20294,7 @@ sơ	sˈəː
 sơi	sˈəːj
 sơm	sˈəːm
 sơn	sˈəːn
+sơr	sˈɔː
 sư	sˈy
 sưa	sˈyə
 sưi	sˈyj
@@ -20324,6 +20638,7 @@ sỹ	sˈi5
 sỹnh	sˈi5ɲ
 t	tˈe
 ta	t̪ˈaː
+tagore	tˈaɡɔː
 tai	t̪ˈaːj
 tam	t̪ˈaːm
 tan	t̪ˈaːn
@@ -20355,6 +20670,8 @@ taỷ	t̪ˈa4j
 taỹ	t̪ˈa5j
 tba	t̪bˈaː
 tc	tˌesˈe
+tcp	tˌesˌepˈe
+tdm	tˌedˌeˈɛməː2
 tdp	tˌedˌepˈe
 te	t̪ˈɛ
 tea	tˈiː
@@ -20362,11 +20679,13 @@ tem	t̪ˈɛm
 ten	t̪ˈɛn
 teng	t̪ˈɛŋ
 teo	t̪ˈɛw
+terro	tˈɛɹəʊ
 teò	t̪ˈɛ2w
 teó	t̪ˈɛɜw
 teõ	tˈiːəʊ
 teọ	t̪ˈɛ6w
 teỏ	t̪ˈɛ4w
+th	tˌehˈaɜt
 tha	tˈaː
 thach	tˈe-c
 thai	tˈaːj
@@ -20410,6 +20729,7 @@ theọ	tˈɛ6w
 theỏ	tˈɛ4w
 thi	tˈi
 thia	tˈiə
+thich	θˈɪtʃ
 thien	θˈiːn
 thieu	θˈiːuː
 thim	tˈim
@@ -20470,6 +20790,7 @@ thoen	twˈɛn
 thoeo	twˈɛw
 thoi	tˈɔj
 thom	tˈɔm
+thomas	tˈɒməs
 thon	tˈɔn
 thong	tˈɔŋ
 thoong	tˈɔŋ
@@ -20571,6 +20892,7 @@ thoị	twˈi6
 thoọc	twˈɔ6k
 thoọng	twˈɔ6ŋ
 thoỏng	twˈɔ4ŋ
+thpt	tˌehˌaɜtpˌetˈe
 thu	tˈu
 thua	tˈuə
 thuai	tˈuəj
@@ -20584,6 +20906,7 @@ thui	tˈuj
 thum	tˈum
 thun	tˈun
 thung	tˈuŋ
+thuong	twˈɔŋ
 thuy	twˈi
 thuya	twˈiə
 thuynh	twˈiɲ
@@ -21278,6 +21601,7 @@ thủi	tˈu4j
 thủm	tˈu4m
 thủn	tˈu4n
 thủng	tˈu4ŋ
+thủv	tˈu4v
 thủy	twˈi4
 thủynh	twˈi4ɲ
 thứ	tˈyɜ
@@ -21368,8 +21692,14 @@ tiệt	t̪ˈiɛ6t̪
 tiệu	t̪ˈiɛ6w
 tiụ	t̪ˈi6w
 tiủ	t̪ˈi4w
+tk	tˌekˈaː
 tl	tˌeˈɛləː2
+tlam	t̪lˈaːm
 tlến	t̪lˈeɜn
+tm	tˌeˈɛməː2
+tml	tˌeˌɛməː2ˈɛləː2
+tmt	tˌeˌɛməː2tˈe
+tngoài	t̪ŋwˈaː2j
 to	t̪ˈɔ
 toa	t̪wˈaː
 toai	t̪wˈaːj
@@ -21487,6 +21817,7 @@ toọc	t̪wˈɔ6k
 toọng	t̪wˈɔ6ŋ
 toỏng	t̪wˈɔ4ŋ
 tp	tˌepˈe
+tphcm	tˌepˌehˈaɜtsˌeˈɛməː2
 tr	tˌeˈɛʐəː2
 tra	tʃˈaː
 trai	tʃˈaːj
@@ -21496,6 +21827,7 @@ tram	tʃˈaːm
 tran	tʃˈaːn
 trang	tʃˈaːŋ
 tranh	tʃˈe-ɲ
+transformation	tɹansfɔːmˈeɪʃən
 trao	tʃˈaːw
 trau	tʃˈaw
 tray	tʃˈaj
@@ -21509,6 +21841,7 @@ traú	tʃˈaɜw
 traý	tʃˈaɜj
 traĩ	tʃˈaː5j
 traũ	tʃˈa5w
+traại	tˈe ˈɛʐəː2 ˈaː ˈaː6 ˈi
 traỉ	tʃˈaː4j
 traị	tʃˈaː6j
 traọ	tʃˈaː6w
@@ -21521,6 +21854,7 @@ traỷ	tʃˈa4j
 traỹ	tʃˈa5j
 tre	tʃˈɛ
 tree	tɹˈiː
+trek	tɹˈɛk
 trem	tʃˈɛm
 tren	tʃˈɛn
 treng	tʃˈɛŋ
@@ -21593,6 +21927,7 @@ trom	tʃˈɔm
 tron	tʃˈɔn
 trong	tʃˈɔŋ
 troong	tʃˈɔŋ
+tropic	tɹˈɒpɪk
 troà	tʃwˈaː2
 troài	tʃwˈaː2j
 troàm	tʃwˈaː2m
@@ -21701,8 +22036,11 @@ truay	tʃˈuəi
 true	tʃwˈɛ
 trui	tʃˈuj
 trum	tʃˈum
+trumg	tˈe ˈɛʐəː2 ˈu ˈɛməː2 ðˈe7
+trumpet	tɹˈʌmpɪt
 trun	tʃˈun
 trung	tʃˈuŋ
+truong	tʃwˈɔŋ
 truy	tʃwˈi
 truya	tʃwˈiə
 truynh	tʃwˈiɲ
@@ -22440,6 +22778,8 @@ trỹnh	tʃˈi5ɲ
 ts	tˌeˈɛɜs
 tsa	t̪sˈaː
 tt	tˌetˈe
+tthc	tˌetˌehˌaɜtsˈe
+ttn	tˌetˌeˈɛnəː2
 ttsa	t̪t̪sˈaː
 tu	t̪ˈu
 tua	t̪ˈuə
@@ -22451,12 +22791,14 @@ tuau	t̪ˈuəw
 tuay	t̪ˈuəi
 tue	t̪wˈɛ
 tui	t̪ˈuj
+tuksa	tˈʌksə
 tulip	tjˈuːlɪp
 tum	t̪ˈum
 tun	t̪ˈun
 tung	t̪ˈuŋ
 tuy	t̪wˈi
 tuya	t̪wˈiə
+tuylip	tˈaɪlɪp
 tuynh	t̪wˈiɲ
 tuyu	t̪wˈiw
 tuyên	t̪wˈiɛn
@@ -22830,6 +23172,7 @@ týt	t̪ˈiɜt̪
 tăm	t̪ˈam
 tăn	t̪ˈan
 tăng	t̪ˈaŋ
+tđc	tˌedˌəːsˈe
 tĩ	t̪ˈi5
 tĩa	t̪ˈiə5
 tĩm	t̪ˈi5m
@@ -22976,6 +23319,7 @@ tẹo	t̪ˈɛ6w
 tẹp	t̪ˈɛ6p
 tẹt	t̪ˈɛ6t̪
 tẻ	t̪ˈɛ4
+tẻh	t̪ˈɛ4h
 tẻm	t̪ˈɛ4m
 tẻn	t̪ˈɛ4n
 tẻng	t̪ˈɛ4ŋ
@@ -23202,6 +23546,7 @@ uanh	ˈuəɲ
 uau	ˈuəw
 uay	ˈuəi
 ubnd	ˈʌbnd
+udu	ˈuːduː
 ue	wˈɛ
 ui	ˈuj
 um	ˈum
@@ -23419,6 +23764,7 @@ vaỷ	vˈa4j
 vaỹ	vˈa5j
 ve	vˈɛ
 vec	vˈɛk
+vectorise	vˈɛktəɹˌaɪz
 vem	vˈɛm
 ven	vˈɛn
 veng	vˈɛŋ
@@ -23429,9 +23775,12 @@ veó	vˈiːəʊ
 veõ	vˈiːəʊ
 veọ	vˈe ˈɛ ˈɔ6
 veỏ	vˈe ˈɛ ˈɔ4
+vfis	vˈe ˈɛɜp ˈi ˈɛɜs
+vh	vˌehˈaɜt
 vi	vˈi
 via	vˈiə
 victory	vˈɪktəɹi
+vien	vˈiːn
 viet	vˌiːət
 vietnam	vˌiːətnˈɑːm
 view	vjˈuː
@@ -23440,6 +23789,7 @@ villas	vˈɪləz
 vim	vˈim
 vin	vˈin
 vinaconex	vˈɪnɐkˌəʊnɛks
+vinci	vˈɪnsaɪ
 vinh	vˈiɲ
 vinhome	vˈɪnhəʊm
 vinhomes	vˈɪnhəʊmz
@@ -23447,6 +23797,7 @@ vinsmart	vˈɪnsmɑːt
 violet	vˈaɪəlɪt
 viu	vˈiw
 viva	vˈiːvə
+vivo	vˈiːvəʊ
 vià	vˈiə2
 viá	vˈiəɜ
 viã	vˈiə5
@@ -23487,6 +23838,7 @@ việt	vˈiɛ6t̪
 việu	vˈiɛ6w
 viụ	vˈi6w
 viủ	vˈi4w
+vl	vˌeˈɛləː2
 vmm	vˌeˌɛməː2ˈɛməː2
 vo	vˈɔ
 voa	vwˈaː
@@ -23501,6 +23853,7 @@ voe	vwˈɛ
 voen	vwˈɛn
 voeo	vwˈɛw
 voi	vˈɔj
+volumes	vˈɒljuːmz
 vom	vˈɔm
 von	vˈɔn
 vong	vˈɔŋ
@@ -23618,6 +23971,7 @@ vui	vˈuj
 vum	vˈum
 vun	vˈun
 vung	vˈuŋ
+vuro	vjˈʊəɹəʊ
 vuy	vwˈi
 vuya	vwˈiə
 vuynh	vwˈiɲ
@@ -24355,14 +24709,21 @@ vỷnh	vˈi4ɲ
 vỹ	vˈi5
 vỹnh	vˈi5ɲ
 w	vˈekˌɛɜp
+walk	wˈɔːk
 walking	wˈɔːkɪŋ
 wall	wˈɔːl
+wang	wˈaŋɡ
+warp	wˈɔːp
 washington	wˈɒʃɪŋtən
 water	wˈɔːtə
 waterfall	wˈɔːtəfˌɔːl
+waterfalls	wˈɔːtəfˌɔːlz
+waterfront	wˈɔːtəfɹˌʌnt
 way	wˈeɪ
 white	wˈaɪt
+william	wˈɪliəm
 windy	wˈɪndi
+worldon	wˈɜːldən
 x	ˈiɜc
 xa	sˈaː
 xai	sˈaːj
@@ -24393,6 +24754,9 @@ xaỳ	ˈiɜc ˈaː ˈi2
 xaỵ	sˈa6j
 xaỷ	sˈa4j
 xaỹ	sˈa5j
+xb	ˌiɜcbˈe
+xc	ˌiɜcsˈe
+xd	ˌiɜcdˈe
 xe	sˈɛ
 xem	sˈɛm
 xen	sˈɛn
@@ -24403,10 +24767,12 @@ xeó	sˈɛɜw
 xeõ	zˈiːəʊ
 xeọ	sˈɛ6w
 xeỏ	sˈɛ4w
+xh	ˌiɜchˈaɜt
 xi	sˈi
 xia	sˈiə
 xim	sˈim
 xin	sˈin
+xina	zˈiːnə
 xinh	sˈiɲ
 xiu	sˈiw
 xià	sˈiə2
@@ -24449,6 +24815,10 @@ xiệt	sˈiɛ6t̪
 xiệu	sˈiɛ6w
 xiụ	sˈi6w
 xiủ	sˈi4w
+xj	ˌiɜcɡˈi
+xn	ˌiɜcˈɛnəː2
+xna	snˈaː
+xnb	ˌiɜcˌɛnəː2bˈe
 xo	sˈɔ
 xoa	swˈaː
 xoai	swˈaːj
@@ -24564,6 +24934,7 @@ xoọc	swˈɔ6k
 xoọng	swˈɔ6ŋ
 xoỏng	swˈɔ4ŋ
 xp	ˌiɜcpˈe
+xtt	ˌiɜctˌetˈe
 xu	sˈu
 xua	sˈuə
 xuai	sˈuəj
@@ -24752,6 +25123,7 @@ xuỹ	swˈi5
 xuỹa	swˈiə5
 xuỹnh	swˈi5ɲ
 xuỹu	swˈi5w
+xvnt	ˌiɜcvˌeˌɛnəː2tˈe
 xy	sˈi
 xynh	sˈiɲ
 xyê	sˈiɛ
@@ -25314,10 +25686,14 @@ xỷnh	sˈi4ɲ
 xỹ	sˈi5
 xỹnh	sˈi5ɲ
 y	ˈi
+yagout	ˈiəɣwwt̪
+yang	ˈiəŋ
 year	jˈiə
 yec	jˈɛk
+yellow	jˈɛləʊ
 yeon	jˈəʊn
 yersin	jˈɜːsɪn
+yiêng	ˈiiɛŋ
 ynh	ˈiɲ
 yp	ˈɪp
 yy	ˈii
@@ -25326,6 +25702,7 @@ yêm	ˈiɛm
 yên	ˈiɛn
 yêng	ˈiɛŋ
 yêu	ˈiɛw
+yơn	ˈiəːn
 yẽt	ˈiɛ5t̪
 yế	ˈiɛɜ
 yếm	ˈiɛɜm
@@ -25356,6 +25733,7 @@ yệt	ˈiɛ6t̪
 yệu	ˈiɛ6w
 z	zˈɛɜt
 zenmy	zˈɛnmi
+zero	zˈiəɹəʊ
 zhếnh	zhˈeɜɲ
 zurich	zjˈʊɹɪk
 à	ˈaː2
@@ -25409,9 +25787,12 @@ zurich	zjˈʊɹɪk
 ép	ˈɛɜp
 ét	ˈɛɜt̪
 ê	ˈe
+êban	ˈebaːn
 êm	ˈem
 ên	ˈen
 ênh	ˈeɲ
+ênuôi	ˈenuəj
+ênuôl	ˈeənjuːˌɒl
 êu	ˈe1w
 ì	ˈi2
 ìa	ˈiə2
@@ -25428,6 +25809,8 @@ zurich	zjˈʊɹɪk
 íp	ˈiɜp
 ít	ˈiɜt̪
 íu	ˈiɜw
+ðang	ɗˌaːŋ
+ðôn	ɗˈon
 ò	ˈɔ2
 òa	wˈaː2
 òam	wˈaː2m
@@ -25467,6 +25850,7 @@ zurich	zjˈʊɹɪk
 ôm	ˈom
 ôn	ˈon
 ông	ˈoŋ
+ôtô	ˈot̪o
 õ	ˈɔ5
 õa	wˈaː5
 õam	wˈaː5m
@@ -25525,10 +25909,13 @@ zurich	zjˈʊɹɪk
 đa	ɗˈaː
 đai	ɗˈaːj
 đam	ɗˈaːm
+đambri	dˈambɹi
 đan	ɗˈaːn
 đang	ɗˌaːŋ
 đanh	ɗˈe-ɲ
 đao	ɗˈaːw
+đaserdo	dˈasədˌəʊ
+đatẻh	dˈəː ˈaː tˈe ˈɛ4 hˈaɜt
 đau	ɗˈaw
 đay	ɗˈaj
 đaì	ɗˈaː2j
@@ -25552,6 +25939,7 @@ zurich	zjˈʊɹɪk
 đaỷ	ɗˈa4j
 đaỹ	ɗˈa5j
 đc	dˌəːsˈe
+đcầu	ɗkˈə2w
 đe	ɗˈɛ
 đem	ɗˈɛm
 đen	ɗˈɛn
@@ -25565,6 +25953,7 @@ zurich	zjˈʊɹɪk
 đeỏ	ɗˈɛ4w
 đh	dˌəːhˈaɜt
 đhqg	dˌəːhˌaɜtkwˌiðˈe7
+đht	dˌəːhˌaɜttˈe
 đi	ɗˈi
 đia	ɗˈiə
 đim	ɗˈim
@@ -25612,6 +26001,7 @@ zurich	zjˈʊɹɪk
 điụ	ɗˈi6w
 điủ	ɗˈi4w
 đl	dˌəːˈɛləː2
+đn	dˌəːˈɛnəː2
 đo	ɗˈɔ
 đoa	ɗwˈaː
 đoai	ɗwˈaːj
@@ -25726,8 +26116,12 @@ zurich	zjˈʊɹɪk
 đoọc	ɗwˈɔ6k
 đoọng	ɗwˈɔ6ŋ
 đoỏng	ɗwˈɔ4ŋ
+đp	dˌəːpˈe
+đra	ɗzˈaː
+đré	ɗzˈɛɜ
 đs	dˌəːˈɛɜs
 đt	dˌəːtˈe
+đth	dˌəːtˌehˈaɜt
 đtqh	dˌəːtˌekwˌihˈaɜt
 đu	ɗˈu
 đua	ɗˈuə
@@ -25919,6 +26313,8 @@ zurich	zjˈʊɹɪk
 đuỹnh	ɗwˈi5ɲ
 đuỹu	ɗwˈi5w
 đvb	dˌəːvˌebˈe
+đwòng	ɗwˈɔ2ŋ
+đx	dˌəːˈiɜc
 đy	ɗˈi
 đynh	ɗˈiɲ
 đyê	ɗˈiɛ
@@ -26113,6 +26509,7 @@ zurich	zjˈʊɹɪk
 đých	ɗˈiɜc
 đýnh	ɗˈiɜɲ
 đýt	ɗˈiɜt̪
+đăk	dˈak
 đăm	ɗˈam
 đăn	ɗˈan
 đăng	ɗˈaŋ
@@ -26141,6 +26538,7 @@ zurich	zjˈʊɹɪk
 đơn	ɗˈəːn
 đư	ɗˈy
 đưa	ɗˈyə
+đưcầu	ɗˈykə2w
 đưi	ɗˈyj
 đưng	ɗˈyŋ
 đưu	ɗˈiw
@@ -26166,6 +26564,7 @@ zurich	zjˈʊɹɪk
 đườngngọc	ɗˈyə2ŋŋɔ6k
 đườngphú	ɗˈyə2ŋfuɜ
 đườngthường	ɗˈyə2ŋtyə2ŋ
+đườnh	ɗˈyə2ɲ
 đườu	ɗˈyə2w
 đưởi	ɗˈyə4j
 đưởm	ɗˈyə4m
@@ -26239,6 +26638,7 @@ zurich	zjˈʊɹɪk
 đậu	ɗˈə6w
 đậy	ɗˈəɪ6
 đắc	ɗˈaɜc
+đắk	ɗˈaɜc
 đắm	ɗˈaɜm
 đắn	ɗˈaɜn
 đắng	ɗˈaɜŋ
@@ -26465,6 +26865,7 @@ zurich	zjˈʊɹɪk
 đửu	ɗˈi4w
 đữ	ɗˈy5
 đữa	ɗˈyə5
+đữc	ɗˈy5c
 đữi	ɗˈy5j
 đững	ɗˈy5ŋ
 đữu	ɗˈi5w
@@ -26548,6 +26949,18 @@ zurich	zjˈʊɹɪk
 ượp	ˈyə6p
 ượt	ˈyə6t̪
 ượu	ˈyə6w
+ខ	lˈetəmˈo6t̪bˈaɪ4t̪ˈaːɜmmˈo6t̪
+ត	lˈetəmˈo6t̪bˈaɪ4t̪ˈaːɜmˈɛɜp
+តភ	lˌetəmˌo6t̪bˈaɪ4t̪ˌaːɜmˌɛɜplˈetəmˌo6t̪bˌaɪ4tʃˌiɜnbˈaɪ4
+ធ	lˈetəmˈo6t̪bˈaɪ4tʃˈiɜnhˈaːɪ
+នជ	lˌetəmˌo6t̪bˈaɪ4tʃˌiɜnbˌaːlˈetəmˌo6t̪bˌaɪ4t̪ˌaːɜmbˈaɪ4
+នម	lˌetəmˌo6t̪bˈaɪ4tʃˌiɜnbˌaːlˈetəmˌo6t̪bˌaɪ4tʃˌiɜnt̪ˈaːɜm
+ផ	lˈetəmˈo6t̪bˈaɪ4tʃˈiɜnnˈam
+ព	lˈetəmˈo6t̪bˈaɪ4tʃˈiɜnsˈaʊɜ
+រ	lˈetəmˈo6t̪bˈaɪ4tʃˈiɜnˈaː
+ល	lˈetəmˈo6t̪bˈaɪ4tʃˈiɜnbˈe
+វជ	lˌetəmˌo6t̪bˈaɪ4tʃˌiɜnsˌelˈetəmˌo6t̪bˌaɪ4t̪ˌaːɜmbˈaɪ4
+ស	lˈetəmˈo6t̪bˈaɪ4tʃˈiɜnˈɛɜp
 ạ	ˈaː6
 ạc	ˈaː6c
 ạch	ˈe-6c
@@ -26761,6 +27174,7 @@ zurich	zjˈʊɹɪk
 ời	ˈəː2j
 ờm	ˈəː2m
 ờn	ˈəː2n
+ờng	ˈəː2ŋ
 ở	ˈəː4
 ởi	ˈəː4j
 ởm	ˈəː4m

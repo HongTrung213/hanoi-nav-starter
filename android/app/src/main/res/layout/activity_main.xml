@@ -216,7 +216,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="50dp"
                         android:background="@drawable/field"
-                        android:hint="Tìm đường, địa điểm miền Bắc"
+                        android:hint="@string/search_hint"
                         android:imeOptions="actionSearch"
                         android:importantForAutofill="no"
                         android:inputType="text"

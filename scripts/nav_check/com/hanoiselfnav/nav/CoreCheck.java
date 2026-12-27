@@ -3,10 +3,12 @@ package com.hanoiselfnav.nav;
 import java.io.File;
 import java.util.*;
 
-/** Compares the Rust search with the Java one: road file, low-emission table, number of trips. Needs -Djava.library.path. */
+/** Compares the Rust search with the Java one: road file, low-emission table, number of trips, area (north or south). Needs -Djava.library.path. */
 public final class CoreCheck {
-    private static final double[][] TOWNS = {{21.03, 105.82}, {20.86, 106.68}, {21.59, 105.84}, {22.33, 103.84}, {20.25, 105.97}, {21.39, 103.02},
-            {21.33, 105.40}, {20.95, 107.08}, {19.81, 105.78}, {22.66, 106.25}, {22.82, 104.98}, {21.52, 107.97}};
+    private static final double[][] NORTH = {{21.03, 105.82}, {20.86, 106.68}, {21.59, 105.84}, {22.33, 103.84}, {20.25, 105.97}, {21.39, 103.02},
+            {21.33, 105.40}, {20.95, 107.08}, {19.81, 105.78}, {22.66, 106.25}, {22.82, 104.98}, {21.52, 107.97}},
+            SOUTH = {{10.78, 106.69}, {10.04, 105.77}, {10.35, 107.08}, {11.94, 108.44}, {12.25, 109.18}, {9.18, 105.15}, {10.93, 108.10}, {11.31, 106.10},
+                    {12.68, 108.04}, {10.22, 103.96}, {9.94, 106.34}, {11.54, 106.89}};
 
     public static void main(String[] a) throws Exception {
         RoadGraph graph = new RoadGraph(new File(a[0]));
@@ -15,6 +17,7 @@ public final class CoreCheck {
         for (LowEmission.Zone z : zones.zones) closed.add(new LowEmission.Closed(z, ""));
         Router rust = new Router(graph, true), java = new Router(graph, false);
         if (!rust.native_()) throw new IllegalStateException("The Rust library did not load");
+        double[][] TOWNS = a.length > 3 && a[3].equals("south") ? SOUTH : NORTH;
         Random rnd = new Random(11);
         int bad = 0, none = 0, trips = Integer.parseInt(a[2]);
         double[][] ms = new double[2][2];

@@ -10,8 +10,15 @@ android {
         applicationId = "com.hanoiselfnav.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 22
-        versionName = "0.19.0"
+        versionCode = 23
+        versionName = "0.20.0"
+    }
+
+    // Two editions of the same app, each with its own map data (src/<area>/assets), so both can be on one phone.
+    flavorDimensions += "area"
+    productFlavors {
+        create("north") { dimension = "area" }
+        create("south") { dimension = "area"; applicationIdSuffix = ".south" }
     }
 
     // Read in place from the APK, so they are not on the phone twice.

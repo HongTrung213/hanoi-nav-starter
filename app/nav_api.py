@@ -21,14 +21,12 @@ from pydantic import BaseModel, Field
 from psycopg.rows import dict_row
 from shapely.geometry import LineString
 
-from app import low_emission, roads, transit
+from app import low_emission, region, roads, transit
 from app.basemap import router as basemap_router
 from app.polyline6 import decode_polyline6
 
 VALHALLA_URL = os.getenv("VALHALLA_URL", "http://127.0.0.1:8002").rstrip("/")
-DATABASE_URL = os.getenv(
-    "DATABASE_URL", "postgresql://nav:navpass@127.0.0.1:5432/hanoi_nav"
-)
+DATABASE_URL = region.DATABASE_URL
 
 APP_VERSION = "0.16.0"
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -422,7 +420,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="TrGIS API",
     version=APP_VERSION,
-    description="Own-stack Hanoi navigation: OSM + Valhalla + PostGIS + Timbus.",
+    description="Own-stack navigation: OSM + Valhalla + PostGIS + Timbus.",
     lifespan=lifespan,
 )
 app.add_middleware(
@@ -533,8 +531,8 @@ def _build_navigation_route(req: RouteRequest) -> tuple[dict[str, Any], dict[str
             "lane_guidance_count": len(lanes),
             "event_count": len(events),
             "lane_guidance": "OSM turn:lanes per direction; source=rule where only the lane count is mapped",
-            "traffic_signs": "nav_hazard: OpenStreetMap plus seed/cameras_hanoi.txt",
-            "cameras": "nav_hazard: OpenStreetMap plus seed/cameras_hanoi.txt",
+            "traffic_signs": "nav_hazard: OpenStreetMap plus seed/cameras_*",
+            "cameras": "nav_hazard: OpenStreetMap plus seed/cameras_*",
         },
     }
     internal = {
@@ -550,7 +548,7 @@ def low_emission_rules() -> dict[str, Any]:
     return {k: v for k, v in low_emission.DATA.items() if k != "zones"}
 
 
-INDOOR = Path(__file__).resolve().parent.parent / "android" / "app" / "src" / "main" / "assets" / "indoor.json"
+INDOOR = region.ASSETS / "indoor.json"
 
 
 @app.get("/api/indoor.json", include_in_schema=False)

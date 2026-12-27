@@ -1,6 +1,6 @@
 """Build everything the phone needs to work with no server: map, search, roads and warnings.
 
-Reads PostGIS and data/work/*.opl (made here from the OSM extract). Writes data/pack/:
+Reads PostGIS and data/work/[south/]*.opl (made here from the OSM extract). Writes data/pack/ (data/pack-south/ for the south):
   hanoi.tiles  vector map, zoom 5-14, and ground heights    hanoi.nav  routing graph + lanes + limits + warnings
   places.db    place search (SQLite)                        pack.json  build id and counts
   dem.mbtiles  ground heights for the web map, not for the phone
@@ -38,9 +38,8 @@ from app import basemap, roads  # noqa: E402
 import mountain  # noqa: E402
 import pack_nav  # noqa: E402
 import pack_tiles  # noqa: E402
-from app.region import NAME, PBF  # noqa: E402
+from app.region import CAMERA_LIST, CAMERA_POINTS, CENTER, DOCKER_WORK, NAME, PACK, PBF, WORK  # noqa: E402
 
-WORK, PACK = ROOT / "data" / "work", ROOT / "data" / "pack"
 DB_URL = basemap.DATABASE_URL
 # Warning types. The numbers are stored in hanoi.nav and used by Hazard.java.
 SIGNAL, BUMP, RAIL, TOLL, HEIGHT, CAMERA, SPEED_CAMERA, SIGN_SPEED, SIGN = 1, 2, 3, 4, 5, 6, 7, 8, 9
@@ -61,11 +60,11 @@ def opl(name: str):
 def extract_opl() -> None:
     WORK.mkdir(parents=True, exist_ok=True)
     cmd = ("P=/data/osm/" + PBF + "; "
-           "osmium tags-filter -O -o /tmp/r.pbf $P r/type=restriction && osmium cat /tmp/r.pbf -f opl -O -o /data/work/restrictions.opl && "
+           "osmium tags-filter -O -o /tmp/r.pbf $P r/type=restriction && osmium cat /tmp/r.pbf -f opl -O -o " + DOCKER_WORK + "/restrictions.opl && "
            "osmium tags-filter -R -O -o /tmp/h.pbf $P n/highway=traffic_signals,speed_camera,stop n/traffic_calming "
            "n/railway=level_crossing n/traffic_sign n/man_made=surveillance n/barrier=toll_booth n/maxheight && "
-           "osmium cat /tmp/h.pbf -f opl -O -o /data/work/hazards.opl && "
-           "osmium tags-filter -O -o /tmp/f.pbf $P w/route=ferry && osmium cat /tmp/f.pbf -f opl -O -o /data/work/ferries.opl")
+           "osmium cat /tmp/h.pbf -f opl -O -o " + DOCKER_WORK + "/hazards.opl && "
+           "osmium tags-filter -O -o /tmp/f.pbf $P w/route=ferry && osmium cat /tmp/f.pbf -f opl -O -o " + DOCKER_WORK + "/ferries.opl")
     subprocess.run(["docker", "run", "--rm", "--entrypoint", "sh", "-v", f"{ROOT / 'data'}:/data",
                     "iboates/osmium:latest", "-c", cmd], check=True)
 
@@ -79,30 +78,51 @@ CAMERA_ALIAS = {"yecxanh": "Yersin", "tam chinh": "Tam Trinh", "vđ3": "Vành Đ
 def camera_road(name: str) -> str:
     if m := re.fullmatch(r"(?:ql|quốc lộ)\s*(\d+[a-z]?)", name.lower()):
         return f"ref:QL.{m[1].upper()}"
+    if re.fullmatch(r"ĐT\.\d+[A-Z]?", name):
+        return f"ref:{name}"
     return CAMERA_ALIAS.get(name.lower(), name)
 
 
 def camera_points(conn) -> list[tuple]:
     """Turn "street|street" pairs into points using our own road map."""
     pairs, level = [], "C"
-    for row in (ROOT / "seed" / "cameras_hanoi.txt").read_text(encoding="utf-8").splitlines():
+    city = (21.02, 105.84, (105.279, 20.594, 106.096, 21.392))
+    for row in CAMERA_LIST.read_text(encoding="utf-8").splitlines():
         if row.startswith("#") or not row.strip():
             continue
         if row.startswith("["):
             level = row[1]
             continue
+        if row.startswith("@"):  # @ name, latitude, longitude: the pairs below lie within about 30 km of it
+            _, lat, lon = row[1:].split(",")
+            lat, lon = float(lat), float(lon)
+            city = (lat, lon, (lon - 0.3, lat - 0.3, lon + 0.3, lat + 0.3))
+            continue
         for p in row.split(";"):
             a, b = p.strip().split("|")
-            pairs.append((level, a.strip(), b.strip()))
+            pairs.append((city, level, a.strip(), b.strip()))
+    out, missing = [], []
+    for city in dict.fromkeys(p[0] for p in pairs):
+        found, lost = _city_cameras(conn, city, [p[1:] for p in pairs if p[0] == city])
+        out += found
+        missing += lost
+    print(f"  cameras: {len(out)} of {len(pairs)} intersections placed; not found: {len(missing)}")
+    (WORK / "cameras_not_found.txt").write_text("\n".join(missing), encoding="utf-8")
+    return out
+
+
+def _city_cameras(conn, city: tuple, pairs: list[tuple]) -> tuple[list[tuple], list[str]]:
+    lat, lon, area = city
     names = sorted({n for _, a, b in pairs for n in (a, b)})
     roads_sql = ("SELECT q.n, r.geom FROM unnest(%s::text[], %s::text[]) q(n, m) JOIN road_segment r ON r.highway NOT IN ('footway','path','steps','construction','proposed') "
-                 "AND r.geom && ST_MakeEnvelope(105.279, 20.594, 106.096, 21.392, 4326) AND ")
+                 "AND r.geom && ST_MakeEnvelope(%s, %s, %s, %s, 4326) AND ")
     by_name = [(n, camera_road(n)) for n in names if not camera_road(n).startswith("ref:")]
     by_ref = [(n, camera_road(n)[4:]) for n in names if camera_road(n).startswith("ref:")]
+    conn.execute("DROP TABLE IF EXISTS cam_road")
     conn.execute("CREATE TEMP TABLE cam_road AS " + roads_sql + "r.name IS NOT NULL AND basemap.street_norm(r.name) = basemap.street_norm(q.m)",
-                 ([n for n, _ in by_name], [m for _, m in by_name]))
-    conn.execute("INSERT INTO cam_road " + roads_sql + "translate(upper(r.tags->>'ref'), '. ', '') = translate(q.m, '. ', '')",
-                 ([n for n, _ in by_ref], [m for _, m in by_ref]))
+                 ([n for n, _ in by_name], [m for _, m in by_name], *area))
+    conn.execute("INSERT INTO cam_road " + roads_sql + "translate(q.m, '. ', '') = ANY(string_to_array(translate(upper(r.tags->>'ref'), '. ', ''), ';'))",
+                 ([n for n, _ in by_ref], [m for _, m in by_ref], *area))
     conn.execute("CREATE INDEX ON cam_road(n)")
     out, missing = [], []
     for level, a, b in pairs:
@@ -110,18 +130,16 @@ def camera_points(conn) -> list[tuple]:
             row = conn.execute(
                 """WITH hit AS (SELECT ST_ClosestPoint(x.geom, y.geom) AS p FROM cam_road x JOIN cam_road y
                  ON x.n=%s AND y.n=%s AND ST_DWithin(x.geom, y.geom, %s)),
-               near AS (SELECT p FROM hit ORDER BY p <-> ST_SetSRID(ST_MakePoint(105.84,21.02),4326) LIMIT 1)
+               near AS (SELECT p FROM hit ORDER BY p <-> ST_SetSRID(ST_MakePoint(%s,%s),4326) LIMIT 1)
                SELECT ST_X(c), ST_Y(c) FROM (SELECT ST_Centroid(ST_Collect(hit.p)) c FROM hit, near
-                 WHERE ST_DWithin(hit.p, near.p, 0.0008)) t WHERE c IS NOT NULL""", (a, b, gap)).fetchone()
+                 WHERE ST_DWithin(hit.p, near.p, 0.0008)) t WHERE c IS NOT NULL""", (a, b, gap, lon, lat)).fetchone()
             if row:
                 break
         if row:
             out.append((row[1], row[0], CAMERA, {"A": 2, "B": 1, "C": 0}[level], f"{a} - {b}"))
         else:
             missing.append(f"{a} | {b}")
-    print(f"  cameras: {len(out)} of {len(pairs)} intersections placed; not found: {len(missing)}")
-    (WORK / "cameras_not_found.txt").write_text("\n".join(missing), encoding="utf-8")
-    return out
+    return out, missing
 
 
 def hazards(conn) -> list[tuple]:
@@ -153,7 +171,7 @@ def hazards(conn) -> list[tuple]:
             elif sign not in ("maxspeed", "maxheight", "Junction") and "conditional" not in sign:
                 out.append((lat, lon, SIGN, 0, SIGN_VI.get(text.lower(), "")))
     out = [h for h in out if h[2] != SIGN or h[4]]
-    with open(ROOT / "seed" / "cameras_gps.csv", encoding="utf-8", newline="") as f:
+    with open(CAMERA_POINTS, encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f):
             out.append((float(r["lat"]), float(r["lon"]), SPEED_CAMERA if r["kind"] == "speed" else CAMERA, int(r["value"]), r["note"]))
     return out + camera_points(conn)
@@ -358,7 +376,7 @@ def build_graph(conn, hz: list[tuple], target: Path) -> dict:
     hz += hills
 
     # Leave out points that lie within 70 cm of the line between their neighbours. Lengths stay as measured above.
-    keep, fixed, px, py = np.ones(len(LON), bool), is_node[inv], LON * 0.1040, LAT * 0.110946
+    keep, fixed, px, py = np.ones(len(LON), bool), is_node[inv], LON * 0.11132 * math.cos(math.radians(CENTER[0])), LAT * 0.110946
     for _ in range(4):
         i = np.flatnonzero(keep)
         p, q, r = i[:-2], i[1:-1], i[2:]
@@ -470,7 +488,7 @@ def main() -> int:
     t0 = time.time()
     if "--keep-opl" not in sys.argv:
         extract_opl()
-    tmp = PACK.with_name("pack.new")
+    tmp = PACK.with_name(PACK.name + ".new")
     if tmp.exists():
         shutil.rmtree(tmp)
     tmp.mkdir(parents=True)

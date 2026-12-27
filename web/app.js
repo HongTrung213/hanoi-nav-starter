@@ -1,7 +1,6 @@
 import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.7.0/dist/maplibre-gl.mjs';
 
 const $ = (id) => document.getElementById(id);
-const BOUNDS = [[101.5, 19.2], [108.9, 23.9]];
 const KIND = { place: 'Khu vực', poi: 'Địa điểm', address: 'Địa chỉ', street: 'Đường', bus_stop: 'Trạm xe buýt' };
 
 let inside = null, plans = null, floor = 0;  // floor plans, see lookInside
@@ -15,13 +14,14 @@ const dark = () => localStorage.dark === '1';
 function styleUrl() { return `/style.json?platform=web&theme=${dark() ? 'dark' : 'light'}`; }
 
 const map = new maplibregl.Map({
-  container: 'map', style: styleUrl(), maxBounds: BOUNDS, maxPitch: 75, minZoom: 5,
+  container: 'map', style: styleUrl(), maxPitch: 75, minZoom: 5,
   hash: true, attributionControl: { compact: false },
 });
 map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
 
 // Runs again after a switch between the light and the dark map, which removes everything drawn on top.
 map.on('style.load', () => {
+  map.setMaxBounds(map.getStyle().metadata.bounds);
   map.setSky({ ...(dark() ? { 'sky-color': '#0f1520', 'horizon-color': '#263041', 'fog-color': '#1b212b' } : { 'sky-color': '#8fc3ea', 'horizon-color': '#e6f0f7', 'fog-color': '#eef1f2' }),
     'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.75 });
   map.addSource('route', { type: 'geojson', data: line([]) });

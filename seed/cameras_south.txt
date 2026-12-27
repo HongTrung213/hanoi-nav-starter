@@ -1,0 +1,44 @@
+# Ngã tư có camera phạt nguội ở miền Nam. Mỗi cặp: đường|đường. "@tên, vĩ độ, kinh độ" là thành phố của các cặp bên dưới.
+# [A] Danh sách của Phòng CSGT TP HCM (31 camera AI, báo Tuổi Trẻ và Người Lao Động 25/11/2025): app báo "có camera".
+# [B] Chưa có danh sách chính thức: nơi từng ghi nhận vi phạm trên kiemtraphatnguoi.com (xem 28/12/2026) và báo, trang địa phương: app báo "có thể có camera".
+# Chỗ chỉ ghi số km thì không đặt được lên bản đồ nên không có ở đây. Camera có tọa độ nằm trong cameras_gps_south.csv.
+[A]
+@TP Hồ Chí Minh, 10.7769, 106.7009
+Nguyễn Thị Định|Đường A; Võ Nguyên Giáp|Đỗ Xuân Hợp; Nguyễn Hữu Cảnh|Hẻm 91 Nguyễn Hữu Cảnh; Xô Viết Nghệ Tĩnh|Nguyễn Văn Lạc; Xô Viết Nghệ Tĩnh|Phan Văn Hân
+Nguyễn Thị Minh Khai|Pasteur; Nguyễn Thị Minh Khai|Hai Bà Trưng; Nguyễn Thị Minh Khai|Mạc Đĩnh Chi; Nguyễn Thị Minh Khai|Đinh Tiên Hoàng; Nguyễn Thị Minh Khai|Nguyễn Bỉnh Khiêm
+Võ Thị Sáu|Hai Bà Trưng; Võ Thị Sáu|Pasteur; Võ Thị Sáu|Trương Định; Võ Thị Sáu|Bà Huyện Thanh Quan; Võ Thị Sáu|Nguyễn Thông
+Điện Biên Phủ|Đinh Tiên Hoàng; Điện Biên Phủ|Nguyễn Thông; Điện Biên Phủ|Bà Huyện Thanh Quan; Điện Biên Phủ|Trương Định; Điện Biên Phủ|Trần Quốc Thảo; Điện Biên Phủ|Lê Quý Đôn; Điện Biên Phủ|Pasteur; Điện Biên Phủ|Phạm Ngọc Thạch; Điện Biên Phủ|Hai Bà Trưng
+Đặng Thúc Vịnh|Tô Ký; Đặng Thúc Vịnh|Trịnh Thị Miếng; Đặng Thúc Vịnh|Nguyễn Thị Ngâu; Đặng Thúc Vịnh|Lê Văn Khương
+[B]
+Nguyễn Văn Linh|Nguyễn Lương Bằng
+@Phú Mỹ, 10.59, 107.05
+QL51|Nguyễn Huệ; QL51|Nguyễn Hữu Cảnh; QL51|Hội Bài - Châu Pha; QL51|Mỹ Xuân - Ngãi Giao; QL51|Nguyễn Văn Linh; QL51|Trần Hưng Đạo; QL51|Hoàng Sa
+@Vũng Tàu, 10.40, 107.13
+QL51|Trường Sa
+@Biên Hòa, 10.95, 106.85
+QL1|QL51; Nguyễn Ái Quốc|Đồng Khởi
+@Đồng Xoài, 11.535, 106.89
+QL14|Hùng Vương; QL14|ĐT.741; ĐT.741|Nguyễn Tất Thành; QL14|Nguyễn Chánh
+@Chơn Thành, 11.43, 106.61
+QL14|QL13
+@Bình Long, 11.65, 106.60
+QL13|Phan Bội Châu
+@Tân An, 10.535, 106.405
+Nguyễn Thông|Trần Văn Nam; Nguyễn Thông|Nguyễn Minh Trường; Châu Thị Kim|Huỳnh Hữu Thống; Châu Thị Kim|Nguyễn Văn Rành; Nguyễn Đình Chiểu|Huỳnh Hữu Thống
+@Tây Ninh, 11.31, 106.10
+ĐT.784|Bời Lời; ĐT.784|Trần Phú; Cách Mạng Tháng Tám|Lê Lợi; Trưng Nữ Vương|Trương Quyền
+@Mỹ Tho, 10.36, 106.36
+Lý Thường Kiệt|Đoàn Thị Nghiệp; Lý Thường Kiệt|Nam Kỳ Khởi Nghĩa; Lê Thị Hồng Gấm|Trần Hưng Đạo; Nguyễn Huỳnh Đức|Học Lạc; Rạch Gầm|Nam Kỳ Khởi Nghĩa; Trần Thị Thơm|QL50; Lê Văn Phẩm|QL60; Ấp Bắc|QL60; Ấp Bắc|Đống Đa
+QL50|Trần Nguyên Hãn; QL50|ĐT.879; QL1|Phạm Hùng; Đinh Bộ Lĩnh|Thái Sanh Hạnh; Đinh Bộ Lĩnh|QL50; Đinh Bộ Lĩnh|Trịnh Hoài Đức; Đinh Bộ Lĩnh|Nguyễn Huỳnh Đức
+@Bến Tre, 10.24, 106.375
+Nguyễn Huệ|Nguyễn Đình Chiểu; Đồng Khởi|Hai Bà Trưng
+@Long Xuyên, 10.386, 105.435
+Trần Hưng Đạo|Lê Hồng Phong; Trần Hưng Đạo|Lý Thái Tổ
+@Cần Thơ, 10.035, 105.775
+Cách Mạng Tháng Tám|Nguyễn Văn Cừ; Nguyễn Trãi|Cầu Ninh Kiều; Nguyễn Văn Cừ|Võ Văn Kiệt; Nguyễn Văn Cừ|Mậu Thân; Mậu Thân|30 Tháng 4; Nguyễn Văn Cừ|Nguyễn Văn Linh; 3 Tháng 2|Nguyễn Văn Linh; 30 Tháng 4|Nguyễn Văn Linh; Võ Nguyên Giáp|Quang Trung
+@Hòa Bình (Bạc Liêu), 9.29, 105.63
+QL1|Lê Thị Riêng
+@Cà Mau, 9.177, 105.15
+Hùng Vương|An Dương Vương; Hùng Vương|Phan Ngọc Hiển; Nguyễn Tất Thành|Nguyễn Công Trứ
+@Buôn Ma Thuột, 12.68, 108.04
+Lê Duẩn|Nguyễn Công Trứ; Nguyễn Tất Thành|Lý Tự Trọng; Phan Bội Châu|Phan Chu Trinh

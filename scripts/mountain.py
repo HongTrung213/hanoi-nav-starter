@@ -12,9 +12,8 @@ from pathlib import Path
 
 import numpy as np
 
-from app.region import BBOX
+from app.region import BBOX, DEM
 
-DEM = Path(__file__).resolve().parents[1] / "data" / "dem" / "north.npy"
 CURVE, STEEP = 10, 11  # kind numbers, as in Hazard.java
 STEP = 10.0  # metres between samples
 SHARP_DEG, SHARP_M = 75, 60  # a bend that turns this far within this distance, radius about 45 m or less

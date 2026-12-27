@@ -1,6 +1,6 @@
 """Drive the installed Android app on an emulator with the network off, the way a rider would.
 
-Usage: python scripts/android_smoke.py path/to/app.apk out_dir     (needs adb and one running device)
+Usage: python scripts/android_smoke.py path/to/app.apk out_dir [north|south]     (needs adb and one running device)
 """
 from __future__ import annotations
 
@@ -12,7 +12,17 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 APK, OUT = sys.argv[1], Path(sys.argv[2])
-APP = "com.hanoiselfnav.app"
+SOUTH = sys.argv[3:] == ["south"]
+APP = "com.hanoiselfnav.app" + (".south" if SOUTH else "")
+MAIN = f"{APP}/com.hanoiselfnav.app.MainActivity"
+# Where the rider starts, a building with a floor plan, another start for a bus trip, a far town, a ride past cameras, a wrong turn,
+# and a straight street to ride along: its first point and one step of about 12 metres.
+if SOUTH:
+    HOME, MALL, OTHER, FAR, NEAR = (10.7769, 106.7009), ("vincom nam long", "Vincom+ Nam Long"), ("landmark 81", "Landmark 81"), ("da lat", "Đà Lạt"), ("cho ba chieu", "Chợ Bà Chiểu")
+    WRONG, STREET, STEP = (10.7735, 106.7040), (10.7852, 106.7030), (-0.0000833, -0.0000780)
+else:
+    HOME, MALL, OTHER, FAR, NEAR = (21.0287, 105.8522), ("aeon mall long bien", "AEON Mall Long Biên"), ("royal city", "Royal City"), ("sa pa", "Sa Pa"), ("xuan thuy", "Xuân Thủy")
+    WRONG, STREET, STEP = (21.0245, 105.8570), (21.0282, 105.8500), (0.0, -0.00012)
 OUT.mkdir(parents=True, exist_ok=True)
 
 
@@ -118,20 +128,23 @@ def stop_driving() -> None:
 def fix(lat: float, lon: float, knots: float = 0) -> None:
     adb("emu", "geo", "fix", str(lon), str(lat), "10", "9", str(knots))
 
+def ride(step: int, knots: float = 0) -> None:
+    fix(STREET[0] + step * STEP[0], STREET[1] + step * STEP[1], knots)
+
 
 adb("uninstall", APP, check=False)  # no saved home from the run before
 adb("install", "-g", APK)
 adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
-fix(21.0287, 105.8522)
+fix(*HOME)
 adb("logcat", "-c")
-adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
+adb("shell", "am", "start", "-W", "-n", MAIN)
 wait_log("map ready", 120)
 tap(text="Để sau")  # the one-time question about recording in the background
 time.sleep(2)
 for n in range(6):  # it must open every time, not only the first
     adb("shell", "am", "force-stop", APP)
     start = len(log())
-    adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
+    adb("shell", "am", "start", "-W", "-n", MAIN)
     if n < 3:  # what a rider sees before the map data is open; there is no loading page
         for k in range(3):
             shot(f"0_start_{n}_{k}")
@@ -148,7 +161,7 @@ print(wait_log(r"route search in \w+", 5))
 assert "route search in Rust" in log()
 for attempt in range(5):
     for _ in range(8):
-        fix(21.0287, 105.8522)
+        fix(*HOME)
         time.sleep(1)
     if "first position" in log():
         break
@@ -167,10 +180,11 @@ shot("1b_layers")
 for name, layer in (("Giới hạn tốc độ", "limits"), ("Xe buýt, metro", "transit"), ("Bãi đỗ xe", "parking")):
     tap(text=name)
     wait_log(f"layer {layer} on", 10)
-for state in ("off", "on"):
-    start = len(log())
-    tap(text="Vùng phát thải thấp")
-    wait_log(f"layer zones {state}", 10, start)
+if not SOUTH:  # the south has no low-emission zone yet
+    for state in ("off", "on"):
+        start = len(log())
+        tap(text="Vùng phát thải thấp")
+        wait_log(f"layer zones {state}", 10, start)
 adb("shell", "input", "keyevent", "BACK")
 time.sleep(6)
 shot("1c_layers_on")
@@ -190,17 +204,20 @@ time.sleep(2)
 
 x0, y0, x1, y1 = map(int, re.findall(r"\d+", find(text="Xăng").get("bounds")))
 y = str((y0 + y1) // 2)
-for _ in range(14):
-    adb("shell", "input", "swipe", "600", y, "60", y, "200")
-tap(text="Vùng phát thải thấp")
-time.sleep(5)
-shot("1e_zones")
-tap(text="Đổi loại xe")
-tap(text="Xe máy xăng chạy ứng dụng")
-wait_log("vehicle moto_app", 10)
-find(text="Vùng phát thải thấp Hà Nội")
-tap(text="Đóng")
-shot("1f_zones_map")
+if not SOUTH:
+    for _ in range(14):
+        adb("shell", "input", "swipe", "600", y, "60", y, "200")
+    tap(text="Vùng phát thải thấp")
+    time.sleep(5)
+    shot("1e_zones")
+    tap(text="Đổi loại xe")
+    tap(text="Xe máy xăng chạy ứng dụng")
+    wait_log("vehicle moto_app", 10)
+    find(text="Vùng phát thải thấp Hà Nội")
+    tap(text="Đóng")
+    shot("1f_zones_map")
+else:
+    assert not any("phát thải" in n.get("text", "") for n in nodes())
 first_button()
 
 tap(text="Xăng")
@@ -211,11 +228,11 @@ time.sleep(1)
 
 # Floor plans: the picker appears near a mall and goes away again.
 tap(rid="searchText")
-write("aeon mall long bien")
+write(MALL[0])
 time.sleep(5)
 start = len(log())
-tap(text="AEON Mall Long Biên")
-wait_log("inside AEON Mall Long Biên", 30, start)
+tap(text=MALL[1])
+wait_log("inside " + re.escape(MALL[1]), 30, start)
 time.sleep(8)
 shot("2d_indoor")
 tap(text="2")
@@ -265,10 +282,10 @@ shot("2i_bus_back")
 tap(rid="tripFrom")
 time.sleep(2)
 shot("2j_pick_start")
-write("royal city")
+write(OTHER[0])
 time.sleep(5)
 start = len(log())
-tap(text="Royal City")
+tap(text=OTHER[1])
 wait_log(BUSES, 40, start)
 time.sleep(5)
 shot("2k_bus_change")
@@ -279,24 +296,24 @@ adb("shell", "input", "keyevent", "BACK")
 time.sleep(2)
 
 tap(rid="searchText")
-write("sa pa")
+write(FAR[0])
 time.sleep(5)
 shot("2b_search_far")
-tap(text="Sa Pa")
+tap(text=FAR[1])
 time.sleep(4)
 start = len(log())
 tap(text="Chỉ đường")
-print("Hanoi to Sa Pa:", wait_log(r"route \d{6} m in \d+ ms", 120, start))
+print(f"to {FAR[1]}:", wait_log(r"route \d{6} m in \d+ ms", 120, start))
 time.sleep(12)
 shot("2c_route_far")
 for _ in range(3):  # route, place, search text
     adb("shell", "input", "keyevent", "BACK")
     time.sleep(1)
 tap(rid="searchText")
-write("xuan thuy")
+write(NEAR[0])
 time.sleep(4)
 shot("3_search")
-tap(text="Xuân Thủy")
+tap(text=NEAR[1])
 time.sleep(3)
 shot("4_place")
 tap(text="Gọi xe")
@@ -315,6 +332,7 @@ shot("6_drive")
 for i in range(4):
     time.sleep(8)
     shot(f"7_drive_{i}")
+wait_log("say .*camera", 90)
 said = [x[4:] for x in log().splitlines() if x.startswith("say ")]
 print("\n".join(said))
 assert any("camera" in s for s in said), "no camera warning was spoken"
@@ -329,7 +347,7 @@ tap(text="Bắt đầu")
 time.sleep(4)
 start = len(log())
 for _ in range(8):  # a wrong turn: the app must find a new way by itself
-    fix(21.0245, 105.8570, 15)
+    fix(*WRONG, 15)
     time.sleep(1.2)
 shot("8_reroute")
 print("reroute:", wait_log(r"rerouted \d+ m", 20, start))
@@ -340,13 +358,13 @@ adb("shell", "input", "keyevent", "BACK")
 time.sleep(2)
 shot("8b_home")
 for _ in range(4):
-    fix(21.0282, 105.8500)
+    ride(0)
     time.sleep(1)
 tap(text="Lái xe")
 wait_log("drive service on", 20)
 start = len(log())
-for i in range(12):  # west along Tràng Thi, too fast
-    fix(21.0282, 105.8500 - i * 0.00012, 45)
+for i in range(12):  # too fast
+    ride(i, 45)
     time.sleep(1.1)
 shot("9_free")
 print("too fast:", [x[4:] for x in log()[start:].splitlines() if x.startswith("say ")])
@@ -356,10 +374,10 @@ if away:
     adb("shell", "input", "keyevent", "HOME")
     time.sleep(2)
 for i in range(12, 28):
-    fix(21.0282, 105.8500 - i * 0.00012, 15)
+    ride(i, 15)
     time.sleep(1.1)
 if away:
-    adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
+    adb("shell", "am", "start", "-W", "-n", MAIN)
     time.sleep(3)
 start = len(log())
 stop_driving()
@@ -378,16 +396,16 @@ tap(text="Đóng")
 SWITCH = "Tự ghi đường đi khi chạy ngầm"
 
 
-def ride_west() -> None:
+def ride_street() -> None:
     for k in range(36):
-        fix(21.0282, 105.8500 - k * 0.00012, 15)
+        ride(k, 15)
         time.sleep(1.1)
 
 
 def switch_off() -> str:
     """Opens the app, looks at the trip in the history and turns the recording off, which ends the trip."""
     begin = len(log())
-    adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
+    adb("shell", "am", "start", "-W", "-n", MAIN)
     time.sleep(8)
     tap(text="Lịch sử")
     find(text="đang ghi")
@@ -411,7 +429,7 @@ if away:  # Recording by itself: turned on once, then with the app never opened.
     adb("install", "-r", APK)  # closes the app, then Android starts only the service, the same way as after a restart of the phone
     has_sensor = "sensor true" in wait_log("track service on.*", 60, start)
     wait_log("auto awake: start", 10, start)
-    ride_west()
+    ride_street()
     assert "map ready" not in log()[start:], "the screen was open: this proves nothing"
     print("app closed:", switch_off())
     # Without "allow all the time": GPS must still work after a rest, when only the alarm has run.
@@ -419,7 +437,7 @@ if away:  # Recording by itself: turned on once, then with the app never opened.
         adb("shell", "pm", "revoke", APP, "android.permission.ACCESS_BACKGROUND_LOCATION")
         time.sleep(3)
         start = len(log())
-        adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
+        adb("shell", "am", "start", "-W", "-n", MAIN)
         wait_log("map ready", 60, start)
         time.sleep(6)
         tap(text="Lịch sử")
@@ -430,7 +448,7 @@ if away:  # Recording by itself: turned on once, then with the app never opened.
         adb("shell", "input", "keyevent", "HOME")
         print("standing still:", wait_log(r"auto trip 0 m dropped", 420, start))
         print("after a rest:", wait_log("auto awake: look", 660, start))  # Android may run a 5-minute alarm 75% late
-        ride_west()
+        ride_street()
         print("only while in use:", switch_off())
 crash = adb("logcat", "-d", "-b", "crash")
 keep_logs()

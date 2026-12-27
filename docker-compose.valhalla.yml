@@ -5,5 +5,5 @@ services:
     ports:
       - "8002:8002"
     volumes:
-      - ./data/valhalla:/custom_files:ro
+      - ${VALHALLA_DIR:-./data/valhalla}:/custom_files:ro
     restart: unless-stopped

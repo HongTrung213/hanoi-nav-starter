@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What differs between the editions. Same area as app/region.py. -->
+<resources>
+    <string name="app_name">TrGIS</string>
+    <string name="search_hint">Tìm đường, địa điểm miền Bắc</string>
+    <string name="covers">Bản đồ có 25 tỉnh thành miền Bắc.</string>
+    <string name="center" translatable="false">21.0287,105.8522</string>
+    <string name="area" translatable="false">19.70,102.0,23.45,108.4</string>
+    <bool name="has_zones">true</bool>
+    <color name="icon_back">#1BA94C</color>
+</resources>

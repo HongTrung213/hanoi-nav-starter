@@ -1,5 +1,5 @@
-"""Download ground heights for northern Vietnam: GEDTM30 v1.2, a 30 m terrain model trained on satellite lidar
-(ICESat-2 and GEDI). CC BY 4.0, OpenGeoHub. Writes data/dem/north.npy: decimetres, int16, 1/3600 degree per cell.
+"""Download ground heights for the area in app/region.py: GEDTM30 v1.2, a 30 m terrain model trained on satellite lidar
+(ICESat-2 and GEDI). CC BY 4.0, OpenGeoHub. Writes data/dem/<area>.npy: decimetres, int16, 1/3600 degree per cell.
 """
 from __future__ import annotations
 
@@ -12,10 +12,9 @@ import rasterio
 from rasterio.windows import Window
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from app.region import BBOX  # noqa: E402
+from app.region import BBOX, DEM as OUT  # noqa: E402
 
 URL = "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif"
-OUT = Path(__file__).resolve().parents[1] / "data" / "dem" / "north.npy"
 STEP = 1 / 3600
 
 

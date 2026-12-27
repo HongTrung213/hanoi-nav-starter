@@ -78,7 +78,8 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private static final String[] MODE_NAMES = {"Xe máy", "Ô tô", "Xe buýt, metro", "Đi bộ", "Xe đạp"};
     private static final int[] MODE_ICONS = {R.drawable.ic_moto, R.drawable.ic_car, R.drawable.ic_bus, R.drawable.ic_walk, R.drawable.ic_bike};
     private static final double INDOOR_ZOOM = 16.2, ALL_MODES_WITHIN = 40_000;
-    private static final LatLng CENTER = new LatLng(21.0287, 105.8522);
+    private LatLng center;          // where the map opens, from res/values/area.xml of this edition
+    private double[] area;          // south, west, north, east
     private static final int DEMO_STEP_MS = 400;
 
     private enum Screen { BROWSE, PLACE, ROUTE, DRIVE, TRACK }
@@ -154,6 +155,9 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         MapLibre.getInstance(this);
         Tiles.attach(this);
         setContentView(R.layout.activity_main);
+        double[] c = numbers(R.string.center);
+        center = new LatLng(c[0], c[1]);
+        area = numbers(R.string.area);
         mapView = findViewById(R.id.mapView);
         mapView.onCreate(state);
         searchText = findViewById(R.id.searchText);
@@ -214,7 +218,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         });
         mapView.getMapAsync(m -> {
             map = m;
-            map.setCameraPosition(new CameraPosition.Builder().target(CENTER).zoom(15.4).tilt(50).bearing(-15).build());
+            map.setCameraPosition(new CameraPosition.Builder().target(center).zoom(15.4).tilt(50).bearing(-15).build());
             map.setMinZoomPreference(5);
             map.setMaxZoomPreference(19);
             map.getUiSettings().setLogoEnabled(false);
@@ -322,7 +326,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         chip(categories, "🏠 Nhà", v -> goTo("home", "nhà"));
         chip(categories, "💼 Cơ quan", v -> goTo("work", "cơ quan"));
         for (String[] c : Places.CATEGORIES) chip(categories, c[0], v -> showCategory(c));
-        chip(categories, "♻️ Vùng phát thải thấp", v -> showZones());
+        if (getResources().getBoolean(R.bool.has_zones)) chip(categories, "♻️ Vùng phát thải thấp", v -> showZones());
         findViewById(R.id.vehicle).setOnClickListener(v -> chooseVehicle(() -> {
             tripKey = "";
             planRoute();
@@ -559,7 +563,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
 
     private double[] near() {
         if (here != null) return new double[]{here.getLatitude(), here.getLongitude()};
-        LatLng c = map == null || map.getCameraPosition().target == null ? CENTER : map.getCameraPosition().target;
+        LatLng c = map == null || map.getCameraPosition().target == null ? center : map.getCameraPosition().target;
         return new double[]{c.getLatitude(), c.getLongitude()};
     }
 
@@ -631,7 +635,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     // ---- Choosing the two ends of a trip, and kept places ------------------------
 
     private Places.Place myPlace() {
-        double[] at = here != null ? near() : new double[]{CENTER.getLatitude(), CENTER.getLongitude()};
+        double[] at = here != null ? near() : new double[]{center.getLatitude(), center.getLongitude()};
         Places.Place p = new Places.Place();
         p.kind = "here";
         p.name = here != null ? "Vị trí của tôi" : "Hồ Gươm (chưa có GPS)";
@@ -659,7 +663,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
 
     private void endPick() {
         pick = Pick.NONE;
-        searchText.setHint("Tìm đường, địa điểm miền Bắc");
+        searchText.setHint(R.string.search_hint);
     }
 
     private void goTo(String key, String name) {
@@ -871,7 +875,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private void planRoute(Runnable then) {
         if (place == null || router == null) return;
         int ticket = ++routeTicket;
-        double[] from = start != null ? new double[]{start.lat, start.lon} : here != null ? near() : new double[]{CENTER.getLatitude(), CENTER.getLongitude()};
+        double[] from = start != null ? new double[]{start.lat, start.lon} : here != null ? near() : new double[]{center.getLatitude(), center.getLongitude()};
         double lat = place.lat, lon = place.lon;
         // Going back to a way of travelling already worked out must not search again.
         String key = String.format(Locale.ROOT, "%.3f %.3f %.5f %.5f", from[0], from[1], lat, lon);
@@ -1157,7 +1161,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         findViewById(R.id.startDemo).setEnabled(r != null);
         if (r == null) {
             main.setText("Không tìm được đường");
-            sub.setText("Thử chọn phương tiện khác hoặc một điểm gần đường hơn. Bản đồ có 25 tỉnh thành miền Bắc.");
+            sub.setText("Thử chọn phương tiện khác hoặc một điểm gần đường hơn. " + getString(R.string.covers));
             return;
         }
         int cameras = 0, lights = 0, signs = 0;
@@ -1494,7 +1498,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private void report() {
         if (pack == null) return;
         boolean driving = screen == Screen.DRIVE && here != null && !demo;
-        LatLng c = map == null || map.getCameraPosition().target == null ? CENTER : map.getCameraPosition().target;
+        LatLng c = map == null || map.getCameraPosition().target == null ? center : map.getCameraPosition().target;
         double lat = driving ? here.getLatitude() : c.getLatitude(), lon = driving ? here.getLongitude() : c.getLongitude();
         String[] names = new String[Reports.TYPES.length];
         for (int i = 0; i < names.length; i++) names[i] = (String) Reports.TYPES[i][0];
@@ -1607,8 +1611,8 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         }
         layers.me(l.getLatitude(), l.getLongitude(), l.hasBearing() ? l.getBearing() : 0);
         if (!centred || follow) {
-            // Outside northern Vietnam the camera stays on Hanoi.
-            boolean inside = l.getLatitude() > 19.7 && l.getLatitude() < 23.45 && l.getLongitude() > 102 && l.getLongitude() < 108.4;
+            // Outside the area of this edition the camera stays where it is.
+            boolean inside = l.getLatitude() > area[0] && l.getLatitude() < area[2] && l.getLongitude() > area[1] && l.getLongitude() < area[3];
             if (inside && screen == Screen.BROWSE) map.easeCamera(CameraUpdateFactory.newLatLng(new LatLng(l.getLatitude(), l.getLongitude())), 600);
             centred = true;
         }
@@ -1622,6 +1626,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
 
     // ---- Small helpers -----------------------------------------------------------
 
+    private double[] numbers(int id) { return Arrays.stream(getString(id).split(",")).mapToDouble(Double::parseDouble).toArray(); }
     private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
     private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_LONG).show(); }
 
