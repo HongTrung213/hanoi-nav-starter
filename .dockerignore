@@ -2,6 +2,9 @@
 !app
 !web
 !seed/low_emission_hanoi.json
-!android/app/src/main/assets/transit.txt
-!android/app/src/main/assets/indoor.json
+!seed/low_emission_south.json
+!android/app/src/north/assets/transit.txt
+!android/app/src/south/assets/transit.txt
+!android/app/src/north/assets/indoor.json
+!android/app/src/south/assets/indoor.json
 **/__pycache__

@@ -136,6 +136,22 @@ adb("uninstall", APP, check=False)  # no saved home from the run before
 adb("install", "-g", APK)
 adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
 fix(*HOME)
+# Buses do not run at night, so at night in Vietnam the phone's clock is moved on to the next 9:00.
+now = int(time.time())
+if not 6 <= time.gmtime(now + 7 * 3600).tm_hour <= 19:
+    adb("root")
+    time.sleep(3)
+    adb("wait-for-device")
+    adb("shell", "settings", "put", "global", "auto_time", "0")
+    morning = time.gmtime(now + (2 * 3600 - now) % 86400)
+    adb("shell", "date", "-u", time.strftime("%m%d%H%M%Y.%S", morning))
+    adb("unroot")
+    time.sleep(3)
+    adb("wait-for-device")
+    hour = adb("shell", "date", "-u", "+%H").strip()
+    print("phone clock moved to", hour, "UTC")
+    if hour != "02":
+        raise SystemExit("the phone's clock did not move")
 adb("logcat", "-c")
 adb("shell", "am", "start", "-W", "-n", MAIN)
 wait_log("map ready", 120)
@@ -256,7 +272,7 @@ time.sleep(4)
 shot("2f_modes")
 
 
-BUSES = r"bus [1-4] trips" if 6 <= (time.gmtime().tm_hour + 7) % 24 <= 20 else r"bus \d trips"  # few lines run at night
+BUSES = r"bus [1-4] trips"
 
 
 def tap_mode(n: int) -> None:
@@ -267,7 +283,7 @@ def tap_mode(n: int) -> None:
 
 
 tap_mode(2)
-find(text="không đổi xe") if "bus 0" not in log()[start:] else None
+find(text="không đổi xe")
 time.sleep(6)
 shot("2g_bus")
 tap(text="Chi tiết")
