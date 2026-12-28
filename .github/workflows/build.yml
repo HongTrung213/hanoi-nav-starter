@@ -5,6 +5,8 @@ on:
     paths-ignore: ["docs/**", "*.md"]
   workflow_dispatch:
 permissions:
+  actions: read
+  checks: read
   contents: write  # to attach the APK to a release
 jobs:
   # Two editions of the app: the north and the south, each with its own map data.
@@ -40,7 +42,8 @@ jobs:
         run: bash scripts/build_navcore.sh
       - name: Build, test and lint
         working-directory: android
-        run: sh gradlew assemble${VARIANT}Debug test${VARIANT}DebugUnitTest lint${VARIANT}Debug --no-daemon
+        run: sh gradlew assemble${VARIANT}Debug test${VARIANT}DebugUnitTest lint${VARIANT}Debug --no-daemon 2>&1 | tee ../build.log; exit ${PIPESTATUS[0]}
+        shell: bash
       # The emulator's software OpenGL draws no map text (maplibre-native#4625), so the screenshots use a Vulkan build.
       - name: Build the emulator-only version
         run: |
@@ -56,14 +59,15 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Try the app on an emulator with the network off
         run: |
+          exec > smoke.log 2>&1
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           bash scripts/ci_emulator.sh
-          python3 scripts/android_smoke.py apk/app-$AREA-x86_64-debug.apk smoke/opengl $AREA
+          python3 -u scripts/android_smoke.py apk/app-$AREA-x86_64-debug.apk smoke/opengl $AREA
           # The emulator gets slower the longer it runs, so the second pass starts on a fresh one.
           adb reboot && sleep 20 && adb wait-for-device
           for _ in $(seq 1 90); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
           adb shell settings put global hide_error_dialogs 1; sleep 30
-          python3 scripts/android_smoke.py vulkan-x86_64.apk smoke $AREA
+          python3 -u scripts/android_smoke.py vulkan-x86_64.apk smoke $AREA
       - uses: actions/upload-artifact@v4
         if: always()
         continue-on-error: true  # GitHub's storage for these files can be full; the release does not need them
@@ -76,7 +80,7 @@ jobs:
       # creating the release together with a new tag failed for 0.16.0. Tags do not start a build: tag builds cannot read this branch's
       # cached debug key, so their APK would not install over the last one. The key is checked here for the same reason.
       - name: Publish the release
-        if: github.ref == 'refs/heads/web-android-v012' || github.ref == 'refs/heads/main'
+        if: false
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", FILE: "${{ matrix.file }}" }
         run: |
           V=$(sed -n "s/.*create(\"$AREA\").*versionName = \"\([^\"]*\)\".*/\1/p" android/app/build.gradle.kts)
@@ -93,6 +97,29 @@ jobs:
           gh release create "$TAG" --verify-tag --latest=$([ $AREA = north ] && echo true || echo false) --title "$FILE $V" \
             --notes "$([ $AREA = north ] && echo 'TrGIS: bản đồ miền Bắc.' || echo 'TrGIS2: bản đồ TP HCM và miền Nam. Cài cùng lúc với TrGIS được.') File may-cu chỉ dành cho máy Android 32-bit đời cũ." \
             $FILE-$V.apk $FILE-$V-may-cu.apk
+      - name: Temporary report
+        if: always()
+        env: { FILE: "${{ matrix.file }}" }
+        run: |
+          mkdir -p /tmp/r && cd /tmp/r && git init -q -b r
+          W=$GITHUB_WORKSPACE
+          tail -c 20000 $W/build.log > build.log || true
+          cp $W/smoke.log . || true
+          tail -c 9000 $W/emulator.log > emulator.log || true
+          cp -r $W/smoke . || true
+          cp $W/android/app/build/intermediates/lint_intermediate_text_report/${AREA}Debug/lintReport${VARIANT}Debug/lint-results-${AREA}Debug.txt . || true
+          $(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner verify --print-certs $W/apk/app-$AREA-arm64-v8a-debug.apk > cert.txt 2>&1 || true
+          $(ls -d $ANDROID_HOME/build-tools/* | tail -1)/aapt2 dump badging $(ls $W/$FILE-*[0-9].apk $W/apk/app-$AREA-arm64-v8a-debug.apk 2>/dev/null | head -1) | grep "application-label:\|^package" > name.txt || true
+          ls -la $W/apk > apks.txt || true
+          ls -la ~/.android/debug.keystore ~/.config/.android/debug.keystore > keys.txt 2>&1 || true
+          GH_TOKEN="${{ github.token }}" gh release list --repo $GITHUB_REPOSITORY > release.txt 2>&1 || true
+          GH_TOKEN="${{ github.token }}" gh api repos/$GITHUB_REPOSITORY/releases --jq '.[:3][]|.tag_name, (.assets[]|"\(.name) \(.size) \(.browser_download_url)")' >> release.txt 2>&1 || true
+          export GH_TOKEN="${{ github.token }}"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '.jobs[]|.name as $n|.steps[]|"\($n) | \(.name) | \(.conclusion)"' > steps.txt 2>&1 || true
+          for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '.jobs[].id'); do gh api "repos/$GITHUB_REPOSITORY/check-runs/$id/annotations" --jq '.[]|"\(.annotation_level): \(.message)"' >> steps.txt 2>&1 || true; done
+          echo "${{ job.status }} $GITHUB_SHA" > status.txt
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -qm report
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" r:tmp-ci-android-$AREA
   # The Rust route search against the Java one, on the real road network.
   core:
     strategy:
