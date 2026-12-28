@@ -35,7 +35,7 @@ public final class DriveService extends Service {
         Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
         Notification n = new NotificationCompat.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_drive)
-                .setContentTitle("TrGIS đang chạy")
+                .setContentTitle(getString(R.string.app_name) + " đang chạy")
                 .setContentText("Đang cảnh báo và ghi chuyến đi trên máy này")
                 .setContentIntent(open == null ? null : PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE))
                 .setOngoing(true)

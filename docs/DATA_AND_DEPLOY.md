@@ -79,7 +79,7 @@ Quy tắc nằm ở `app/roads.py` (web) và `LaneAdvisor.java` (Android), cùng
 
 Đây là tính toán, không phải biển báo thật. Độ cao là giá trị trung bình ô 30 m nên con số phần trăm chỉ gần đúng.
 
-### 2.4 Miền Nam
+### 2.4 Miền Nam (app TrGIS2)
 
 Vùng phủ: TP HCM, Đông Nam Bộ, đồng bằng sông Cửu Long, Phú Quốc, Côn Đảo, và phía bắc tới Đà Lạt, Phan Thiết, Nha Trang, Buôn Ma Thuột.
 Đếm từ bản OSM tải ngày 28/12/2026: 1.063.983 đoạn đường (15.062 có tốc độ tối đa, 28.760 có số làn), 353.337 tòa nhà, 247.424 mục tìm kiếm,
@@ -156,7 +156,7 @@ Mở http://127.0.0.1:8088/ui. Kiểm tra tự động, khi API đang chạy:
 
 Ứng dụng mang sẵn bản đồ, tìm kiếm, đường đi và cảnh báo. Không có máy chủ, không xin quyền mạng.
 
-1. Mở mục [Releases](https://github.com/HongTrung213/hanoi-nav-starter/releases) trên GitHub, tải `TrGIS-….apk` (miền Bắc) hoặc `TrGIS-mien-Nam-….apk` (miền Nam). Hai bản cài cùng lúc được, mỗi bản có lịch sử và địa điểm lưu riêng. Tệp `may-cu` chỉ dành cho máy 32-bit đời cũ.
+1. Mở mục [Releases](https://github.com/HongTrung213/hanoi-nav-starter/releases) trên GitHub, tải `TrGIS-….apk` (miền Bắc) hoặc `TrGIS2-….apk` (miền Nam). Hai app cài cùng lúc được, mỗi app có số phiên bản, lịch sử và địa điểm lưu riêng. Tệp `may-cu` chỉ dành cho máy 32-bit đời cũ.
 2. Chép vào điện thoại, mở tệp, cho phép cài từ nguồn này. Cần Android 8 trở lên và khoảng 700 MB trống lúc cài (cài xong chiếm khoảng 400 MB).
 3. Cho phép quyền vị trí chính xác.
 4. Giọng đọc tiếng Việt có sẵn trong ứng dụng, không cần cài gì thêm. Âm lượng theo nút âm lượng đa phương tiện.
@@ -165,7 +165,7 @@ Giọng đọc: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0
 `scripts/get_voice.py` tải hai tệp này khi build. `nav/Speech.java` đổi số, mã đường ra chữ; `assets/voice/syllables.txt` ghi cách phát âm.
 Khi bản đồ có tên đường mới, chạy lại `scripts/build_syllables.py`.
 
-Phát hành bản mới: tăng `versionCode` và `versionName`, đẩy nhánh lên, rồi đẩy thẻ `v<versionName>` trên đúng commit đó (`git tag v0.17.0; git push origin v0.17.0`). Không có thẻ thì Actions chỉ thử, không đăng.
+Phát hành bản mới: tăng `versionCode` và `versionName` của đúng app đó trong `android/app/build.gradle.kts` (`north` là TrGIS, `south` là TrGIS2), đẩy nhánh lên, rồi đẩy thẻ trên đúng commit đó: `v<versionName>` cho TrGIS, `trgis2-v<versionName>` cho TrGIS2. App nào không đổi thì giữ nguyên số. Không có thẻ thì Actions chỉ thử, không đăng.
 Actions build, chạy thử trên máy ảo, rồi mới đăng APK lên Releases.
 
 - **Bắt đầu**: dẫn đường theo GPS. **Chạy thử**: xem trước ở nhà. **Cảnh báo khi lái**: không cần điểm đến.

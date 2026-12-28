@@ -292,10 +292,10 @@ public final class TrackService extends Service implements LocationListener {
 
     private Notification notification() {
         PendingIntent off = PendingIntent.getService(this, 2, new Intent(this, TrackService.class).setAction(OFF), PendingIntent.FLAG_IMMUTABLE);
-        return note(this, "TrGIS tự ghi đường đi", "Chỉ lưu trên máy này").setOngoing(true).setShowWhen(false).addAction(0, "Tắt", off).build();
+        return note(this, getString(R.string.app_name) + " tự ghi đường đi", "Chỉ lưu trên máy này").setOngoing(true).setShowWhen(false).addAction(0, "Tắt", off).build();
     }
 
     private static void remind(Context c) {
-        c.getSystemService(NotificationManager.class).notify(3, note(c, "TrGIS đã ngừng tự ghi đường đi", "Mở app để ghi tiếp").setAutoCancel(true).build());
+        c.getSystemService(NotificationManager.class).notify(3, note(c, c.getString(R.string.app_name) + " đã ngừng tự ghi đường đi", "Mở app để ghi tiếp").setAutoCancel(true).build());
     }
 }

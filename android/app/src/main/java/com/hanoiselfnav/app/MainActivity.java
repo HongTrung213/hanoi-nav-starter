@@ -1273,7 +1273,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private void offerAuto() {
         if (!TrackService.ask(this)) return;
         new AlertDialog.Builder(this).setTitle("Tự ghi đường đi?")
-                .setMessage("TrGIS chạy ngầm và tự lưu đường bạn đi, cả khi không mở app. Dữ liệu chỉ nằm trên máy này. Bật tắt lúc nào cũng được trong mục Lịch sử.")
+                .setMessage(getString(R.string.app_name) + " chạy ngầm và tự lưu đường bạn đi, cả khi không mở app. Dữ liệu chỉ nằm trên máy này. Bật tắt lúc nào cũng được trong mục Lịch sử.")
                 .setPositiveButton("Bật", (d, w) -> {
                     TrackService.answered(this);
                     askAuto();
@@ -1300,7 +1300,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private void askAlways() {
         if (android.os.Build.VERSION.SDK_INT < 29) return;
         new AlertDialog.Builder(this).setTitle("Chọn Luôn cho phép")
-                .setMessage("Ở màn hình tiếp theo, hãy chọn “Luôn cho phép” cho vị trí. Nhờ đó app tự ghi lại được sau khi máy khởi động lại.\n\nVới máy Xiaomi, bạn cũng nên bật Tự khởi chạy và đặt pin của TrGIS thành Không hạn chế, nếu không hệ thống có thể tắt việc ghi.")
+                .setMessage("Ở màn hình tiếp theo, hãy chọn “Luôn cho phép” cho vị trí. Nhờ đó app tự ghi lại được sau khi máy khởi động lại.\n\nVới máy Xiaomi, bạn cũng nên bật Tự khởi chạy và đặt pin của " + getString(R.string.app_name) + " thành Không hạn chế, nếu không hệ thống có thể tắt việc ghi.")
                 .setPositiveButton("Tiếp tục", (d, w) -> {
                     askedAlwaysAt = SystemClock.elapsedRealtime();
                     requestPermissions(new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION}, 2);

@@ -13,8 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { area: north, variant: North, data: data-pack, file: TrGIS }
-          - { area: south, variant: South, data: data-pack-south, file: TrGIS-mien-Nam }
+          - { area: north, variant: North, data: data-pack, file: TrGIS, tag: v }
+          - { area: south, variant: South, data: data-pack-south, file: TrGIS2, tag: trgis2-v }
     runs-on: ubuntu-latest
     timeout-minutes: 80
     env: { AREA: "${{ matrix.area }}", VARIANT: "${{ matrix.variant }}" }
@@ -72,25 +72,27 @@ jobs:
           retention-days: 3
           path: smoke
           if-no-files-found: ignore
-      # A new versionName is published once its build has passed and its tag has been pushed by hand (git push origin v1.2.3):
+      # A new versionName is published once its build has passed and its tag has been pushed by hand (git push origin v1.2.3 for TrGIS, trgis2-v1.2.3 for TrGIS2):
       # creating the release together with a new tag failed for 0.16.0. Tags do not start a build: tag builds cannot read this branch's
       # cached debug key, so their APK would not install over the last one. The key is checked here for the same reason.
       - name: Publish the release
         if: github.ref == 'refs/heads/web-android-v012' || github.ref == 'refs/heads/main'
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", FILE: "${{ matrix.file }}" }
         run: |
-          V=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' android/app/build.gradle.kts)
-          if gh release view "v$V" --json assets --jq '.assets[].name' 2> /dev/null | grep -qx "$FILE-$V.apk"; then echo "$FILE $V is already published"; exit 0; fi
-          git ls-remote --exit-code --tags origin "v$V" > /dev/null || { echo "No tag v$V yet: not published"; exit 0; }
+          V=$(sed -n "s/.*create(\"$AREA\").*versionName = \"\([^\"]*\)\".*/\1/p" android/app/build.gradle.kts)
+          TAG="${{ matrix.tag }}$V"
+          [ -n "$V" ]
+          if gh release view "$TAG" --json assets --jq '.assets[].name' 2> /dev/null | grep -qx "$FILE-$V.apk"; then echo "$FILE $V is already published"; exit 0; fi
+          git ls-remote --exit-code --tags origin "$TAG" > /dev/null || { echo "No tag $TAG yet: not published"; exit 0; }
           mv apk/app-$AREA-arm64-v8a-debug.apk $FILE-$V.apk
           mv apk/app-$AREA-armeabi-v7a-debug.apk $FILE-$V-may-cu.apk
           SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)/apksigner
           "$SIGNER" verify --print-certs $FILE-$V.apk | grep -q 5c07a4bf12baf081c97f3b353026309f23da558bb85209414f3c838e66c964fe \
             || { echo "Signed with another key: phones would have to remove the app first. Not published."; exit 1; }
-          # Both editions go into one release. Whichever job ends first makes it.
-          gh release create "v$V" --verify-tag --title "TrGIS $V" --notes "TrGIS-$V.apk là bản miền Bắc, TrGIS-mien-Nam-$V.apk là bản miền Nam. Hai bản cài cùng lúc được. File may-cu chỉ dành cho máy Android 32-bit đời cũ." \
-            || gh release view "v$V" > /dev/null
-          gh release upload "v$V" $FILE-$V.apk $FILE-$V-may-cu.apk
+          # Each app has its own releases. "Latest" on GitHub stays with TrGIS.
+          gh release create "$TAG" --verify-tag --latest=$([ $AREA = north ] && echo true || echo false) --title "$FILE $V" \
+            --notes "$([ $AREA = north ] && echo 'TrGIS: bản đồ miền Bắc.' || echo 'TrGIS2: bản đồ TP HCM và miền Nam. Cài cùng lúc với TrGIS được.') File may-cu chỉ dành cho máy Android 32-bit đời cũ." \
+            $FILE-$V.apk $FILE-$V-may-cu.apk
   # The Rust route search against the Java one, on the real road network.
   core:
     strategy:
