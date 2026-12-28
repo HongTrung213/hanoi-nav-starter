@@ -1,0 +1,66 @@
+android (north, North, data-pack, TrGIS, v) | Set up job | success
+android (north, North, data-pack, TrGIS, v) | Run actions/checkout@v4 | success
+android (north, North, data-pack, TrGIS, v) | Run actions/checkout@v4 | success
+android (north, North, data-pack, TrGIS, v) | Unpack the offline data | success
+android (north, North, data-pack, TrGIS, v) | Get the speech engine and the Vietnamese voice | success
+android (north, North, data-pack, TrGIS, v) | Run actions/setup-java@v4 | success
+android (north, North, data-pack, TrGIS, v) | Run actions/cache@v4 | success
+android (north, North, data-pack, TrGIS, v) | Build the route search for each processor type | success
+android (north, North, data-pack, TrGIS, v) | Build, test and lint | success
+android (north, North, data-pack, TrGIS, v) | Build the emulator-only version | success
+android (north, North, data-pack, TrGIS, v) | Prepare the emulator (free disk space, allow KVM) | success
+android (north, North, data-pack, TrGIS, v) | Try the app on an emulator with the network off | failure
+android (north, North, data-pack, TrGIS, v) | Run actions/upload-artifact@v4 | success
+android (north, North, data-pack, TrGIS, v) | Publish the release | skipped
+android (north, North, data-pack, TrGIS, v) | Temporary report | null
+android (north, North, data-pack, TrGIS, v) | Post Run actions/cache@v4 | null
+android (north, North, data-pack, TrGIS, v) | Post Run actions/setup-java@v4 | null
+android (north, North, data-pack, TrGIS, v) | Post Run actions/checkout@v4 | null
+android (north, North, data-pack, TrGIS, v) | Post Run actions/checkout@v4 | null
+core (south, data-pack-south) | Set up job | success
+core (south, data-pack-south) | Run actions/checkout@v4 | success
+core (south, data-pack-south) | Run actions/checkout@v4 | success
+core (south, data-pack-south) | Run actions/setup-java@v4 | success
+core (south, data-pack-south) | Build, test and compare | success
+core (south, data-pack-south) | Post Run actions/setup-java@v4 | success
+core (south, data-pack-south) | Post Run actions/checkout@v4 | success
+core (south, data-pack-south) | Post Run actions/checkout@v4 | success
+core (south, data-pack-south) | Complete job | success
+core (north, data-pack) | Set up job | success
+core (north, data-pack) | Run actions/checkout@v4 | success
+core (north, data-pack) | Run actions/checkout@v4 | success
+core (north, data-pack) | Run actions/setup-java@v4 | success
+core (north, data-pack) | Build, test and compare | success
+core (north, data-pack) | Post Run actions/setup-java@v4 | success
+core (north, data-pack) | Post Run actions/checkout@v4 | success
+core (north, data-pack) | Post Run actions/checkout@v4 | success
+core (north, data-pack) | Complete job | success
+android (south, South, data-pack-south, TrGIS2, trgis2-v) | Set up job | success
+android (south, South, data-pack-south, TrGIS2, trgis2-v) | Run actions/checkout@v4 | success
+android (south, South, data-pack-south, TrGIS2, trgis2-v) | Run actions/checkout@v4 | success
+android (south, South, data-pack-south, TrGIS2, trgis2-v) | Unpack the offline data | success
+android (south, South, data-pack-south, TrGIS2, trgis2-v) | Get the speech engine and the Vietnamese voice | success
+android (south, South, data-pack-south, TrGIS2, trgis2-v) | Run actions/setup-java@v4 | success
+android (south, South, data-pack-south, TrGIS2, trgis2-v) | Run actions/cache@v4 | success
+android (south, South, data-pack-south, TrGIS2, trgis2-v) | Build the route search for each processor type | success
+android (south, South, data-pack-south, TrGIS2, trgis2-v) | Build, test and lint | success
+android (south, South, data-pack-south, TrGIS2, trgis2-v) | Build the emulator-only version | success
+android (south, South, data-pack-south, TrGIS2, trgis2-v) | Prepare the emulator (free disk space, allow KVM) | success
+android (south, South, data-pack-south, TrGIS2, trgis2-v) | Try the app on an emulator with the network off | null
+android (south, South, data-pack-south, TrGIS2, trgis2-v) | Run actions/upload-artifact@v4 | null
+android (south, South, data-pack-south, TrGIS2, trgis2-v) | Publish the release | null
+android (south, South, data-pack-south, TrGIS2, trgis2-v) | Temporary report | null
+android (south, South, data-pack-south, TrGIS2, trgis2-v) | Post Run actions/cache@v4 | null
+android (south, South, data-pack-south, TrGIS2, trgis2-v) | Post Run actions/setup-java@v4 | null
+android (south, South, data-pack-south, TrGIS2, trgis2-v) | Post Run actions/checkout@v4 | null
+android (south, South, data-pack-south, TrGIS2, trgis2-v) | Post Run actions/checkout@v4 | null
+server | Set up job | success
+server | Run actions/checkout@v4 | success
+server | Build and start the server image | success
+server | Post Run actions/checkout@v4 | success
+server | Complete job | success
+warning: Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+warning: setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5.
+warning: Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+warning: setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5.
+warning: Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

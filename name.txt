@@ -1,0 +1,2 @@
+package: name='com.hanoiselfnav.app' versionCode='22' versionName='0.19.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+application-label:'TrGIS'

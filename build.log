@@ -1,0 +1,93 @@
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0100    169 100    169   0      0   9045      0                              0100    169 100    169   0      0   9031      0                              0
+  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
+  0      0   0      0   0      0      0      0                              0100 128.2M 100 128.2M   0      0 178.7M      0                              0100 128.2M 100 128.2M   0      0 178.7M      0                              0100 128.2M 100 128.2M   0      0 178.7M      0                              0
+
+Welcome to Gradle 9.1.0!
+
+Here are the highlights of this release:
+ - Full Java 25 support
+ - Native task graph visualization
+ - Enhanced console output
+
+For more details see https://docs.gradle.org/9.1.0/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.1.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preNorthDebugBuild UP-TO-DATE
+> Task :app:mergeNorthDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateNorthDebugResources
+> Task :app:packageNorthDebugResources
+> Task :app:processNorthDebugNavigationResources
+> Task :app:generateNorthDebugAssets UP-TO-DATE
+> Task :app:javaPreCompileNorthDebug
+> Task :app:parseNorthDebugLocalResources
+> Task :app:mergeNorthDebugAssets
+> Task :app:generateNorthDebugRFile
+> Task :app:compressNorthDebugAssets
+> Task :app:compileNorthDebugKotlin NO-SOURCE
+> Task :app:checkNorthDebugDuplicateClasses
+
+> Task :app:compileNorthDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:mergeLibDexNorthDebug
+> Task :app:checkNorthDebugAarMetadata
+> Task :app:compileNorthDebugNavigationResources
+> Task :app:mapNorthDebugSourceSetPaths
+> Task :app:createNorthDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksNorthDebug
+> Task :app:processNorthDebugMainManifest
+> Task :app:mergeNorthDebugResources
+> Task :app:processNorthDebugManifest
+> Task :app:processNorthDebugJavaRes NO-SOURCE
+> Task :app:mergeNorthDebugJniLibFolders
+> Task :app:processNorthDebugManifestForPackage
+> Task :app:mergeNorthDebugJavaResource
+> Task :app:mergeNorthDebugNativeLibs
+> Task :app:validateSigningNorthDebug
+> Task :app:writeNorthDebugAppMetadata
+> Task :app:writeNorthDebugSigningConfigVersions
+> Task :app:preNorthDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileNorthDebugUnitTest
+> Task :app:preNorthDebugAndroidTestBuild SKIPPED
+> Task :app:extractProguardFiles
+
+> Task :app:stripNorthDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libmaplibre.so, libnavcore.so, libonnxruntime.so, libsherpa-onnx-jni.so. Run with --info option to learn more.
+
+> Task :app:desugarNorthDebugFileDependencies
+> Task :app:processNorthDebugResources
+> Task :app:generateNorthDebugLintReportModel
+> Task :app:dexBuilderNorthDebug
+> Task :app:mergeNorthDebugGlobalSynthetics
+> Task :app:bundleNorthDebugClassesToRuntimeJar
+> Task :app:bundleNorthDebugClassesToCompileJar
+> Task :app:mergeProjectDexNorthDebug
+> Task :app:mergeExtDexNorthDebug
+> Task :app:compileNorthDebugUnitTestKotlin NO-SOURCE
+> Task :app:compileNorthDebugUnitTestJavaWithJavac
+> Task :app:packageNorthDebug
+> Task :app:createNorthDebugApkListingFileRedirect
+> Task :app:assembleNorthDebug
+> Task :app:processNorthDebugUnitTestJavaRes NO-SOURCE
+> Task :app:testNorthDebugUnitTest
+> Task :app:generateNorthDebugAndroidTestLintModel
+> Task :app:generateNorthDebugUnitTestLintModel
+> Task :app:lintAnalyzeNorthDebugAndroidTest
+> Task :app:lintAnalyzeNorthDebugUnitTest
+> Task :app:lintAnalyzeNorthDebug
+
+> Task :app:lintReportNorthDebug
+Wrote HTML report to file:///home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/build/reports/lint-results-northDebug.html
+
+> Task :app:lintNorthDebug
+
+[Incubating] Problems report is available at: file:///home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1m 45s
+49 actionable tasks: 49 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.1.0/userguide/configuration_cache_enabling.html

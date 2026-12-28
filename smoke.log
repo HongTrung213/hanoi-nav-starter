@@ -1,0 +1,89 @@
+
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+emulator ready
+phone clock moved to 02 UTC
+start 0 0 still opening
+start 0 1 still opening
+start 0 2 still opening
+start 1 0 still opening
+start 1 1 still opening
+start 1 2 still opening
+start 2 0 still opening
+start 2 1 still opening
+start 2 2 still opening
+opened 7 times
+voice ready in 6176 ms
+route search in Rust
+home: route 8978 m in 356 ms bus 4 trips in 1482 ms
+to Sa Pa: route 314674 m in 683 ms
+route 8191 m in 67 ms
+Sau 250 mét, rẽ phải vào Phố Tràng Thi, nên đi sát bên phải
+Đoạn 4,2 ki lô mét sắp tới có 16 điểm camera phạt nguội
+Rẽ phải vào Phố Tràng Thi
+Phía trước 110 mét, giao cắt đường sắt, chú ý quan sát
+Sau 240 mét, đi theo nhánh bên trái vào Phố Trần Phú
+built-in voice: [('1.4', '1421'), ('3.7', '2077'), ('3.6', '2030'), ('1.2', '817'), ('3.0', '1933')]
+reroute: rerouted 8652 m
+too fast: ['Tốc độ tối đa 60', 'Quá tốc độ, tối đa 60']
+trip 337 m, moving 33 s, top 83
+history shows 1 trips, 25 points
+track service on, motion sensor false / auto awake: start
+app closed: auto trip 387 m saved
+standing still: auto trip 0 m dropped
+after a rest: auto awake: look
+only while in use: auto trip 374 m saved
+copied to the phone's storage: 48 MB
+[OK] Android app works offline
+phone clock moved to 02 UTC
+start 0 0 still opening
+start 0 1 still opening
+start 0 2 still opening
+start 1 0 still opening
+start 1 1 still opening
+start 1 2 still opening
+start 2 0 still opening
+start 2 1 still opening
+start 2 2 still opening
+opened 7 times
+voice ready in 2309 ms
+route search in Rust
+never logged: map ready
+--------- beginning of main
+route search in Rust
+voice ready in 2309 ms
+map ready
+first position
+route search in Rust
+map ready
+first position
+voice ready in 2860 ms
+route search in Rust
+map ready
+first position
+voice ready in 3615 ms
+route search in Rust
+map ready
+first position
+voice ready in 3742 ms
+route search in Rust
+voice ready in 3620 ms
+map ready
+first position
+route search in Rust
+map ready
+first position
+voice ready in 2747 ms
+route search in Rust
+voice ready in 3241 ms
+map ready
+first position
+layer limits on
+layer transit on
+layer parking on
+layer zones off
+layer zones on
+layer limits off
+layer transit off
+layer parking off
+voice closed
+

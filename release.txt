@@ -1,0 +1,20 @@
+TrGIS2 1.0.0		trgis2-v1.0.0	2026-12-28T03:12:12Z
+TrGIS 0.20.0 (không dùng)	Pre-release	v0.20.0	2026-12-27T21:00:08Z
+TrGIS 0.19.0	Latest	v0.19.0	2026-12-25T08:41:16Z
+TrGIS 0.18.1		v0.18.1	2026-12-25T01:21:27Z
+TrGIS 0.18.0		v0.18.0	2026-12-24T08:51:43Z
+TrGIS 0.17.1		v0.17.1	2026-12-24T04:36:27Z
+Hanoi SelfNav 0.17.0		v0.17.0	2026-12-23T10:19:19Z
+Hanoi SelfNav 0.16.0		v0.16.0	2026-12-23T07:23:05Z
+Hanoi SelfNav 0.14.0		v0.14.0	2026-12-22T19:57:39Z
+trgis2-v1.0.0
+TrGIS2-1.0.0-may-cu.apk 215200010 https://github.com/HongTrung213/hanoi-nav-starter/releases/download/trgis2-v1.0.0/TrGIS2-1.0.0-may-cu.apk
+TrGIS2-1.0.0.apk 217232004 https://github.com/HongTrung213/hanoi-nav-starter/releases/download/trgis2-v1.0.0/TrGIS2-1.0.0.apk
+v0.20.0
+TrGIS-0.20.0-may-cu.apk 295858042 https://github.com/HongTrung213/hanoi-nav-starter/releases/download/v0.20.0/TrGIS-0.20.0-may-cu.apk
+TrGIS-0.20.0.apk 297890036 https://github.com/HongTrung213/hanoi-nav-starter/releases/download/v0.20.0/TrGIS-0.20.0.apk
+TrGIS-mien-Nam-0.20.0-may-cu.apk 215199874 https://github.com/HongTrung213/hanoi-nav-starter/releases/download/v0.20.0/TrGIS-mien-Nam-0.20.0-may-cu.apk
+TrGIS-mien-Nam-0.20.0.apk 217231868 https://github.com/HongTrung213/hanoi-nav-starter/releases/download/v0.20.0/TrGIS-mien-Nam-0.20.0.apk
+v0.19.0
+TrGIS-0.19.0-may-cu.apk 295851010 https://github.com/HongTrung213/hanoi-nav-starter/releases/download/v0.19.0/TrGIS-0.19.0-may-cu.apk
+TrGIS-0.19.0.apk 297883004 https://github.com/HongTrung213/hanoi-nav-starter/releases/download/v0.19.0/TrGIS-0.19.0.apk

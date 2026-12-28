@@ -1,0 +1,38 @@
+--------- beginning of main
+route search in Rust
+voice ready in 2309 ms
+map ready
+first position
+route search in Rust
+map ready
+first position
+voice ready in 2860 ms
+route search in Rust
+map ready
+first position
+voice ready in 3615 ms
+route search in Rust
+map ready
+first position
+voice ready in 3742 ms
+route search in Rust
+voice ready in 3620 ms
+map ready
+first position
+route search in Rust
+map ready
+first position
+voice ready in 2747 ms
+route search in Rust
+voice ready in 3241 ms
+map ready
+first position
+layer limits on
+layer transit on
+layer parking on
+layer zones off
+layer zones on
+layer limits off
+layer transit off
+layer parking off
+voice closed

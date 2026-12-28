@@ -1,0 +1,6 @@
+total 872436
+drwxr-xr-x  2 runner runner      4096 Dec 28 14:37 .
+drwxr-xr-x 19 runner runner      4096 Dec 28 14:39 ..
+-rw-r--r--  1 runner runner 297937705 Dec 28 14:37 app-north-arm64-v8a-debug.apk
+-rw-r--r--  1 runner runner 295905711 Dec 28 14:37 app-north-armeabi-v7a-debug.apk
+-rw-r--r--  1 runner runner 299505452 Dec 28 14:37 app-north-x86_64-debug.apk
