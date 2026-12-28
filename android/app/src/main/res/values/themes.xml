@@ -1,25 +1,35 @@
 <resources>
-    <style name="Theme.HanoiSelfNav" parent="Theme.MaterialComponents.Light.NoActionBar">
-        <item name="colorPrimary">@color/nav_green</item>
-        <item name="colorPrimaryVariant">@color/nav_green_dark</item>
-        <item name="colorSecondary">@color/nav_green</item>
-        <item name="android:windowLightStatusBar">true</item>
+    <style name="Theme.HanoiSelfNav" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorPrimaryVariant">@color/plate</item>
+        <item name="colorSecondary">@color/accent</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <item name="android:windowBackground">@color/map_back</item>
+        <item name="android:windowLightStatusBar">@bool/day</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:navigationBarColor">@color/surface</item>
+        <item name="shapeAppearanceMediumComponent">@style/Rounded</item>
     </style>
-    <style name="Round">
+    <style name="Rounded" parent="ShapeAppearance.MaterialComponents.MediumComponent">
+        <item name="cornerSize">20dp</item>
+    </style>
+    <!-- A button on the map. -->
+    <style name="OnMap">
         <item name="android:layout_width">48dp</item>
         <item name="android:layout_height">48dp</item>
-        <item name="android:layout_marginBottom">10dp</item>
-        <item name="android:background">@drawable/round</item>
-        <item name="android:elevation">4dp</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:background">@drawable/button</item>
+        <item name="android:elevation">3dp</item>
         <item name="android:gravity">center</item>
+        <item name="android:padding">12dp</item>
         <item name="android:textColor">@color/ink</item>
-        <item name="android:textSize">18sp</item>
-        <item name="android:textStyle">bold</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
     </style>
+    <!-- An icon to tap inside a panel. -->
     <style name="Plain">
         <item name="android:layout_width">48dp</item>
         <item name="android:layout_height">48dp</item>
@@ -28,9 +38,51 @@
         <item name="android:focusable">true</item>
         <item name="android:background">?android:attr/selectableItemBackgroundBorderless</item>
     </style>
+    <style name="Title">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">21sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="Muted">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <!-- The top line of a panel: what it is about, and the cross that closes it. -->
+    <style name="Head">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">-6dp</item>
+        <item name="android:layout_marginEnd">-10dp</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+    <style name="HeadText" parent="Title">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:paddingTop">9dp</item>
+    </style>
+    <style name="HeadClose" parent="Plain">
+        <item name="android:contentDescription">Đóng</item>
+        <item name="android:src">@drawable/ic_close</item>
+    </style>
+    <!-- Large numbers in the narrow letters of road signs. -->
+    <style name="Number">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">sans-serif-condensed</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textStyle">bold</item>
+    </style>
     <style name="TripEnd">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">46dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:drawablePadding">13dp</item>
         <item name="android:ellipsize">end</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:maxLines">1</item>
@@ -39,16 +91,42 @@
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
     </style>
+    <!-- One of a few equal tiles: a picture with a word below. -->
+    <style name="Tile">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">66dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/tile</item>
+        <item name="android:drawablePadding">3dp</item>
+        <item name="android:drawableTint">@color/on_plate_ink</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingTop">9dp</item>
+        <item name="android:paddingBottom">7dp</item>
+        <item name="android:textColor">@color/on_plate_ink</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
     <style name="Action" parent="Widget.MaterialComponents.Button.UnelevatedButton">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">52dp</item>
         <item name="android:layout_weight">1</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
         <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">16sp</item>
         <item name="android:letterSpacing">0</item>
+        <item name="backgroundTint">@color/plate</item>
         <item name="cornerRadius">14dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">8dp</item>
+        <item name="iconTint">#FFFFFF</item>
     </style>
     <style name="ActionSoft" parent="Action">
-        <item name="backgroundTint">#E8EBF0</item>
+        <item name="backgroundTint">@color/field</item>
         <item name="android:textColor">@color/ink</item>
+        <item name="iconTint">@color/ink</item>
     </style>
 </resources>

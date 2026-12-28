@@ -52,24 +52,6 @@ public final class Hazard {
         }
     }
 
-    /** Symbol for the map and the warning strip. */
-    public String icon() {
-        switch (kind) {
-            case SIGNAL: return "🚦";
-            case BUMP: return "⚠️";
-            case RAIL: return "🚆";
-            case TOLL: return "🎫";
-            case HEIGHT: return "🚧";
-            case CAMERA: return "📷";
-            case SPEED_CAMERA: return "📸";
-            case SIGN_SPEED: return "⏱️";
-            case CURVE: return "↩️";
-            case STEEP: return "⛰️";
-            case ZONE: return "🚫";
-            default: return note.startsWith("Cấm") ? "⛔" : "⚠️";
-        }
-    }
-
     /** Mountain warnings keep their length in the note, in kilometres. */
     private String km() { return note.replace(".0", "").replace('.', ',') + " km"; }
     private String spokenKm() { return Navigator.spokenDistance(Double.parseDouble(note) * 1000); }

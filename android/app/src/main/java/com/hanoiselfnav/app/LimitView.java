@@ -12,32 +12,33 @@ import android.view.View;
 public final class LimitView extends View {
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private int limit;
-    private boolean posted, over;
+    private boolean posted;
 
     public LimitView(Context c, AttributeSet a) {
         super(c, a);
         p.setTextAlign(Paint.Align.CENTER);
-        p.setTypeface(Typeface.DEFAULT_BOLD);
+        p.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
     }
 
-    void show(int limit, boolean posted, boolean over) {
+    void show(int limit, boolean posted) {
         this.limit = limit;
         this.posted = posted;
-        this.over = over;
         setContentDescription((posted ? "Biển tốc độ tối đa " : "Tốc độ tối đa theo luật ") + limit);
-        setVisibility(limit > 0 ? VISIBLE : INVISIBLE);
+        setVisibility(limit > 0 ? VISIBLE : GONE);
         invalidate();
     }
 
     @Override
     protected void onDraw(Canvas c) {
         float r = Math.min(getWidth(), getHeight()) / 2f, x = getWidth() / 2f, y = getHeight() / 2f;
-        p.setColor(posted ? 0xFFD92D20 : 0xFF8A94A3);
+        p.setColor(Color.WHITE);  // a thin white edge, so the red ring stands out on the red "too fast" box
         c.drawCircle(x, y, r, p);
-        p.setColor(over ? 0xFFD92D20 : Color.WHITE);
-        c.drawCircle(x, y, r * 0.8f, p);
-        p.setColor(over ? Color.WHITE : 0xFF101418);
-        p.setTextSize(r * 0.85f);
-        c.drawText(String.valueOf(limit), x, y + r * 0.3f, p);
+        p.setColor(posted ? 0xFFD32019 : 0xFF7C8796);
+        c.drawCircle(x, y, r * 0.94f, p);
+        p.setColor(Color.WHITE);
+        c.drawCircle(x, y, r * 0.71f, p);
+        p.setColor(0xFF101418);
+        p.setTextSize(r * (limit > 99 ? 0.72f : 0.92f));
+        c.drawText(String.valueOf(limit), x, y + p.getTextSize() * 0.355f, p);
     }
 }

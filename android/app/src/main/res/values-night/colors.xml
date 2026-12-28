@@ -1,0 +1,15 @@
+<resources>
+    <color name="plate">#1F63C0</color>
+    <color name="accent">#7DB2FF</color>
+    <color name="soft">#1C3557</color>
+    <color name="surface">#16202E</color>
+    <color name="field">#223044</color>
+    <color name="line">#34455C</color>
+    <color name="ink">#EEF3F9</color>
+    <color name="muted">#A9B7C9</color>
+    <color name="danger">#D32019</color>
+    <color name="zone">#4CC57E</color>
+    <color name="map_back">#1B212B</color>
+    <color name="delete">#FF8A80</color>
+    <bool name="day">false</bool>
+</resources>

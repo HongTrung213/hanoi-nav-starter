@@ -120,9 +120,19 @@ def stop_driving() -> None:
     """The map moves all the time while driving and uiautomator cannot read it, so tap by position."""
     start = len(log())
     w, h = map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size"))[-1])
-    adb("shell", "input", "tap", str(int(w * 0.858)), str(int(h * 0.922)))
+    adb("shell", "input", "tap", str(int(w * 0.858)), str(int(h * 0.905)))
     wait_log("screen (?!DRIVE)", 20, start)
     time.sleep(2)
+
+
+def theme(name: str) -> None:
+    """Light or dark. The app makes its screen again, so it must open the map again too."""
+    if not any(n.get("resource-id", "").endswith("/design_bottom_sheet") for n in nodes()):
+        tap(rid="layersButton")
+    start = len(log())
+    tap(text=name)
+    wait_log("map ready", 60, start)
+    time.sleep(10)
 
 
 def fix(lat: float, lon: float, knots: float = 0) -> None:
@@ -207,16 +217,10 @@ shot("1c_layers_on")
 tap(rid="layersButton")
 for name in ("Giới hạn tốc độ", "Xe buýt, metro", "Bãi đỗ xe"):
     tap(text=name)
-tap(text="Bản đồ tối")
-wait_log("map changed", 30)
-adb("shell", "input", "keyevent", "BACK")
-time.sleep(10)
+shot("1g_layers_3d")
+theme("Tối")
 shot("1d_dark")
-tap(rid="layersButton")
-tap(text="Bản đồ sáng")
-time.sleep(3)
-adb("shell", "input", "keyevent", "BACK")
-time.sleep(2)
+theme("Sáng")
 
 x0, y0, x1, y1 = map(int, re.findall(r"\d+", find(text="Xăng").get("bounds")))
 y = str((y0 + y1) // 2)
@@ -288,8 +292,11 @@ time.sleep(6)
 shot("2g_bus")
 tap(text="Chi tiết")
 time.sleep(5)
-find(text="Đến nơi khoảng")
 shot("2h_bus_steps")
+x0, y0, x1, y1 = map(int, re.findall(r"\d+", find(rid="stepScroll").get("bounds")))
+adb("shell", "input", "swipe", str((x0 + x1) // 2), str(y1 - 20), str((x0 + x1) // 2), str(y0 - 300), "300")
+time.sleep(1)
+find(text="Đến nơi khoảng")
 tap(text="Chi tiết")
 tap(rid="swapTrip")
 wait_log(rf"{BUSES}(?s:.*){BUSES}", 40, start)
@@ -335,7 +342,8 @@ shot("4_place")
 tap(text="Gọi xe")
 find(text="Green SM")
 shot("4b_ride")
-tap(text="Hủy")
+adb("shell", "input", "keyevent", "BACK")
+time.sleep(1)
 start = len(log())
 tap(text="Chỉ đường")
 print(wait_log(r"route \d+ m in \d+ ms", 60, start))
@@ -373,6 +381,7 @@ adb("shell", "input", "keyevent", "BACK")
 adb("shell", "input", "keyevent", "BACK")
 time.sleep(2)
 shot("8b_home")
+theme("Tối")  # the rest of the ride in the dark colours
 for _ in range(4):
     ride(0)
     time.sleep(1)
@@ -408,7 +417,7 @@ tap(text="km/h")
 print(wait_log(r"history shows \d+ trips, \d+ points", 20, start))
 time.sleep(4)
 shot("11_track")
-tap(text="Đóng")
+tap(rid="closeTrack")
 SWITCH = "Tự ghi đường đi khi chạy ngầm"
 
 

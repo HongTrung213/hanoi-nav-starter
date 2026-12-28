@@ -1,16 +1,13 @@
 package com.hanoiselfnav.app;
 
 import android.app.Activity;
-import android.graphics.Typeface;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
-import com.google.android.material.bottomsheet.BottomSheetBehavior;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 
 import java.text.SimpleDateFormat;
@@ -41,11 +38,12 @@ final class HistoryPanel {
     private final Auto auto;
     /** The first moment of the month on show. */
     private final Calendar month = Calendar.getInstance();
-    private BottomSheetDialog sheet;
-    private LinearLayout box;
+    private final Ui ui;
+    private Ui.Sheet sheet;
 
     HistoryPanel(Activity activity, History history, Picked picked, Auto auto) {
         this.activity = activity;
+        ui = new Ui(activity);
         this.history = history;
         this.picked = picked;
         this.auto = auto;
@@ -61,20 +59,13 @@ final class HistoryPanel {
     /** @param stay keep the month that was open before */
     void open(boolean stay) {
         if (!stay) thisMonth();
-        sheet = new BottomSheetDialog(activity);
-        box = new LinearLayout(activity);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(18), dp(18), dp(18), dp(24));
-        ScrollView scroll = new ScrollView(activity);
-        scroll.addView(box);
-        sheet.setContentView(scroll);
-        sheet.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
-        ((View) scroll.getParent()).setBackgroundResource(R.drawable.sheet);
+        sheet = new Ui.Sheet(activity, "Lịch sử di chuyển");
         fill();
         sheet.show();
     }
 
     private void fill() {
+        LinearLayout box = sheet.box;
         box.removeAllViews();
         long now = System.currentTimeMillis();
         Calendar next = (Calendar) month.clone();
@@ -82,73 +73,109 @@ final class HistoryPanel {
         List<History.Trip> trips = history.between(month.getTimeInMillis(), next.getTimeInMillis());
         trips.removeIf(t -> t.metres < History.SHORTEST_M);  // one that has only just begun
 
-        LinearLayout head = new LinearLayout(activity);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = text("Lịch sử di chuyển", 20, R.color.ink, true);
-        head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        head.addView(arrow("‹", "Tháng trước", -1, history.first() < month.getTimeInMillis()));
-        head.addView(text((month.get(Calendar.MONTH) + 1) + "/" + month.get(Calendar.YEAR), 16, R.color.ink, true));
-        head.addView(arrow("›", "Tháng sau", 1, next.getTimeInMillis() <= now));
-        box.addView(head);
-        addAuto();
+        LinearLayout head = ui.row();
+        head.setBackgroundResource(R.drawable.field);
+        head.addView(arrow(R.drawable.ic_back, "Tháng trước", -1, history.first() < month.getTimeInMillis()));
+        TextView name = ui.text("Tháng " + (month.get(Calendar.MONTH) + 1) + "/" + month.get(Calendar.YEAR), 16, R.color.ink, true);
+        name.setGravity(Gravity.CENTER);
+        head.addView(ui.wide(name));
+        head.addView(arrow(R.drawable.ic_next, "Tháng sau", 1, next.getTimeInMillis() <= now));
+        box.addView(ui.below(head, 4));
 
         if (trips.isEmpty()) {
-            box.addView(space(text("Tháng này chưa có chuyến nào.", 16, R.color.ink, false), 14));
+            box.addView(ui.below(ui.text("Tháng này chưa có chuyến nào.", 16, R.color.ink, false), 16));
         } else {
-            box.addView(space(text("Cả tháng: " + total(trips), 15, R.color.muted, false), 4));
+            double metres = 0, moving = 0;
+            for (History.Trip t : trips) {
+                metres += t.metres;
+                moving += t.moving;
+            }
+            LinearLayout sums = ui.row();
+            sum(sums, String.valueOf(trips.size()), "chuyến", 0.7f);
+            sum(sums, MainActivity.distance(metres), "đã đi", 1);
+            sum(sums, MainActivity.duration(moving), "chạy xe", 1.4f);
+            box.addView(ui.below(sums, 16));
         }
+        addAuto(box);
+
         Map<String, List<History.Trip>> days = new LinkedHashMap<>();
         for (History.Trip t : trips) days.computeIfAbsent(day(t.began), k -> new ArrayList<>()).add(t);
         for (Map.Entry<String, List<History.Trip>> d : days.entrySet()) {
             List<History.Trip> list = d.getValue();
-            LinearLayout row = new LinearLayout(activity);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            TextView name = text(d.getKey() + "\n" + total(list), 15, R.color.ink, true);
-            row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-            TextView map = text("Xem cả ngày", 15, R.color.nav_blue, true);
-            map.setPadding(dp(12), dp(12), 0, dp(12));
-            map.setOnClickListener(v -> pick(list));
-            if (list.size() > 1) row.addView(map);
-            box.addView(space(row, 18));
-            for (History.Trip t : list) {
-                TextView one = text(clock(t.began) + " – " + (history.isLive(t.id) ? "đang ghi" : clock(t.ended)) + "  ·  " + MainActivity.modeName(t.mode) + "\n" + ends(t) + "\n" + numbers(t), 15, R.color.ink, false);
-                one.setBackgroundResource(R.drawable.trip_card);
-                one.setPadding(dp(14), dp(10), dp(14), dp(10));
-                one.setLineSpacing(dp(3), 1);
-                one.setOnClickListener(v -> pick(Collections.singletonList(t)));
-                box.addView(space(one, 8));
+            LinearLayout row = ui.row();
+            LinearLayout about = ui.column();
+            about.addView(ui.text(d.getKey(), 16, R.color.ink, true));
+            about.addView(ui.text(total(list), 14, R.color.muted, false));
+            row.addView(ui.wide(about));
+            if (list.size() > 1) {
+                TextView map = ui.text("Xem cả ngày", 15, R.color.accent, true);
+                map.setGravity(Gravity.CENTER);
+                map.setMinHeight(ui.dp(48));
+                map.setPadding(ui.dp(12), 0, 0, 0);
+                row.addView(ui.tap(map, v -> pick(list)));
             }
+            box.addView(ui.below(row, 18));
+            for (History.Trip t : list) box.addView(ui.below(card(t), 8));
         }
-        box.addView(space(text("Bấm Bắt đầu hoặc Lái xe thì app luôn ghi. Dữ liệu chỉ nằm trên máy này; gỡ app là mất.", 13, R.color.muted, false), 18));
+        box.addView(ui.below(ui.text("Bấm Bắt đầu hoặc Lái xe thì app luôn ghi. Dữ liệu chỉ nằm trên máy này; gỡ app là mất.", 13, R.color.muted, false), 18));
     }
 
-    private void addAuto() {
+    private void sum(LinearLayout row, String number, String what, float share) {
+        LinearLayout c = ui.column();
+        TextView n = ui.number(number, 21);
+        n.setMaxLines(1);
+        c.addView(n);
+        c.addView(ui.text(what, 14, R.color.muted, false));
+        row.addView(c, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, share));
+    }
+
+    private View card(History.Trip t) {
+        LinearLayout row = ui.row();
+        row.setBackgroundResource(R.drawable.trip_card);
+        row.setPadding(ui.dp(12), ui.dp(12), ui.dp(12), ui.dp(12));
+        ImageView icon = ui.icon(MainActivity.icon(t.mode), R.color.accent, 40);
+        icon.setBackgroundResource(R.drawable.disc);
+        icon.setPadding(ui.dp(9), ui.dp(9), ui.dp(9), ui.dp(9));
+        ((LinearLayout.LayoutParams) icon.getLayoutParams()).setMarginEnd(ui.dp(12));
+        row.addView(icon);
+        LinearLayout words = ui.column();
+        words.addView(ui.text(clock(t.began) + (history.isLive(t.id) ? ", đang ghi" : " đến " + clock(t.ended)) + ", " + MainActivity.lower(MainActivity.modeName(t.mode)), 16, R.color.ink, true));
+        words.addView(ui.text(ends(t), 15, R.color.ink, false));
+        TextView n = ui.text(numbers(t), 14, R.color.muted, false);
+        n.setLineSpacing(ui.dp(2), 1);
+        words.addView(n);
+        row.addView(ui.wide(words));
+        row.addView(ui.icon(R.drawable.ic_next, R.color.muted, 20));
+        return ui.tap(row, v -> pick(Collections.singletonList(t)));
+    }
+
+    private void addAuto(LinearLayout box) {
         boolean on = TrackService.isOn(activity) && TrackService.precise(activity);
         SwitchMaterial s = new SwitchMaterial(activity);
         s.setText("Tự ghi đường đi khi chạy ngầm");
         s.setTextSize(16);
         s.setTextColor(activity.getColor(R.color.ink));
-        s.setMinHeight(dp(48));
+        s.setMinHeight(ui.dp(48));
         s.setChecked(on);
         s.setOnCheckedChangeListener((b, now) -> {
             if (now) sheet.dismiss();  // questions about permissions come next
             auto.turn(now);
             if (!now) fill();
         });
-        box.addView(space(s, 8));
+        box.addView(ui.below(s, 10));
         if (!on) {
-            box.addView(text("Bật để app ghi cả khi bạn không mở app.", 13, R.color.muted, false));
+            box.addView(ui.text("Bật để app ghi cả khi bạn không mở app.", 14, R.color.muted, false));
             return;
         }
         boolean always = TrackService.always(activity);
-        box.addView(text(always ? "GPS chỉ chạy khi máy di chuyển. Đứng yên 5 phút là hết một chuyến." : "Sẽ dừng khi máy khởi động lại, vì vị trí chưa được đặt là Luôn cho phép.", 13, R.color.muted, false));
-        TextView more = text(always ? "Bị ngắt giữa chừng? Mở cài đặt pin và tự khởi chạy" : "Đặt Luôn cho phép", 15, R.color.nav_blue, true);
-        more.setPadding(0, dp(12), 0, dp(4));
-        more.setOnClickListener(v -> {
+        box.addView(ui.text(always ? "GPS chỉ chạy khi máy di chuyển. Đứng yên 5 phút là hết một chuyến." : "Sẽ dừng khi máy khởi động lại, vì vị trí chưa được đặt là Luôn cho phép.", 14, R.color.muted, false));
+        TextView more = ui.text(always ? "Bị ngắt giữa chừng? Mở cài đặt pin và tự khởi chạy" : "Đặt Luôn cho phép", 15, R.color.accent, true);
+        more.setGravity(Gravity.CENTER_VERTICAL);
+        more.setMinHeight(ui.dp(48));
+        box.addView(ui.tap(more, v -> {
             sheet.dismiss();
             if (always) auto.settings(); else auto.allowAlways();
-        });
-        box.addView(more);
+        }));
     }
 
     private void pick(List<History.Trip> trips) {
@@ -156,34 +183,17 @@ final class HistoryPanel {
         picked.show(trips);
     }
 
-    private TextView arrow(String s, String what, int step, boolean on) {
-        TextView t = text(s, 28, on ? R.color.nav_blue : R.color.muted, true);
-        t.setGravity(Gravity.CENTER);
-        t.setContentDescription(what);
-        t.setAlpha(on ? 1 : 0.35f);
-        t.setMinWidth(dp(48));
-        t.setMinHeight(dp(48));
-        t.setEnabled(on);
-        t.setOnClickListener(v -> {
+    private View arrow(int icon, String what, int step, boolean on) {
+        ImageView v = ui.icon(icon, on ? R.color.accent : R.color.muted, 48);
+        v.setPadding(ui.dp(12), ui.dp(12), ui.dp(12), ui.dp(12));
+        v.setContentDescription(what);
+        v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+        v.setAlpha(on ? 1 : 0.35f);
+        ui.tap(v, x -> {
             month.add(Calendar.MONTH, step);
             fill();
         });
-        return t;
-    }
-
-    private TextView text(String s, int size, int colour, boolean bold) {
-        TextView t = new TextView(activity);
-        t.setText(s);
-        t.setTextSize(size);
-        t.setTextColor(activity.getColor(colour));
-        if (bold) t.setTypeface(null, Typeface.BOLD);
-        return t;
-    }
-
-    private View space(View v, int above) {
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        p.topMargin = dp(above);
-        v.setLayoutParams(p);
+        v.setEnabled(on);
         return v;
     }
 
@@ -201,7 +211,7 @@ final class HistoryPanel {
     }
 
     static String numbers(History.Trip t) {
-        return MainActivity.distance(t.metres) + "  ·  chạy " + MainActivity.duration(t.moving) + "\nTrung bình " + Math.round(t.average()) + ", cao nhất " + Math.round(t.top) + " km/h";
+        return MainActivity.distance(t.metres) + ", chạy " + MainActivity.duration(t.moving) + "\nTrung bình " + Math.round(t.average()) + ", cao nhất " + Math.round(t.top) + " km/h";
     }
 
     static String total(List<History.Trip> trips) {
@@ -210,8 +220,7 @@ final class HistoryPanel {
             metres += t.metres;
             moving += t.moving;
         }
-        return trips.size() + " chuyến  ·  " + MainActivity.distance(metres) + "  ·  chạy " + MainActivity.duration(moving);
+        return trips.size() + " chuyến, " + MainActivity.distance(metres) + ", chạy " + MainActivity.duration(moving);
     }
 
-    private int dp(float v) { return Math.round(v * activity.getResources().getDisplayMetrics().density); }
 }

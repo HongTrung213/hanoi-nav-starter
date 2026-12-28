@@ -4,6 +4,7 @@
     <string name="app_name">TrGIS2</string>
     <string name="search_hint">Tìm đường, địa điểm miền Nam</string>
     <string name="covers">Bản đồ có Đông Nam Bộ, miền Tây, Đà Lạt, Phan Thiết, Nha Trang và Buôn Ma Thuột.</string>
+    <string name="centre_name">Nhà hát Thành phố</string>
     <string name="center" translatable="false">10.7769,106.7009</string>
     <string name="area" translatable="false">8.30,103.3,12.75,109.5</string>
     <bool name="has_zones">false</bool>

@@ -4,6 +4,7 @@
     <string name="app_name">TrGIS</string>
     <string name="search_hint">Tìm đường, địa điểm miền Bắc</string>
     <string name="covers">Bản đồ có 25 tỉnh thành miền Bắc.</string>
+    <string name="centre_name">Hồ Gươm</string>
     <string name="center" translatable="false">21.0287,105.8522</string>
     <string name="area" translatable="false">19.70,102.0,23.45,108.4</string>
     <bool name="has_zones">true</bool>

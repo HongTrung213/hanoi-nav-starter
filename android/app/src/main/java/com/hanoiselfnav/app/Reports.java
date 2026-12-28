@@ -20,10 +20,10 @@ import java.util.List;
 final class Reports {
     /** Label, warning kind, value, note. */
     static final Object[][] TYPES = {
-            {"📷 Camera phạt nguội", Hazard.CAMERA, 2, ""}, {"📸 Camera bắn tốc độ", Hazard.SPEED_CAMERA, 0, ""},
-            {"⚠️ Gờ giảm tốc", Hazard.BUMP, 0, ""}, {"🚦 Đèn giao thông", Hazard.SIGNAL, 0, ""},
-            {"⛔ Cấm rẽ trái", Hazard.SIGN, 0, "Cấm rẽ trái"}, {"⛔ Cấm rẽ phải", Hazard.SIGN, 0, "Cấm rẽ phải"},
-            {"⛔ Cấm quay đầu", Hazard.SIGN, 0, "Cấm quay đầu"}, {"⛔ Đường cấm", Hazard.SIGN, 0, "Đường cấm"},
+            {"Camera phạt nguội", Hazard.CAMERA, 2, ""}, {"Camera bắn tốc độ", Hazard.SPEED_CAMERA, 0, ""},
+            {"Gờ giảm tốc", Hazard.BUMP, 0, ""}, {"Đèn giao thông", Hazard.SIGNAL, 0, ""},
+            {"Cấm rẽ trái", Hazard.SIGN, 0, "Cấm rẽ trái"}, {"Cấm rẽ phải", Hazard.SIGN, 0, "Cấm rẽ phải"},
+            {"Cấm quay đầu", Hazard.SIGN, 0, "Cấm quay đầu"}, {"Đường cấm", Hazard.SIGN, 0, "Đường cấm"},
     };
 
     private final File file;

@@ -27,18 +27,20 @@ import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.hanoiselfnav.nav.FreeDrive;
 import com.hanoiselfnav.nav.Geo;
 import com.hanoiselfnav.nav.Hazard;
@@ -145,13 +147,29 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private ListView results;
     private LaneView turnIcon, laneView;
     private LimitView limitView;
-    private LinearLayout warnings, categories, modes, tabs, floors, tripCards;
-    private TextView turnDistance, turnText, laneText, speedText, driveMain, driveSub, muteButton;
+    private Ui look;
+    private LinearLayout hazardMore, categories, modes, floors, tripCards;
+    private View hazardCard;
+    private TextView turnDistance, turnText, laneText, speedText, driveMain, driveSub;
+    private ImageView muteButton;
+    private boolean typing;
+    private int topInset;
+
+    /** The buttons and panels are dark together with the map. It must be known before the first view is made. */
+    @Override
+    protected void attachBaseContext(Context base) {
+        String app = base.getPackageName() + ".", name = getClass().getName();  // where getPreferences() keeps them
+        SharedPreferences prefs = base.getSharedPreferences(name.startsWith(app) ? name.substring(app.length()) : name, MODE_PRIVATE);
+        AppCompatDelegate.setDefaultNightMode(prefs.getBoolean("dark", false) ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO);
+        super.attachBaseContext(base);
+    }
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        look = new Ui(this);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightNavigationBars(getResources().getBoolean(R.bool.day));
         MapLibre.getInstance(this);
         Tiles.attach(this);
         setContentView(R.layout.activity_main);
@@ -166,10 +184,10 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         laneView = findViewById(R.id.laneView);
         laneText = findViewById(R.id.laneText);
         limitView = findViewById(R.id.limitView);
-        warnings = findViewById(R.id.warnings);
+        hazardCard = findViewById(R.id.hazardCard);
+        hazardMore = findViewById(R.id.hazardMore);
         categories = findViewById(R.id.categories);
         modes = findViewById(R.id.modes);
-        tabs = findViewById(R.id.tabs);
         floors = findViewById(R.id.floors);
         tripCards = findViewById(R.id.trips);
         turnDistance = findViewById(R.id.turnDistance);
@@ -180,11 +198,13 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         muteButton = findViewById(R.id.muteButton);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.overlay), (v, in) -> {
             androidx.core.graphics.Insets i = in.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
-            v.setPadding(i.left, i.top, i.right, i.bottom);
-            // With the keyboard open there is only room for the search results.
-            boolean typing = in.isVisible(WindowInsetsCompat.Type.ime());
-            findViewById(R.id.mapButtons).setVisibility(typing ? View.GONE : View.VISIBLE);
-            tabs.setVisibility(typing ? View.GONE : View.VISIBLE);
+            typing = in.isVisible(WindowInsetsCompat.Type.ime());
+            // The white of the panel goes on under the system's own bar.
+            v.setPadding(i.left, i.top, i.right, typing ? i.bottom : 0);
+            findViewById(R.id.sheet).setPadding(dp(16), dp(16), dp(16), dp(16) + (typing ? 0 : i.bottom));
+            topInset = i.top;
+            showRows();
+            placeMapMarks();
             return in;
         });
         locations = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
@@ -197,12 +217,21 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         });
         voice = new Voice(this, ok -> vietnamese = ok);
         SharedPreferences prefs = getPreferences(MODE_PRIVATE);
-        panel = new LayerPanel(this, prefs, this::loadStyle);
+        panel = new LayerPanel(this, prefs, new LayerPanel.Actions() {
+            @Override public void theme(boolean dark) {
+                // Makes the activity again, in the other colours. The camera is kept by onSaveInstanceState.
+                AppCompatDelegate.setDefaultNightMode(dark ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO);
+            }
+            @Override public boolean tilted() { return tilted; }
+            @Override public void tilt(boolean on) { if (on != tilted) turnView(); }
+            @Override public void add() { report(); }
+            @Override public void added() { manageReports(); }
+        });
         setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         mode = Math.min(prefs.getInt("travel", 0), MODES.length - 1);
         saved = new Saved(prefs);
         voice.muted = prefs.getBoolean("muted", false);
-        muteButton.setText(voice.muted ? "🔇" : "🔊");
+        muteButton.setImageResource(voice.muted ? R.drawable.ic_mute : R.drawable.ic_sound);
         permission = registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), r -> {
             if (allowed()) {
                 startGps();
@@ -218,13 +247,18 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         });
         mapView.getMapAsync(m -> {
             map = m;
-            map.setCameraPosition(new CameraPosition.Builder().target(center).zoom(15.4).tilt(50).bearing(-15).build());
+            double[] at = state == null ? null : state.getDoubleArray("camera");
+            centred = at != null;
+            if (at != null) tilted = at[3] > 0;
+            map.setCameraPosition(at == null ? new CameraPosition.Builder().target(center).zoom(15.4).tilt(50).bearing(-15).build()
+                    : new CameraPosition.Builder().target(new LatLng(at[0], at[1])).zoom(at[2]).tilt(at[3]).bearing(at[4]).build());
             map.setMinZoomPreference(5);
             map.setMaxZoomPreference(19);
             map.getUiSettings().setLogoEnabled(false);
             map.getUiSettings().setAttributionGravity(android.view.Gravity.TOP | android.view.Gravity.START);
-            map.getUiSettings().setAttributionMargins(dp(8), dp(44), 0, 0);
-            map.getUiSettings().setCompassMargins(0, dp(108), dp(12), 0);
+            map.getUiSettings().setAttributionTintColor(getColor(R.color.muted));
+            map.getUiSettings().setCompassImage(java.util.Objects.requireNonNull(getDrawable(R.drawable.compass)));
+            placeMapMarks();
             map.addOnMapClickListener(this::tapped);
             map.addOnMapLongClickListener(p -> {
                 dropPin(p);
@@ -257,7 +291,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             } catch (Exception e) {
                 Log.e(TAG, "pack", e);
                 ui.post(() -> {
-                    findViewById(R.id.loading).setBackgroundColor(0xFFFFFFFF);
+                    findViewById(R.id.loading).setBackgroundColor(getColor(R.color.surface));
                     this.<TextView>findViewById(R.id.loadingText).setText("Không mở được dữ liệu bản đồ. Kiểm tra máy còn ít nhất 100 MB trống rồi mở lại.\n\n" + e.getMessage());
                 });
             }
@@ -270,7 +304,14 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         loadStyle();
     }
 
-    /** Also used to switch between the light and the dark map, so everything drawn on top is put back. */
+    /** The compass and the source of the map, clear of the status bar and the buttons. */
+    private void placeMapMarks() {
+        if (map == null) return;
+        map.getUiSettings().setAttributionMargins(dp(12), topInset + dp(14), 0, 0);
+        map.getUiSettings().setCompassMargins(0, topInset + dp(70), dp(12), 0);
+        map.getUiSettings().setCompassEnabled(screen != Screen.DRIVE && screen != Screen.ROUTE);
+    }
+
     private void loadStyle() {
         String json;
         try {
@@ -281,8 +322,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             return;
         }
         map.setStyle(new Style.Builder().fromJson(json), style -> {
-            boolean first = layers == null;
-            layers = new MapLayers(style, getResources().getDisplayMetrics().density, panel.dark());
+            layers = new MapLayers(this, style, panel.dark());
             panel.attach(style, json);
             drawHazards();
             layers.route(route);
@@ -291,10 +331,6 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             lookInside();
             layers.pins(place != null ? Collections.singletonList(place) : screen == Screen.ROUTE ? Collections.emptyList() : found);
             if (here != null) layers.me(here.getLatitude(), here.getLongitude(), here.hasBearing() ? here.getBearing() : 0);
-            if (!first) {
-                Log.i(TAG, "map changed");
-                return;
-            }
             findViewById(R.id.loading).setVisibility(View.GONE);
             Log.i(TAG, "map ready");
             if (allowed()) {
@@ -323,29 +359,31 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     // ---- Buttons and screens -----------------------------------------------
 
     private void bindControls() {
-        chip(categories, "🏠 Nhà", v -> goTo("home", "nhà"));
-        chip(categories, "💼 Cơ quan", v -> goTo("work", "cơ quan"));
-        for (String[] c : Places.CATEGORIES) chip(categories, c[0], v -> showCategory(c));
-        if (getResources().getBoolean(R.bool.has_zones)) chip(categories, "♻️ Vùng phát thải thấp", v -> showZones());
-        findViewById(R.id.vehicle).setOnClickListener(v -> chooseVehicle(() -> {
+        chip(categories, R.drawable.ic_home, "Nhà", v -> goTo("home", "nhà"));
+        chip(categories, R.drawable.ic_work, "Cơ quan", v -> goTo("work", "cơ quan"));
+        for (String[] c : Places.CATEGORIES) chip(categories, Icons.type(c[1]), c[0], v -> showCategory(c));
+        if (getResources().getBoolean(R.bool.has_zones)) chip(categories, R.drawable.ic_zone, "Vùng phát thải thấp", v -> showZones());
+        look.tap(findViewById(R.id.vehicle), v -> chooseVehicle(() -> {
             tripKey = "";
             planRoute();
         }));
         for (int i = 0; i < MODES.length; i++) {
             int k = i;
-            tile(modes, MODE_ICONS[i], "–", R.drawable.mode_tile, v -> {
+            mode(MODE_ICONS[i], v -> {
                 mode = k;
                 getPreferences(MODE_PRIVATE).edit().putInt("travel", k).apply();
                 planRoute();
             }).setContentDescription(MODE_NAMES[i]);
         }
-        tile(tabs, R.drawable.ic_search, "Tìm kiếm", 0, v -> {
-            searchText.requestFocus();
-            ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(searchText, 0);
-        }).setSelected(true);
-        tile(tabs, R.drawable.ic_route, "Chỉ đường", 0, v -> pick(Pick.TO));
-        tile(tabs, R.drawable.ic_drive, "Lái xe", 0, v -> withLocation(this::startFreeDrive));
-        tile(tabs, R.drawable.ic_history, "Lịch sử", 0, v -> {
+        findViewById(R.id.goDrive).setSelected(true);
+        look.tap(findViewById(R.id.goDrive), v -> withLocation(this::startFreeDrive));
+        look.tap(findViewById(R.id.goRoute), v -> pick(Pick.TO));
+        look.tap(findViewById(R.id.goSaved), v -> showSaved());
+        findViewById(R.id.clearSearch).setOnClickListener(v -> {
+            searchText.setText("");
+            showResults(new ArrayList<>());
+        });
+        look.tap(findViewById(R.id.goHistory), v -> {
             hideKeyboard();
             if (pack == null) return;
             tidyHistory();  // names the ends of trips recorded in the background
@@ -354,7 +392,6 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         findViewById(R.id.closeTrack).setOnClickListener(v -> show(Screen.BROWSE));
         findViewById(R.id.trackList).setOnClickListener(v -> back());
         findViewById(R.id.deleteTrack).setOnClickListener(v -> deleteTrack());
-        tile(tabs, R.drawable.ic_saved, "Đã lưu", 0, v -> showSaved());
         findViewById(R.id.tripFrom).setOnClickListener(v -> pick(Pick.FROM));
         findViewById(R.id.tripTo).setOnClickListener(v -> pick(Pick.TO));
         findViewById(R.id.swapTrip).setOnClickListener(v -> {
@@ -364,15 +401,15 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             if (layers != null) layers.pins(Collections.singletonList(place));
             planRoute();
         });
-        findViewById(R.id.savePlace).setOnClickListener(v -> savePlace());
+        look.tap(findViewById(R.id.savePlace), v -> savePlace());
         LinearLayout options = findViewById(R.id.busOptions);
-        chip(options, "", v -> chooseTime());
-        chip(options, "Ít đi bộ", v -> {
+        chip(options, R.drawable.ic_clock, "", v -> chooseTime());
+        chip(options, 0, "Ít đi bộ", v -> {
             v.setSelected(!v.isSelected());
             tripKey = "";
             planRoute();
         });
-        chip(options, "Chi tiết", v -> {
+        chip(options, 0, "Chi tiết", v -> {
             v.setSelected(!v.isSelected());
             findViewById(R.id.stepScroll).setVisibility(v.isSelected() ? View.VISIBLE : View.GONE);
             if (shownTrip() != null) fit(shownTrip());
@@ -397,7 +434,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             back();
             if (screen == Screen.PLACE) back();
         });
-        findViewById(R.id.callPlace).setOnClickListener(v -> {
+        look.tap(findViewById(R.id.callPlace), v -> {
             String phone = place == null ? "" : place.info.optString("phone").split(";")[0].trim();
             try {
                 startActivity(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", phone, null)));
@@ -405,12 +442,11 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
                 toast(phone);
             }
         });
-        findViewById(R.id.callRide).setOnClickListener(v -> {
+        look.tap(findViewById(R.id.callRide), v -> {
             Places.Place to = place;
             if (to == null) return;
-            new AlertDialog.Builder(this).setTitle("Gọi xe đến " + to.name)
-                    .setItems(RideApps.NAMES, (d, i) -> toast(RideApps.open(this, i, to.name, to.detail, to.lat, to.lon)))
-                    .setNegativeButton("Hủy", null).show();
+            int[] cars = {R.drawable.ic_taxi, R.drawable.ic_taxi, R.drawable.ic_taxi};
+            look.menu("Gọi xe đến " + to.name, cars, RideApps.NAMES, i -> toast(RideApps.open(this, i, to.name, to.detail, to.lat, to.lon)));
         });
         findViewById(R.id.startNav).setOnClickListener(v -> withLocation(() -> {
             if (here == null) toast("Đang chờ GPS, bạn thử lại sau vài giây");
@@ -423,67 +459,56 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         findViewById(R.id.stopDrive).setOnClickListener(v -> back());
         findViewById(R.id.zoomIn).setOnClickListener(v -> { if (map != null) map.animateCamera(CameraUpdateFactory.zoomIn()); });
         findViewById(R.id.zoomOut).setOnClickListener(v -> { if (map != null) map.animateCamera(CameraUpdateFactory.zoomOut()); });
-        findViewById(R.id.tiltButton).setOnClickListener(v -> {
-            tilted = !tilted;
-            ((TextView) v).setText(tilted ? "3D" : "2D");
-            if (map != null) map.animateCamera(CameraUpdateFactory.tiltTo(tilted ? 55 : 0));
-        });
-        findViewById(R.id.locateButton).setOnClickListener(v -> withLocation(() -> {
+        look.tap(findViewById(R.id.tiltButton), v -> turnView());
+        look.tap(findViewById(R.id.locateButton), v -> withLocation(() -> {
             follow = true;
             if (here == null) toast("Đang chờ GPS…");
             else if (map != null) map.animateCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(here.getLatitude(), here.getLongitude()), 16.5));
         }));
-        findViewById(R.id.layersButton).setOnClickListener(v -> {
+        look.tap(findViewById(R.id.layersButton), v -> {
             if (layers != null) panel.open();
         });
-        findViewById(R.id.reportButton).setOnClickListener(v -> report());
-        findViewById(R.id.reportButton).setOnLongClickListener(v -> {
-            manageReports();
-            return true;
-        });
-        muteButton.setOnClickListener(v -> {
+        look.tap(findViewById(R.id.reportButton), v -> report());
+        look.tap(muteButton, v -> {
             voice.muted = !voice.muted;
             if (voice.muted) voice.quiet(); else voice.say(Collections.singletonList("Đã bật giọng đọc"));
-            muteButton.setText(voice.muted ? "🔇" : "🔊");
+            muteButton.setImageResource(voice.muted ? R.drawable.ic_mute : R.drawable.ic_sound);
             getPreferences(MODE_PRIVATE).edit().putBoolean("muted", voice.muted).apply();
         });
     }
 
-    private void chip(LinearLayout row, String text, View.OnClickListener click) {
-        TextView t = new TextView(this);
-        t.setText(text);
-        t.setTextSize(15);
-        t.setTextColor(androidx.core.content.ContextCompat.getColorStateList(this, R.color.chip_text));
-        t.setBackgroundResource(R.drawable.chip);
-        t.setPadding(dp(13), 0, dp(13), 0);
-        t.setGravity(android.view.Gravity.CENTER);
-        t.setOnClickListener(click);
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42));
-        p.setMarginEnd(dp(8));
-        row.addView(t, p);
+    private void chip(LinearLayout row, int icon, String text, View.OnClickListener click) {
+        TextView t = look.label(icon, text, 15, R.drawable.chip, R.color.on_plate_ink, 44);
+        t.setCompoundDrawableTintList(look.colour(R.color.on_plate_accent));
+        row.addView(look.tap(t, click));
     }
 
-    /** One of several equal tiles in a row: a picture with a word below. */
-    private TextView tile(LinearLayout row, int icon, String text, int back, View.OnClickListener click) {
-        TextView t = new TextView(this);
-        android.content.res.ColorStateList tint = androidx.core.content.ContextCompat.getColorStateList(this, R.color.tab_tint);
-        t.setText(text);
-        t.setTextSize(12);
-        t.setTextColor(tint);
+    /** One way of travelling: its picture with the time below. */
+    private View mode(int icon, View.OnClickListener click) {
+        LinearLayout box = look.column();
+        box.setGravity(android.view.Gravity.CENTER);
+        box.setBackgroundResource(R.drawable.segment);
+        box.addView(look.icon(icon, R.color.on_plate_muted, 24));
+        TextView t = look.text("–", 13, R.color.on_plate_muted, false);
         t.setMaxLines(1);
-        t.setGravity(android.view.Gravity.CENTER);
-        t.setPadding(0, dp(5), 0, dp(4));
-        android.graphics.drawable.Drawable d = androidx.core.content.ContextCompat.getDrawable(this, icon);
-        if (d != null) {
-            d = d.mutate();
-            d.setTintList(tint);
-            d.setBounds(0, 0, dp(24), dp(24));
-        }
-        t.setCompoundDrawables(null, d, null, null);
-        if (back != 0) t.setBackgroundResource(back);
-        t.setOnClickListener(click);
-        row.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
-        return t;
+        box.addView(t);
+        modes.addView(look.tap(box, click), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
+        return box;
+    }
+
+    private void turnView() {
+        tilted = !tilted;
+        this.<TextView>findViewById(R.id.tiltButton).setText(tilted ? "3D" : "2D");
+        if (map != null) map.animateCamera(CameraUpdateFactory.tiltTo(tilted ? 55 : 0));
+    }
+
+    /** With the keyboard or a list open there is no room for the rest. */
+    private void showRows() {
+        boolean list = results.getVisibility() == View.VISIBLE;
+        findViewById(R.id.categoryScroll).setVisibility(typing ? View.GONE : View.VISIBLE);
+        findViewById(R.id.actions).setVisibility(typing || list ? View.GONE : View.VISIBLE);
+        findViewById(R.id.clearSearch).setVisibility(list || searchText.length() > 0 ? View.VISIBLE : View.GONE);
+        findViewById(R.id.mapButtons).setVisibility(typing ? View.GONE : View.VISIBLE);
     }
 
     private void show(Screen s) {
@@ -502,9 +527,13 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         findViewById(R.id.drivePanel).setVisibility(s == Screen.DRIVE ? View.VISIBLE : View.GONE);
         findViewById(R.id.navPanel).setVisibility(s == Screen.DRIVE && navigator != null ? View.VISIBLE : View.GONE);
         findViewById(R.id.speedBox).setVisibility(s == Screen.DRIVE ? View.VISIBLE : View.GONE);
-        findViewById(R.id.zoomIn).setVisibility(s == Screen.DRIVE ? View.GONE : View.VISIBLE);
-        findViewById(R.id.zoomOut).setVisibility(s == Screen.DRIVE ? View.GONE : View.VISIBLE);
-        warnings.removeAllViews();
+        findViewById(R.id.zoomBox).setVisibility(s == Screen.DRIVE ? View.GONE : View.VISIBLE);
+        findViewById(R.id.reportButton).setVisibility(s == Screen.DRIVE ? View.VISIBLE : View.GONE);
+        findViewById(R.id.tiltButton).setVisibility(s == Screen.DRIVE ? View.VISIBLE : View.GONE);
+        this.<TextView>findViewById(R.id.tiltButton).setText(tilted ? "3D" : "2D");
+        showWarnings(new ArrayList<>(), 0);
+        showRows();
+        placeMapMarks();
         if (s == Screen.DRIVE) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         lookInside();
@@ -600,7 +629,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
                     LatLngBounds.Builder b = new LatLngBounds.Builder().include(new LatLng(at[0], at[1]));
                     for (Places.Place p : list.subList(0, Math.min(8, list.size()))) b.include(new LatLng(p.lat, p.lon));
                     follow = false;
-                    map.animateCamera(CameraUpdateFactory.newLatLngBounds(b.build(), dp(40), dp(90), dp(70), dp(420)));
+                    map.animateCamera(CameraUpdateFactory.newLatLngBounds(b.build(), dp(40), dp(90), dp(70), Math.min(dp(480), mapView.getHeight() * 6 / 10)));
                 }
             });
         });
@@ -612,20 +641,21 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         found = list;
         boolean asked = always || searchText.getText().toString().trim().length() >= 2 || !list.isEmpty();
         results.setVisibility(asked ? View.VISIBLE : View.GONE);
-        List<String> rows = new ArrayList<>();
-        for (Places.Place p : list) rows.add(p.mark + p.name);
-        if (list.isEmpty()) rows.add(none);
-        results.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_list_item_2, android.R.id.text1, rows) {
+        showRows();
+        List<Places.Place> rows = new ArrayList<>(list);
+        if (list.isEmpty()) rows.add(null);  // one row that says so
+        results.setAdapter(new ArrayAdapter<Places.Place>(this, R.layout.item_place, rows) {
             @NonNull @Override public View getView(int i, View old, @NonNull ViewGroup parent) {
-                View v = super.getView(i, old, parent);
-                TextView sub = v.findViewById(android.R.id.text2);
-                if (i >= list.size()) {
-                    sub.setText("");
-                } else {
-                    Places.Place p = list.get(i);
-                    if (p.kind.equals("here")) sub.setText(here == null ? "Chưa có GPS, tính từ Hồ Gươm" : "Theo GPS của máy");
-                    else sub.setText(String.join(" · ", p.typeName(), distance(p.metres)) + (p.detail.isEmpty() ? "" : " · " + p.detail));
-                }
+                View v = old != null ? old : getLayoutInflater().inflate(R.layout.item_place, parent, false);
+                TextView name = v.findViewById(R.id.itemName), sub = v.findViewById(R.id.itemSub), far = v.findViewById(R.id.itemFar);
+                Places.Place p = getItem(i);
+                v.<ImageView>findViewById(R.id.itemIcon).setImageResource(p == null ? R.drawable.ic_search : Icons.of(p));
+                name.setText(p == null ? none : p.name);
+                sub.setVisibility(p == null ? View.GONE : View.VISIBLE);
+                boolean own = p != null && p.kind.equals("here");
+                far.setText(p == null || own ? "" : distance(p.metres));
+                if (own) sub.setText(here == null ? "Chưa có GPS, tính từ " + getString(R.string.centre_name) : "Theo GPS của máy");
+                else if (p != null) sub.setText(p.detail.isEmpty() ? p.typeName() : p.typeName() + ", " + p.detail);
                 return v;
             }
         });
@@ -638,7 +668,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         double[] at = here != null ? near() : new double[]{center.getLatitude(), center.getLongitude()};
         Places.Place p = new Places.Place();
         p.kind = "here";
-        p.name = here != null ? "Vị trí của tôi" : "Hồ Gươm (chưa có GPS)";
+        p.name = here != null ? "Vị trí của tôi" : getString(R.string.centre_name) + " (chưa có GPS)";
         p.lat = at[0];
         p.lon = at[1];
         return p;
@@ -682,7 +712,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         for (String key : new String[]{"work", "home"}) {
             Places.Place p = saved.get(key);
             if (p == null) continue;
-            p.mark = key.equals("home") ? "🏠 " : "💼 ";
+            p.icon = key.equals("home") ? R.drawable.ic_home : R.drawable.ic_work;
             all.add(0, p);
         }
         double[] at = near();
@@ -697,12 +727,13 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         Places.Place p = place;
         if (p == null) return;
         boolean kept = saved.has(p);
-        String[] rows = {kept ? "⭐ Bỏ khỏi danh sách đã lưu" : "⭐ Thêm vào danh sách đã lưu", "🏠 Đặt làm nhà", "💼 Đặt làm cơ quan"};
-        new AlertDialog.Builder(this).setTitle(p.name).setItems(rows, (d, i) -> {
+        String[] rows = {kept ? "Bỏ khỏi danh sách đã lưu" : "Thêm vào danh sách đã lưu", "Đặt làm nhà", "Đặt làm cơ quan"};
+        look.menu(p.name, new int[]{R.drawable.ic_saved, R.drawable.ic_home, R.drawable.ic_work}, rows, i -> {
             if (i == 0) saved.toggle(p); else saved.set(i == 1 ? "home" : "work", p);
             Log.i(TAG, "saved " + i);
             toast(i == 0 && kept ? "Đã bỏ lưu" : "Đã lưu trên máy này");
-        }).setNegativeButton("Hủy", null).show();
+            showKept(p);
+        });
     }
 
     private void showPlace(Places.Place p) {
@@ -724,21 +755,37 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         }
         place = p;
         ((TextView) findViewById(R.id.placeName)).setText(p.name);
-        StringBuilder s = new StringBuilder(p.typeName());
         double[] at = near();
-        s.append(" · ").append(distance(Geo.distance(at[0], at[1], p.lat, p.lon)));
-        if (!p.detail.isEmpty()) s.append("\n📍 ").append(p.detail);
+        this.<TextView>findViewById(R.id.placeDetail).setText(p.typeName() + ", cách " + distance(Geo.distance(at[0], at[1], p.lat, p.lon)));
+        LinearLayout rows = findViewById(R.id.placeRows);
+        rows.removeAllViews();
+        placeRow(rows, R.drawable.ic_place, p.detail);
         String hours = p.info.optString("hours"), phone = p.info.optString("phone"), web = p.info.optString("web"), levels = p.info.optString("levels");
-        if (!hours.isEmpty()) s.append("\n🕒 ").append(hours.replace("24/7", "Mở cả ngày"));
-        if (!phone.isEmpty()) s.append("\n📞 ").append(phone);
-        if (!web.isEmpty()) s.append("\n🌐 ").append(web);
-        if (!levels.isEmpty()) s.append("\n🏢 ").append(levels).append(" tầng");
-        ((TextView) findViewById(R.id.placeDetail)).setText(s);
+        placeRow(rows, R.drawable.ic_clock, hours.replace("24/7", "Mở cả ngày"));
+        placeRow(rows, R.drawable.ic_call, phone);
+        placeRow(rows, R.drawable.ic_web, web);
+        placeRow(rows, R.drawable.ic_building, levels.isEmpty() ? "" : levels + " tầng");
+        showKept(p);
         findViewById(R.id.callPlace).setVisibility(phone.isEmpty() ? View.GONE : View.VISIBLE);
         if (layers != null) layers.pins(Collections.singletonList(p));
         follow = false;
         if (map != null) map.animateCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(p.lat, p.lon), Math.max(16.3, map.getCameraPosition().zoom)));
         show(Screen.PLACE);
+    }
+
+    private void placeRow(LinearLayout rows, int icon, String s) {
+        if (s.isEmpty()) return;
+        TextView t = look.text(s, 15, R.color.ink, false);
+        t.setMaxLines(2);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        rows.addView(look.line(icon, R.color.muted, t, 36));
+    }
+
+    private void showKept(Places.Place p) {
+        TextView t = findViewById(R.id.savePlace);
+        boolean kept = saved.has(p);
+        t.setText(kept ? "Đã lưu" : "Lưu");
+        t.setCompoundDrawableTintList(look.colour(kept ? R.color.accent : R.color.ink));
     }
 
     private boolean tapped(LatLng at) {
@@ -798,9 +845,9 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
                     t.setText(Indoor.floorName(level));
                     t.setContentDescription("Tầng " + Indoor.floorName(level));
                     t.setTextSize(17);
-                    t.setTextColor(getColor(R.color.ink));
+                    t.setTextColor(look.colour(R.color.on_plate_ink));
                     t.setGravity(android.view.Gravity.CENTER);
-                    t.setBackgroundResource(R.drawable.floor);
+                    t.setBackgroundResource(R.drawable.segment);
                     t.setSelected(level == floor);
                     t.setOnClickListener(v -> {
                         floor = level;
@@ -808,7 +855,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
                         for (int k = 0; k < floors.getChildCount(); k++) floors.getChildAt(k).setSelected(floors.getChildAt(k) == v);
                         Log.i(TAG, "floor " + level);
                     });
-                    floors.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)));
+                    floors.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)));
                 }
                 Log.i(TAG, "inside " + b.name);
             }
@@ -843,7 +890,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         List<LowEmission.Vehicle> list = vehicles(m);
         String[] names = new String[list.size()];
         for (int i = 0; i < names.length; i++) names[i] = list.get(i).name;
-        new AlertDialog.Builder(this).setTitle("Xe của bạn")
+        new MaterialAlertDialogBuilder(this).setTitle("Xe của bạn")
                 .setSingleChoiceItems(names, list.indexOf(vehicle(m)), (d, i) -> {
                     getPreferences(MODE_PRIVATE).edit().putString("vehicle_" + m, list.get(i).id).apply();
                     Log.i(TAG, "vehicle " + list.get(i).id);
@@ -862,7 +909,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         }
         map.animateCamera(CameraUpdateFactory.newLatLngBounds(b.build(), dp(30), dp(90), dp(70), dp(260)));
         LowEmission.Vehicle v = vehicle(MODES[mode] == RoadGraph.CAR ? RoadGraph.CAR : RoadGraph.MOTO);
-        new AlertDialog.Builder(this).setTitle("Vùng phát thải thấp Hà Nội")
+        new MaterialAlertDialogBuilder(this).setTitle("Vùng phát thải thấp Hà Nội")
                 .setMessage(getString(R.string.zone_rules, v == null ? "" : v.name))
                 .setPositiveButton("Đổi loại xe", (d, w) -> chooseVehicle(this::showZones))
                 .setNegativeButton("Đóng", null).show();
@@ -885,13 +932,14 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             Arrays.fill(tried, false);
             trips = new ArrayList<>();
         }
-        ((TextView) findViewById(R.id.tripFrom)).setText(getString(R.string.trip_from, (start == null ? myPlace() : start).name));
-        ((TextView) findViewById(R.id.tripTo)).setText(getString(R.string.trip_to, place.name));
+        ((TextView) findViewById(R.id.tripFrom)).setText((start == null ? myPlace() : start).name);
+        ((TextView) findViewById(R.id.tripTo)).setText(place.name);
+        findViewById(R.id.tripFrom).setContentDescription("Điểm đi: " + (start == null ? myPlace() : start).name);
+        findViewById(R.id.tripTo).setContentDescription("Điểm đến: " + place.name);
         boolean bus = MODES[mode] == BUS;
         LowEmission.Vehicle v = vehicle(MODES[mode]);
-        TextView own = findViewById(R.id.vehicle);
-        own.setVisibility(v == null ? View.GONE : View.VISIBLE);
-        if (v != null) own.setText(getString(R.string.vehicle, v.name));
+        findViewById(R.id.vehicle).setVisibility(v == null ? View.GONE : View.VISIBLE);
+        if (v != null) this.<TextView>findViewById(R.id.vehicleName).setText(v.name);
         findViewById(R.id.busPanel).setVisibility(bus ? View.VISIBLE : View.GONE);
         findViewById(R.id.routeActions).setVisibility(bus ? View.GONE : View.VISIBLE);
         route = null;
@@ -902,6 +950,8 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         findViewById(R.id.startDemo).setEnabled(false);
         findViewById(R.id.routeSummary).setVisibility(View.VISIBLE);
         findViewById(R.id.routeDetail).setVisibility(View.GONE);
+        findViewById(R.id.tagScroll).setVisibility(View.GONE);
+        this.<TextView>findViewById(R.id.routeMore).setText("");
         ((TextView) findViewById(R.id.routeSummary)).setText("Đang tìm đường…");
         show(Screen.ROUTE);
         showTimes();
@@ -968,10 +1018,11 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     /** The time below each way of travelling. */
     private void showTimes() {
         for (int i = 0; i < MODES.length; i++) {
-            TextView t = (TextView) modes.getChildAt(i);
-            t.setSelected(i == mode);
+            modes.getChildAt(i).setSelected(i == mode);
+            TextView t = (TextView) ((ViewGroup) modes.getChildAt(i)).getChildAt(1);
             double min = MODES[i] == BUS ? (trips.isEmpty() ? 0 : trips.get(0).minutes) : routes[i] == null ? 0 : routes[i].seconds / 60;
             t.setText(min == 0 ? (tried[i] ? "không có" : "–") : shortTime(min));
+            modes.getChildAt(i).setContentDescription(MODE_NAMES[i] + ", " + t.getText());
         }
     }
 
@@ -996,7 +1047,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     }
 
     private void showTime() {
-        ((TextView) ((LinearLayout) findViewById(R.id.busOptions)).getChildAt(0)).setText("Đi lúc: " + (leaveAt < 0 ? "bây giờ" : clockText(leaveAt)));
+        ((TextView) ((LinearLayout) findViewById(R.id.busOptions)).getChildAt(0)).setText(leaveAt < 0 ? "Đi bây giờ" : "Đi lúc " + clockText(leaveAt));
     }
 
     private void chooseTime() {
@@ -1055,7 +1106,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         for (int i = 0; i < trips.size(); i++) {
             int k = i;
             View card = card(trips.get(i));
-            card.setOnClickListener(v -> chooseTrip(k));
+            look.tap(card, v -> chooseTrip(k));
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             p.setMarginEnd(dp(8));
             tripCards.addView(card, p);
@@ -1069,7 +1120,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         Transit.Trip t = trips.get(k);
         for (int i = 0; i < tripCards.getChildCount(); i++) tripCards.getChildAt(i).setSelected(i == k);
         layers.trip(t);
-        ((TextView) findViewById(R.id.steps)).setText(steps(t));
+        steps(t);
         fit(t);
     }
 
@@ -1095,14 +1146,18 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         for (Transit.Leg g : t.legs) {
             if (g.walk && g.minutes < 1.5 && t.legs.size() > 3) continue;
             TextView x = new TextView(this);
-            x.setText(g.walk ? "🚶" + Math.max(1, Math.round(g.minutes)) : String.join(" ", g.refs.subList(0, Math.min(3, g.refs.size()))));
+            x.setText(g.walk ? Math.max(1, Math.round(g.minutes)) + "'" : String.join(" ", g.refs.subList(0, Math.min(3, g.refs.size()))));
             x.setTextSize(14);
+            if (g.walk) {
+                x.setCompoundDrawablesRelative(look.drawable(R.drawable.ic_walk, 16), null, null, null);
+                x.setContentDescription("Đi bộ " + Math.max(1, Math.round(g.minutes)) + " phút");
+            }
             x.setGravity(android.view.Gravity.CENTER);
-            x.setTextColor(g.walk || androidx.core.graphics.ColorUtils.calculateLuminance(MapLayers.colour(g)) > 0.4 ? getColor(R.color.ink) : 0xFFFFFFFF);
+            x.setTextColor(g.walk ? getColor(R.color.ink) : inkOn(MapLayers.colour(g)));
             x.setPadding(dp(9), 0, dp(9), 0);
             android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
             d.setCornerRadius(dp(8));
-            d.setColor(g.walk ? 0xFFE8EBF0 : MapLayers.colour(g));
+            d.setColor(g.walk ? getColor(R.color.field) : MapLayers.colour(g));
             x.setBackground(d);
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30));
             p.setMarginEnd(dp(4));
@@ -1116,21 +1171,44 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
 
     private static String fare(Transit.Trip t) { return t.fare > 0 ? String.format(Locale.ROOT, "%,d đ", t.fare).replace(',', '.') : "chưa rõ giá"; }
 
-    private String steps(Transit.Trip t) {
-        StringBuilder s = new StringBuilder();
+    /** The trip step by step, below the cards. */
+    private void steps(Transit.Trip t) {
+        LinearLayout box = findViewById(R.id.steps);
+        box.removeAllViews();
         double at = clock();
         for (Transit.Leg g : t.legs) {
-            if (s.length() > 0) s.append("\n\n");
             if (g.walk) {
-                s.append("🚶 Đi bộ ").append(distance(g.metres)).append(", ").append(duration(g.minutes * 60));
+                step(box, R.drawable.ic_walk, getColor(R.color.field), "Đi bộ " + distance(g.metres), duration(g.minutes * 60));
             } else {
-                s.append(g.metro ? "🚇 Metro " : "🚌 Xe ").append(String.join(" hoặc ", g.refs)).append(" lúc khoảng ").append(clockText(at + g.wait));
-                s.append("\nLên: ").append(g.board).append("\nXuống: ").append(g.alight).append(" (").append(g.stops).append(" trạm, ").append(duration(g.minutes * 60)).append(")");
-                if (g.every > 0) s.append("\n").append(g.refs.get(0)).append(" chạy khoảng ").append(g.every).append(" phút một chuyến, chuyến cuối rời bến ").append(clockText(g.last));
+                String more = "Lên: " + g.board + "\nXuống: " + g.alight + " (" + g.stops + " trạm, " + duration(g.minutes * 60) + ")";
+                if (g.every > 0) more += "\n" + g.refs.get(0) + " chạy khoảng " + g.every + " phút một chuyến, chuyến cuối rời bến " + clockText(g.last);
+                step(box, g.metro ? R.drawable.ic_train : R.drawable.ic_bus, MapLayers.colour(g), (g.metro ? "Metro " : "Xe ") + String.join(" hoặc ", g.refs) + ", khoảng " + clockText(at + g.wait), more);
             }
             at += g.minutes + g.wait;
         }
-        return s.append("\n\n🏁 Đến nơi khoảng ").append(clockText(at)).toString();
+        step(box, R.drawable.ic_flag, getColor(R.color.goal), "Đến nơi khoảng " + clockText(at), "");
+    }
+
+    private void step(LinearLayout box, int icon, int back, String title, String more) {
+        LinearLayout row = look.row();
+        row.setGravity(android.view.Gravity.TOP);
+        row.setPadding(0, dp(6), 0, dp(6));
+        ImageView i = look.icon(icon, R.color.ink, 36);
+        i.setImageTintList(android.content.res.ColorStateList.valueOf(back == getColor(R.color.field) ? getColor(R.color.ink) : inkOn(back)));
+        i.setPadding(dp(8), dp(8), dp(8), dp(8));
+        i.setBackgroundResource(R.drawable.disc);
+        i.setBackgroundTintList(android.content.res.ColorStateList.valueOf(back));
+        ((LinearLayout.LayoutParams) i.getLayoutParams()).setMarginEnd(dp(12));
+        row.addView(i);
+        LinearLayout words = look.column();
+        words.addView(look.text(title, 16, R.color.ink, true));
+        if (!more.isEmpty()) {
+            TextView m = look.text(more, 14, R.color.muted, false);
+            m.setLineSpacing(dp(2), 1);
+            words.addView(m);
+        }
+        row.addView(look.wide(words));
+        box.addView(row);
     }
 
     private void fit(Transit.Trip t) {
@@ -1156,7 +1234,11 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         route = r;
         layers.route(r);
         TextView main = findViewById(R.id.routeSummary), sub = findViewById(R.id.routeDetail);
-        sub.setVisibility(View.VISIBLE);
+        LinearLayout tags = findViewById(R.id.routeTags);
+        tags.removeAllViews();
+        findViewById(R.id.tagScroll).setVisibility(View.GONE);
+        this.<TextView>findViewById(R.id.routeMore).setText("");
+        sub.setVisibility(r == null ? View.VISIBLE : View.GONE);
         findViewById(R.id.startNav).setEnabled(r != null);
         findViewById(R.id.startDemo).setEnabled(r != null);
         if (r == null) {
@@ -1170,10 +1252,16 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             if ((h.kind == Hazard.CAMERA && h.value > 0) || h.kind == Hazard.SPEED_CAMERA) cameras++;
             else if (h.kind == Hazard.SIGNAL) lights++;
             else if (h.kind == Hazard.SIGN) signs++;
-            else if (h.kind == Hazard.ZONE) zones.append("\n🚫 Tuyến phải vào ").append(h.note);
+            else if (h.kind == Hazard.ZONE) zones.append(zones.length() == 0 ? "" : "\n").append("Tuyến phải vào ").append(h.note);
         }
-        main.setText(duration(r.seconds) + " · " + distance(r.length));
-        sub.setText("📷 " + cameras + " điểm camera   🚦 " + lights + " đèn   ⛔ " + signs + " biển cấm rẽ" + zones);
+        main.setText(duration(r.seconds));
+        this.<TextView>findViewById(R.id.routeMore).setText(distance(r.length) + ", đến lúc " + arrival(r.seconds));
+        sub.setVisibility(zones.length() == 0 ? View.GONE : View.VISIBLE);
+        sub.setText(zones);
+        for (Object[] t : new Object[][]{{cameras, R.drawable.ic_camera, " camera"}, {lights, R.drawable.ic_signal, " đèn"}, {signs, R.drawable.ic_forbidden, " cấm rẽ"}}) {
+            if ((int) t[0] > 0) tags.addView(look.label((int) t[1], t[0] + (String) t[2], 14, R.drawable.tag, R.color.ink, 32));
+        }
+        findViewById(R.id.tagScroll).setVisibility(tags.getChildCount() == 0 ? View.GONE : View.VISIBLE);
         LatLngBounds.Builder b = new LatLngBounds.Builder();
         for (int i = 0; i < r.lat.length; i++) b.include(new LatLng(r.lat[i], r.lon[i]));
         b.include(new LatLng(r.lat[0] + 0.0005, r.lon[0] + 0.0005));
@@ -1212,7 +1300,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         driveMain.setText("Cảnh báo khi lái");
         driveSub.setText(here == null ? "Đang chờ GPS…" : "Không cần chọn điểm đến");
         speedText.setText("–");
-        limitView.show(0, false, false);
+        limitView.show(0, false);
         tooFast(false);
         if (here != null) drive(here.getLatitude(), here.getLongitude(), here.getAccuracy(), speed(here), course(here));
     }
@@ -1272,7 +1360,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     /** Answered once. Later it is a switch in "Lịch sử". */
     private void offerAuto() {
         if (!TrackService.ask(this)) return;
-        new AlertDialog.Builder(this).setTitle("Tự ghi đường đi?")
+        new MaterialAlertDialogBuilder(this).setTitle("Tự ghi đường đi?")
                 .setMessage(getString(R.string.app_name) + " chạy ngầm và tự lưu đường bạn đi, cả khi không mở app. Dữ liệu chỉ nằm trên máy này. Bật tắt lúc nào cũng được trong mục Lịch sử.")
                 .setPositiveButton("Bật", (d, w) -> {
                     TrackService.answered(this);
@@ -1299,7 +1387,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     /** Android wants this asked by itself, after the ordinary location permission. */
     private void askAlways() {
         if (android.os.Build.VERSION.SDK_INT < 29) return;
-        new AlertDialog.Builder(this).setTitle("Chọn Luôn cho phép")
+        new MaterialAlertDialogBuilder(this).setTitle("Chọn Luôn cho phép")
                 .setMessage("Ở màn hình tiếp theo, hãy chọn “Luôn cho phép” cho vị trí. Nhờ đó app tự ghi lại được sau khi máy khởi động lại.\n\nVới máy Xiaomi, bạn cũng nên bật Tự khởi chạy và đặt pin của " + getString(R.string.app_name) + " thành Không hạn chế, nếu không hệ thống có thể tắt việc ghi.")
                 .setPositiveButton("Tiếp tục", (d, w) -> {
                     askedAlwaysAt = SystemClock.elapsedRealtime();
@@ -1329,7 +1417,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
                 layers.track(trips);
                 History.Trip t = trips.get(0);
                 boolean one = trips.size() == 1;
-                this.<TextView>findViewById(R.id.trackMain).setText(HistoryPanel.day(t.began) + (one ? "\n" + HistoryPanel.clock(t.began) + " – " + HistoryPanel.clock(t.ended) + " · " + modeName(t.mode) : ""));
+                this.<TextView>findViewById(R.id.trackMain).setText(HistoryPanel.day(t.began) + (one ? "\n" + HistoryPanel.clock(t.began) + " đến " + HistoryPanel.clock(t.ended) + ", " + lower(modeName(t.mode)) : ""));
                 this.<TextView>findViewById(R.id.trackSub).setText(one ? HistoryPanel.ends(t) + "\n" + HistoryPanel.numbers(t) : HistoryPanel.total(trips));
                 findViewById(R.id.deleteTrack).setVisibility(one ? View.VISIBLE : View.GONE);
                 LatLngBounds.Builder b = new LatLngBounds.Builder();
@@ -1353,7 +1441,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             toast("Chuyến này đang được ghi. Bạn xóa được khi nó kết thúc.");
             return;
         }
-        new AlertDialog.Builder(this).setMessage("Xóa chuyến lúc " + HistoryPanel.clock(t.began) + " khỏi lịch sử? Không lấy lại được.")
+        new MaterialAlertDialogBuilder(this).setMessage("Xóa chuyến lúc " + HistoryPanel.clock(t.began) + " khỏi lịch sử? Không lấy lại được.")
                 .setPositiveButton("Xóa", (d, w) -> {
                     history.delete(t.id);
                     back();
@@ -1361,8 +1449,9 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     }
 
     private void tooFast(boolean on) {
-        speedText.setBackgroundTintList(on ? android.content.res.ColorStateList.valueOf(getColor(R.color.danger)) : null);
+        findViewById(R.id.speedBox).setBackgroundTintList(on ? look.colour(R.color.danger) : null);
         speedText.setTextColor(on ? android.graphics.Color.WHITE : getColor(R.color.ink));
+        this.<TextView>findViewById(R.id.speedUnit).setTextColor(on ? android.graphics.Color.WHITE : getColor(R.color.muted));
     }
 
     private void stopDrive() {
@@ -1390,7 +1479,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private long demoTime() { return demo ? (long) (demoAt / (40 / 3.6) * 1000) : SystemClock.elapsedRealtime(); }
 
     private void drive(double lat, double lon, double accuracy, double kmh, double course) {
-        speedText.setText(String.format(Locale.ROOT, "%d\nkm/h", Math.round(kmh)));
+        speedText.setText(String.valueOf(Math.round(kmh)));
         if (navigator == null) {
             if (freeDrive == null) return;
             if (SystemClock.elapsedRealtime() - zonesAt > 60_000 || zonesAt == 0) {  // the hours of a zone can begin while driving
@@ -1398,13 +1487,11 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
                 freeDrive.setClosed(closedZones(MODES[mode] == RoadGraph.CAR ? RoadGraph.CAR : RoadGraph.MOTO, lat, lon));
             }
             FreeDrive.State s = freeDrive.update(lat, lon, course, kmh, SystemClock.elapsedRealtime());
-            limitView.show(s.limit, s.limitPosted, s.overspeed);
+            limitView.show(s.limit, s.limitPosted);
             tooFast(s.overspeed);
-            if (recording != null && recording.metres >= History.SHORTEST_M) driveMain.setText(distance(recording.metres) + " · " + duration(recording.moving));
+            if (recording != null && recording.metres >= History.SHORTEST_M) driveMain.setText(distance(recording.metres) + ", " + duration(recording.moving));
             driveSub.setText(s.road.isEmpty() ? "Đường chưa có tên" : s.road);
-            List<String> rows = new ArrayList<>();
-            for (Hazard h : s.ahead) warn(rows, h, h.at);
-            showWarnings(rows);
+            showWarnings(s.ahead, 0);
             voice.say(s.say);
             for (String line : s.say) Log.i(TAG, "say " + line);
             if (s.beep) voice.beep();
@@ -1419,14 +1506,11 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         laneView.show(s.lanes);
         laneText.setVisibility(s.lanes == null ? View.GONE : View.VISIBLE);
         if (s.lanes != null) laneText.setText(sentence(s.lanes.text()) + (s.lanes.mapped ? "" : " (ước đoán, hãy nhìn vạch kẻ)"));
-        limitView.show(s.limit, s.limitPosted, s.overspeed);
+        limitView.show(s.limit, s.limitPosted);
         tooFast(s.overspeed);
-        driveMain.setText(duration(s.secondsLeft) + " · " + distance(s.remaining));
-        String eta = android.text.format.DateFormat.getTimeFormat(this).format(new java.util.Date(System.currentTimeMillis() + (long) (s.secondsLeft * 1000)));
-        driveSub.setText((demo ? "Chạy thử · " : "") + "Đến lúc " + eta + (s.road.isEmpty() ? "" : " · " + s.road));
-        List<String> rows = new ArrayList<>();
-        for (Hazard h : s.ahead) warn(rows, h, h.at - s.progress);
-        showWarnings(rows);
+        driveMain.setText(duration(s.secondsLeft));
+        driveSub.setText((demo ? "Chạy thử, " : "") + distance(s.remaining) + ", đến lúc " + arrival(s.secondsLeft));
+        showWarnings(s.ahead, s.progress);
         voice.say(s.say);
         for (String line : s.say) Log.i(TAG, "say " + line);
         if (s.beep) voice.beep();
@@ -1463,25 +1547,38 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         });
     }
 
-    private void warn(List<String> rows, Hazard h, double metres) {
-        if (rows.size() >= 3 || metres < 0 || (h.kind == Hazard.CAMERA && h.value == 0)) return;
-        rows.add(h.icon() + "  " + h.title() + " · " + distance(metres));
-    }
-
-    private void showWarnings(List<String> rows) {
-        while (warnings.getChildCount() > rows.size()) warnings.removeViewAt(warnings.getChildCount() - 1);
-        while (warnings.getChildCount() < rows.size()) {
-            TextView t = new TextView(this);
-            t.setTextSize(16);
-            t.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.ink));
-            t.setBackgroundResource(R.drawable.card);
-            t.setElevation(dp(3));
-            t.setPadding(dp(12), dp(7), dp(14), dp(7));
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            p.bottomMargin = dp(6);
-            warnings.addView(t, p);
+    /** The closest thing the rider must act on in full, up to three others small below it. */
+    private void showWarnings(List<Hazard> ahead, double from) {
+        Hazard main = null;
+        List<Hazard> more = new ArrayList<>();
+        for (Hazard h : ahead) {
+            if (h.at < from || (h.kind == Hazard.CAMERA && h.value == 0)) continue;
+            if (main == null && h.spoken()) main = h;
+            else if (more.size() < 3) more.add(h);
         }
-        for (int i = 0; i < rows.size(); i++) ((TextView) warnings.getChildAt(i)).setText(rows.get(i));
+        hazardCard.setVisibility(main == null ? View.GONE : View.VISIBLE);
+        if (main != null) {
+            ImageView icon = findViewById(R.id.hazardIcon);
+            icon.setImageResource(Icons.of(main));
+            icon.setBackgroundTintList(look.colour(Icons.colour(main)));
+            this.<TextView>findViewById(R.id.hazardTitle).setText(main.title());
+            this.<TextView>findViewById(R.id.hazardDistance).setText(distance(main.at - from));
+        }
+        while (hazardMore.getChildCount() > more.size()) hazardMore.removeViewAt(hazardMore.getChildCount() - 1);
+        for (int i = 0; i < more.size(); i++) {
+            Hazard h = more.get(i);
+            TextView t = (TextView) hazardMore.getChildAt(i);
+            if (t == null) {
+                t = look.label(Icons.of(h), "", 15, R.drawable.button, R.color.ink, 36);
+                t.setElevation(dp(3));
+                hazardMore.addView(t);
+            } else if (!Integer.valueOf(h.kind).equals(t.getTag())) {
+                t.setCompoundDrawablesRelative(look.drawable(Icons.of(h), 19), null, null, null);
+            }
+            t.setTag(h.kind);
+            t.setText(distance(h.at - from));
+            t.setContentDescription(h.title() + ", " + distance(h.at - from));
+        }
     }
 
     private void moveCamera(double lat, double lon, double bearing) {
@@ -1502,19 +1599,17 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         double lat = driving ? here.getLatitude() : c.getLatitude(), lon = driving ? here.getLongitude() : c.getLongitude();
         String[] names = new String[Reports.TYPES.length];
         for (int i = 0; i < names.length; i++) names[i] = (String) Reports.TYPES[i][0];
-        new AlertDialog.Builder(this)
-                .setTitle(driving ? "Báo tại vị trí của bạn" : "Thêm vào giữa bản đồ")
-                .setItems(names, (d, i) -> {
-                    try {
-                        reports.add(i, lat, lon);
-                        reportsChanged();
-                        toast("Đã lưu trên máy này. Giữ nút để xem hoặc xóa.");
-                    } catch (IOException e) {
-                        toast("Không lưu được: " + e.getMessage());
-                    }
-                })
-                .setNegativeButton("Hủy", null)
-                .show();
+        int[] icons = new int[names.length];
+        for (int i = 0; i < names.length; i++) icons[i] = Icons.of(new Hazard((int) Reports.TYPES[i][1], (int) Reports.TYPES[i][2], (String) Reports.TYPES[i][3], 0, 0));
+        look.menu(driving ? "Báo tại vị trí của bạn" : "Thêm vào giữa bản đồ", icons, names, i -> {
+            try {
+                reports.add(i, lat, lon);
+                reportsChanged();
+                toast("Đã lưu trên máy này. Xem hoặc xóa trong bảng Bản đồ.");
+            } catch (IOException e) {
+                toast("Không lưu được: " + e.getMessage());
+            }
+        });
     }
 
     private void manageReports() {
@@ -1523,11 +1618,14 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             return;
         }
         String[] rows = new String[reports.items.size()];
+        int[] icons = new int[rows.length];
         for (int i = 0; i < rows.length; i++) {
             Hazard h = reports.items.get(i);
-            rows[i] = h.icon() + " " + h.title() + "\n" + pack.graph.roadAt(h.lat, h.lon);
+            String road = pack.graph.roadAt(h.lat, h.lon);
+            rows[i] = h.title() + (road.isEmpty() ? "" : ", " + road);
+            icons[i] = Icons.of(h);
         }
-        new AlertDialog.Builder(this).setTitle("Chọn điểm để xóa").setItems(rows, (d, i) -> new AlertDialog.Builder(this)
+        look.menu("Chọn điểm để xóa", icons, rows, i -> new MaterialAlertDialogBuilder(this)
                 .setMessage("Xóa " + rows[i] + "?")
                 .setPositiveButton("Xóa", (d2, w) -> {
                     try {
@@ -1536,7 +1634,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
                     } catch (IOException e) {
                         toast("Không xóa được: " + e.getMessage());
                     }
-                }).setNegativeButton("Hủy", null).show()).setNegativeButton("Đóng", null).show();
+                }).setNegativeButton("Hủy", null).show());
     }
 
     private void reportsChanged() {
@@ -1637,6 +1735,20 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
 
     private static String sentence(String s) { return s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1); }
 
+    static String lower(String s) { return s.isEmpty() ? s : s.substring(0, 1).toLowerCase(Locale.ROOT) + s.substring(1); }
+
+    private static String arrival(double seconds) {
+        return new java.text.SimpleDateFormat("HH:mm", Locale.ROOT).format(new java.util.Date(System.currentTimeMillis() + (long) (seconds * 1000)));
+    }
+
+    /** Black or white, whichever can be read on this colour. */
+    private static int inkOn(int back) { return androidx.core.graphics.ColorUtils.calculateLuminance(back) > 0.3 ? 0xFF122033 : 0xFFFFFFFF; }
+
+    static int icon(int m) {
+        for (int i = 0; i < MODES.length; i++) if (MODES[i] == m) return MODE_ICONS[i];
+        return R.drawable.ic_history;
+    }
+
     static String modeName(int m) {
         for (int i = 0; i < MODES.length; i++) if (MODES[i] == m) return MODE_NAMES[i];
         return m == History.AUTO ? "Tự ghi" : "";
@@ -1683,6 +1795,8 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     protected void onSaveInstanceState(@NonNull Bundle out) {
         super.onSaveInstanceState(out);
         mapView.onSaveInstanceState(out);
+        CameraPosition c = map == null ? null : map.getCameraPosition();
+        if (c != null && c.target != null) out.putDoubleArray("camera", new double[]{c.target.getLatitude(), c.target.getLongitude(), c.zoom, c.tilt, c.bearing});
     }
 
     @Override

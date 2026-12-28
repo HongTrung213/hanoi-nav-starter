@@ -60,11 +60,11 @@ public final class LaneView extends View {
         int n = lanes.use.length;
         float w = getWidth() / (float) n;
         for (int i = 0; i < n; i++) {
-            fill.setColor(lanes.use[i] ? 0xFF1BA94C : 0x33000000);
+            fill.setColor(lanes.use[i] ? Color.WHITE : 0x40000000);
             c.drawRoundRect(i * w + 2, 2, (i + 1) * w - 2, h - 2, h * 0.12f, h * 0.12f, fill);
             String mark = i < lanes.turns.length ? lanes.turns[i] : "";
             String[] marks = mark.isEmpty() ? new String[]{lanes.mapped || !lanes.use[i] ? "through" : lanes.kind} : mark.split(";");
-            for (String m : marks) arrow(c, i * w + w / 2, h, m, lanes.use[i] ? Color.WHITE : 0x80FFFFFF);
+            for (String m : marks) arrow(c, i * w + w / 2, h, m, lanes.use[i] ? getContext().getColor(R.color.plate) : 0x99FFFFFF);
         }
         // Dashes between lanes, dashed frame when the advice is worked out rather than read from the map.
         edge.setStrokeWidth(h * 0.03f);
@@ -87,7 +87,7 @@ public final class LaneView extends View {
 
     private void arrow(Canvas c, float x, float h, String kind, int color) {
         pen.setColor(color);
-        pen.setStrokeWidth(h * 0.085f);
+        pen.setStrokeWidth(h * (turn != null ? 0.115f : 0.085f));
         fill.setColor(color);
         Path p = new Path();
         float top = h * 0.2f, bottom = h * 0.8f, side = h * 0.2f, endX = x, endY = top, dx = 0, dy = -1;
@@ -130,7 +130,7 @@ public final class LaneView extends View {
     }
 
     private void head(Canvas c, float x, float y, float dx, float dy, float h) {
-        float s = h * 0.14f;
+        float s = h * (turn != null ? 0.18f : 0.14f);
         Path t = new Path();
         t.moveTo(x + dx * s, y + dy * s);
         t.lineTo(x - dy * s, y + dx * s);

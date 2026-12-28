@@ -1,8 +1,19 @@
 <resources>
-    <color name="nav_green">#1BA94C</color>
-    <color name="nav_green_dark">#12633A</color>
-    <color name="nav_blue">#1B6EF3</color>
-    <color name="ink">#1A2230</color>
-    <color name="muted">#5B6675</color>
-    <color name="danger">#D92D20</color>
+    <!-- The one blue of the app is the blue of a road sign. The other colours have one meaning each. -->
+    <color name="plate">#0A56B0</color>        <!-- signs, the main button, what is chosen: white text on it -->
+    <color name="accent">#0A56B0</color>       <!-- blue text and icons on a surface -->
+    <color name="soft">#E3EDFA</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="field">#EEF2F7</color>
+    <color name="line">#D5DDE7</color>
+    <color name="ink">#122033</color>
+    <color name="muted">#53627A</color>
+    <color name="danger">#D32019</color>       <!-- too fast, cameras, stop -->
+    <color name="warn">#FFC61A</color>         <!-- something ahead -->
+    <color name="on_warn">#1A1A1A</color>
+    <color name="goal">#D9480F</color>         <!-- where the trip ends -->
+    <color name="zone">#1B8F4A</color>
+    <color name="map_back">#F3F2EE</color>
+    <color name="delete">#C21D16</color>
+    <bool name="day">true</bool>
 </resources>

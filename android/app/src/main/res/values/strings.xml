@@ -1,12 +1,8 @@
 <resources>
-    <string name="layer_tile" translatable="false">%1$s\n%2$s</string>
     <string name="layer_note">Giới hạn tốc độ chỉ hiện ở đường đã có dữ liệu biển báo.\nDữ liệu © OpenStreetMap. Biểu tượng Maki. Giọng đọc Piper VAIS-1000 (CC BY 4.0).</string>
     <string name="bus_note">Giờ là ước tính theo tần suất chạy xe trong OpenStreetMap. App không biết xe đang ở đâu.</string>
     <string name="trip_time">%1$s, đến %2$s</string>
     <string name="trip_direct">%1$s, không đổi xe</string>
     <string name="trip_changes">%1$s, đổi xe %2$d lần</string>
-    <string name="trip_from">Từ:  %1$s</string>
-    <string name="trip_to">Đến:  %1$s</string>
-    <string name="vehicle">♻️ %1$s  ▾</string>
     <string name="zone_rules">Theo Quyết định 3273/QĐ-UBND ngày 29/6/2026, tổng hợp từ báo chí ngày 23/12/2026.\n\nĐang áp dụng ở khu vực 1 (quanh Hồ Gươm): cấm mọi xe từ 19 đến 24 giờ thứ sáu, thứ bảy, chủ nhật.\n\nTừ 1/1/2027 đến 31/12/2027, khu vực 1, 2 và 3 (nét liền trên bản đồ): cấm xe máy xăng chạy ứng dụng và ô tô khí thải dưới mức 4. Xe máy xăng cá nhân vẫn được vào.\n\nNăm 2028 và 2029: mở rộng ra toàn Vành đai 1 (nét đứt), cấm thêm xe máy khí thải dưới mức 3.\n\nRanh giới do app vẽ theo tên phố. Khi đi hãy theo biển báo và công an.\n\nXe của bạn: %1$s</string>
 </resources>

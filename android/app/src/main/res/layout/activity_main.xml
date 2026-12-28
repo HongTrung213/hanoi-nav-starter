@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -17,18 +18,22 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="top"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:orientation="vertical"
-            android:padding="10dp">
+            android:padding="12dp">
 
+            <!-- The two ends of the trip -->
             <LinearLayout
                 android:id="@+id/tripPanel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/card"
-                android:elevation="6dp"
+                android:elevation="4dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="14dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="4dp"
                 android:visibility="gone">
 
                 <LinearLayout
@@ -37,23 +42,27 @@
                     android:layout_weight="1"
                     android:orientation="vertical">
 
-                    <TextView android:id="@+id/tripFrom" style="@style/TripEnd" android:contentDescription="Đổi điểm đi" />
-                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#E3E7ED" />
-                    <TextView android:id="@+id/tripTo" style="@style/TripEnd" android:contentDescription="Đổi điểm đến" />
+                    <TextView android:id="@+id/tripFrom" style="@style/TripEnd" android:drawableStart="@drawable/dot_from" />
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="26dp" android:background="@color/line" />
+                    <TextView android:id="@+id/tripTo" style="@style/TripEnd" android:drawableStart="@drawable/dot_to" />
                 </LinearLayout>
 
-                <ImageView android:id="@+id/swapTrip" style="@style/Plain" android:src="@drawable/ic_swap" android:contentDescription="Đổi chiều" />
-                <ImageView android:id="@+id/closeRoute" style="@style/Plain" android:src="@drawable/ic_close" android:contentDescription="Đóng" />
+                <ImageView android:id="@+id/swapTrip" style="@style/Plain" android:contentDescription="Đổi chiều" android:src="@drawable/ic_swap" />
+                <ImageView android:id="@+id/closeRoute" style="@style/Plain" android:contentDescription="Đóng" android:src="@drawable/ic_close" />
             </LinearLayout>
 
+            <!-- The next turn, as a blue direction sign -->
             <LinearLayout
                 android:id="@+id/navPanel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/card_nav"
-                android:elevation="6dp"
+                android:background="@drawable/sign"
+                android:elevation="5dp"
                 android:orientation="vertical"
-                android:padding="12dp"
+                android:paddingStart="16dp"
+                android:paddingTop="14dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="14dp"
                 android:visibility="gone">
 
                 <LinearLayout
@@ -62,34 +71,25 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <com.hanoiselfnav.app.LaneView
-                        android:id="@+id/turnIcon"
-                        android:layout_width="64dp"
-                        android:layout_height="64dp" />
+                    <com.hanoiselfnav.app.LaneView android:id="@+id/turnIcon" android:layout_width="68dp" android:layout_height="68dp" />
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
+                        android:layout_marginStart="12dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
 
-                        <TextView
-                            android:id="@+id/turnDistance"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textColor="#FFFFFF"
-                            android:textSize="28sp"
-                            android:textStyle="bold" />
-
+                        <TextView android:id="@+id/turnDistance" style="@style/Number" android:textColor="#FFFFFF" android:textSize="38sp" />
                         <TextView
                             android:id="@+id/turnText"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
                             android:ellipsize="end"
                             android:maxLines="2"
                             android:textColor="#FFFFFF"
-                            android:textSize="17sp" />
+                            android:textSize="18sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -112,14 +112,48 @@
                     android:visibility="gone" />
             </LinearLayout>
 
+            <!-- The closest warning in full, the others small below it -->
             <LinearLayout
-                android:id="@+id/warnings"
+                android:id="@+id/hazardCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/warn_card"
+                android:elevation="4dp"
+                android:gravity="center_vertical"
+                android:minHeight="60dp"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="8dp"
+                android:visibility="gone">
+
+                <ImageView android:id="@+id/hazardIcon" android:layout_width="42dp" android:layout_height="42dp" android:background="@drawable/disc" android:importantForAccessibility="no" android:padding="9dp" app:tint="#FFFFFF" />
+                <TextView
+                    android:id="@+id/hazardTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textColor="@color/on_warn"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+                <TextView android:id="@+id/hazardDistance" style="@style/Number" android:textColor="@color/on_warn" android:textSize="26sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/hazardMore"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:orientation="vertical" />
+                android:clipChildren="false"
+                android:orientation="horizontal" />
 
-            <ImageView android:id="@+id/layersButton" style="@style/Round" android:layout_gravity="end" android:padding="12dp" android:src="@drawable/ic_layers" android:contentDescription="Lớp bản đồ" />
+            <ImageView android:id="@+id/layersButton" style="@style/OnMap" android:layout_gravity="end" android:layout_marginTop="0dp" android:contentDescription="Bản đồ và các lớp" android:src="@drawable/ic_layers" />
         </LinearLayout>
 
         <LinearLayout
@@ -134,36 +168,38 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clipChildren="false"
+                android:clipToPadding="false"
                 android:paddingStart="12dp"
-                android:paddingEnd="12dp">
+                android:paddingEnd="12dp"
+                android:paddingBottom="12dp">
 
                 <LinearLayout
                     android:id="@+id/speedBox"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="bottom|start"
-                    android:layout_marginBottom="10dp"
-                    android:gravity="center"
+                    android:background="@drawable/card"
+                    android:elevation="4dp"
+                    android:gravity="center_vertical"
+                    android:minHeight="76dp"
                     android:orientation="horizontal"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="9dp"
                     android:visibility="gone">
 
-                    <TextView
-                        android:id="@+id/speedText"
-                        android:layout_width="68dp"
-                        android:layout_height="68dp"
-                        android:background="@drawable/round"
-                        android:elevation="4dp"
-                        android:gravity="center"
-                        android:lineSpacingMultiplier="0.8"
-                        android:textColor="@color/ink"
-                        android:textSize="20sp"
-                        android:textStyle="bold" />
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="5dp"
+                        android:gravity="center_horizontal"
+                        android:minWidth="54dp"
+                        android:orientation="vertical">
 
-                    <com.hanoiselfnav.app.LimitView
-                        android:id="@+id/limitView"
-                        android:layout_width="60dp"
-                        android:layout_height="60dp"
-                        android:layout_marginStart="8dp" />
+                        <TextView android:id="@+id/speedText" style="@style/Number" android:textSize="38sp" />
+                        <TextView android:id="@+id/speedUnit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="km/h" android:textColor="@color/muted" android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <com.hanoiselfnav.app.LimitView android:id="@+id/limitView" android:layout_width="60dp" android:layout_height="60dp" android:layout_marginStart="6dp" android:visibility="gone" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -171,11 +207,10 @@
                     android:layout_width="48dp"
                     android:layout_height="wrap_content"
                     android:layout_gravity="bottom|start"
-                    android:layout_marginBottom="10dp"
-                    android:background="@drawable/card"
-                    android:clipToOutline="true"
-                    android:elevation="4dp"
+                    android:background="@drawable/button"
+                    android:elevation="3dp"
                     android:orientation="vertical"
+                    android:padding="3dp"
                     android:visibility="gone" />
 
                 <LinearLayout
@@ -184,13 +219,25 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="bottom|end"
                     android:clipChildren="false"
+                    android:gravity="end"
                     android:orientation="vertical">
 
-                    <TextView android:id="@+id/reportButton" style="@style/Round" android:text="＋📷" android:textSize="13sp" android:contentDescription="Báo camera hoặc biển báo ở đây" />
-                    <TextView android:id="@+id/tiltButton" style="@style/Round" android:text="3D" android:contentDescription="Đổi góc nhìn 2D hoặc 3D" />
-                    <TextView android:id="@+id/zoomIn" style="@style/Round" android:text="+" android:contentDescription="Phóng to" />
-                    <TextView android:id="@+id/zoomOut" style="@style/Round" android:text="−" android:contentDescription="Thu nhỏ" />
-                    <TextView android:id="@+id/locateButton" style="@style/Round" android:text="◎" android:textColor="@color/nav_blue" android:textSize="24sp" android:contentDescription="Vị trí của tôi" />
+                    <TextView android:id="@+id/tiltButton" style="@style/OnMap" android:contentDescription="Đổi góc nhìn 2D hoặc 3D" android:padding="0dp" android:textSize="17sp" android:textStyle="bold" android:visibility="gone" />
+                    <ImageView android:id="@+id/reportButton" style="@style/OnMap" android:background="@drawable/button_warn" android:contentDescription="Báo camera hoặc biển báo ở đây" android:src="@drawable/ic_camera" android:visibility="gone" app:tint="@color/on_warn" />
+
+                    <LinearLayout
+                        android:id="@+id/zoomBox"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/button"
+                        android:elevation="3dp"
+                        android:orientation="vertical">
+
+                        <ImageView android:id="@+id/zoomIn" style="@style/Plain" android:contentDescription="Phóng to" android:src="@drawable/ic_plus" />
+                        <ImageView android:id="@+id/zoomOut" style="@style/Plain" android:contentDescription="Thu nhỏ" android:src="@drawable/ic_minus" />
+                    </LinearLayout>
+
+                    <ImageView android:id="@+id/locateButton" style="@style/OnMap" android:contentDescription="Vị trí của tôi" android:src="@drawable/ic_locate" app:tint="@color/accent" />
                 </LinearLayout>
             </FrameLayout>
 
@@ -203,7 +250,7 @@
                 android:elevation="10dp"
                 android:focusable="false"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="16dp">
 
                 <LinearLayout
                     android:id="@+id/browsePanel"
@@ -211,47 +258,75 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <EditText
-                        android:id="@+id/searchText"
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="50dp"
+                        android:layout_height="52dp"
                         android:background="@drawable/field"
-                        android:hint="@string/search_hint"
-                        android:imeOptions="actionSearch"
-                        android:importantForAutofill="no"
-                        android:inputType="text"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="16dp"
-                        android:singleLine="true"
-                        android:textSize="17sp" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="2dp">
+
+                        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:importantForAccessibility="no" android:src="@drawable/ic_search" app:tint="@color/muted" />
+                        <EditText
+                            android:id="@+id/searchText"
+                            android:saveEnabled="false"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:background="@null"
+                            android:hint="@string/search_hint"
+                            android:imeOptions="actionSearch"
+                            android:importantForAutofill="no"
+                            android:inputType="text"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="4dp"
+                            android:singleLine="true"
+                            android:textColor="@color/ink"
+                            android:textColorHint="@color/muted"
+                            android:textSize="17sp" />
+                        <ImageView android:id="@+id/clearSearch" style="@style/Plain" android:contentDescription="Xóa ô tìm kiếm" android:src="@drawable/ic_close" android:visibility="gone" app:tint="@color/muted" />
+                    </LinearLayout>
 
                     <HorizontalScrollView
+                        android:id="@+id/categoryScroll"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginStart="-16dp"
+                        android:layout_marginTop="12dp"
+                        android:layout_marginEnd="-16dp"
+                        android:clipToPadding="false"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="8dp"
                         android:scrollbars="none">
 
-                        <LinearLayout
-                            android:id="@+id/categories"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal" />
+                        <LinearLayout android:id="@+id/categories" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" />
                     </HorizontalScrollView>
 
                     <ListView
                         android:id="@+id/results"
                         android:layout_width="match_parent"
-                        android:layout_height="260dp"
-                        android:layout_marginTop="6dp"
+                        android:layout_height="300dp"
+                        android:layout_marginTop="8dp"
+                        android:divider="@color/line"
+                        android:dividerHeight="1px"
                         android:visibility="gone" />
 
                     <LinearLayout
-                        android:id="@+id/tabs"
+                        android:id="@+id/actions"
                         android:layout_width="match_parent"
-                        android:layout_height="52dp"
-                        android:layout_marginTop="8dp"
-                        android:layout_marginBottom="-6dp"
-                        android:orientation="horizontal" />
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
+
+                        <TextView android:id="@+id/goDrive" style="@style/Tile" android:drawableTop="@drawable/ic_drive" android:text="Lái xe" />
+                        <Space android:layout_width="8dp" android:layout_height="1dp" />
+                        <TextView android:id="@+id/goRoute" style="@style/Tile" android:drawableTop="@drawable/ic_route" android:text="Chỉ đường" />
+                        <Space android:layout_width="8dp" android:layout_height="1dp" />
+                        <TextView android:id="@+id/goSaved" style="@style/Tile" android:drawableTop="@drawable/ic_saved" android:text="Đã lưu" />
+                        <Space android:layout_width="8dp" android:layout_height="1dp" />
+                        <TextView android:id="@+id/goHistory" style="@style/Tile" android:drawableTop="@drawable/ic_history" android:text="Lịch sử" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <LinearLayout
@@ -261,34 +336,22 @@
                     android:orientation="vertical"
                     android:visibility="gone">
 
-                    <TextView
-                        android:id="@+id/trackMain"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/ink"
-                        android:textSize="19sp"
-                        android:textStyle="bold" />
+                    <LinearLayout style="@style/Head">
+                        <TextView android:id="@+id/trackMain" style="@style/HeadText" />
+                        <ImageView android:id="@+id/closeTrack" style="@style/HeadClose" />
+                    </LinearLayout>
 
-                    <TextView
-                        android:id="@+id/trackSub"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:lineSpacingExtra="3dp"
-                        android:textColor="@color/muted"
-                        android:textSize="15sp" />
+                    <TextView android:id="@+id/trackSub" style="@style/Muted" android:layout_marginTop="4dp" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="14dp"
                         android:orientation="horizontal">
 
-                        <Button android:id="@+id/trackList" style="@style/Action" android:text="Danh sách" />
+                        <Button android:id="@+id/trackList" style="@style/ActionSoft" android:text="Danh sách" app:icon="@drawable/ic_list" />
                         <Space android:layout_width="8dp" android:layout_height="1dp" />
-                        <Button android:id="@+id/deleteTrack" style="@style/ActionSoft" android:text="Xóa" />
-                        <Space android:layout_width="8dp" android:layout_height="1dp" />
-                        <Button android:id="@+id/closeTrack" style="@style/ActionSoft" android:text="Đóng" />
+                        <Button android:id="@+id/deleteTrack" style="@style/ActionSoft" android:text="Xóa" android:textColor="@color/delete" app:icon="@drawable/ic_delete" app:iconTint="@color/delete" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -299,44 +362,27 @@
                     android:orientation="vertical"
                     android:visibility="gone">
 
-                    <TextView
-                        android:id="@+id/placeName"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/ink"
-                        android:textSize="21sp"
-                        android:textStyle="bold" />
+                    <LinearLayout style="@style/Head">
+                        <TextView android:id="@+id/placeName" style="@style/HeadText" android:maxLines="3" />
+                        <ImageView android:id="@+id/closePlace" style="@style/HeadClose" />
+                    </LinearLayout>
 
-                    <TextView
-                        android:id="@+id/placeDetail"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:lineSpacingExtra="3dp"
-                        android:textColor="@color/muted"
-                        android:textSize="15sp" />
+                    <TextView android:id="@+id/placeDetail" style="@style/Muted" />
+                    <LinearLayout android:id="@+id/placeRows" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="vertical" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:orientation="horizontal">
-
-                        <Button android:id="@+id/directions" style="@style/Action" android:text="Chỉ đường" />
-                        <Space android:layout_width="8dp" android:layout_height="1dp" />
-                        <Button android:id="@+id/callPlace" style="@style/ActionSoft" android:text="Gọi điện" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="horizontal">
+                        <Button android:id="@+id/directions" style="@style/Action" android:text="Chỉ đường" app:icon="@drawable/ic_route" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
                         android:orientation="horizontal">
 
-                        <Button android:id="@+id/callRide" style="@style/ActionSoft" android:text="🚕 Gọi xe" />
-                        <Space android:layout_width="8dp" android:layout_height="1dp" />
-                        <Button android:id="@+id/savePlace" style="@style/ActionSoft" android:text="⭐ Lưu" />
-                        <Space android:layout_width="8dp" android:layout_height="1dp" />
-                        <Button android:id="@+id/closePlace" style="@style/ActionSoft" android:text="Đóng" />
+                        <TextView android:id="@+id/callPlace" style="@style/Tile" android:layout_marginEnd="8dp" android:drawableTop="@drawable/ic_call" android:text="Gọi điện" />
+                        <TextView android:id="@+id/callRide" style="@style/Tile" android:layout_marginEnd="8dp" android:drawableTop="@drawable/ic_taxi" android:text="Gọi xe" />
+                        <TextView android:id="@+id/savePlace" style="@style/Tile" android:drawableTop="@drawable/ic_saved" android:text="Lưu" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -350,36 +396,42 @@
                     <LinearLayout
                         android:id="@+id/modes"
                         android:layout_width="match_parent"
-                        android:layout_height="58dp"
+                        android:layout_height="60dp"
                         android:background="@drawable/field"
-                        android:orientation="horizontal" />
+                        android:orientation="horizontal"
+                        android:padding="4dp" />
 
-                    <TextView
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:baselineAligned="true"
+                        android:orientation="horizontal">
+
+                        <TextView android:id="@+id/routeSummary" style="@style/Number" android:textSize="30sp" />
+                        <TextView android:id="@+id/routeMore" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:textColor="@color/muted" android:textSize="16sp" />
+                    </LinearLayout>
+
+                    <TextView android:id="@+id/routeDetail" style="@style/Muted" android:layout_marginTop="4dp" />
+
+                    <HorizontalScrollView android:id="@+id/tagScroll" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:scrollbars="none">
+                        <LinearLayout android:id="@+id/routeTags" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" />
+                    </HorizontalScrollView>
+
+                    <LinearLayout
                         android:id="@+id/vehicle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:minHeight="44dp"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center_vertical"
-                        android:textColor="@color/nav_green"
-                        android:textSize="15sp" />
+                        android:minHeight="48dp"
+                        android:orientation="horizontal">
 
-                    <TextView
-                        android:id="@+id/routeSummary"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:textColor="@color/ink"
-                        android:textSize="22sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/routeDetail"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:lineSpacingExtra="3dp"
-                        android:textColor="@color/muted"
-                        android:textSize="15sp" />
+                        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:importantForAccessibility="no" android:src="@drawable/ic_zone" app:tint="@color/zone" />
+                        <TextView android:id="@+id/vehicleName" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:textColor="@color/ink" android:textSize="15sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Đổi xe" android:textColor="@color/accent" android:textSize="15sp" android:textStyle="bold" />
+                    </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/busPanel"
@@ -388,63 +440,40 @@
                         android:orientation="vertical"
                         android:visibility="gone">
 
-                        <LinearLayout
-                            android:id="@+id/busOptions"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:orientation="horizontal" />
+                        <LinearLayout android:id="@+id/busOptions" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="horizontal" />
 
                         <HorizontalScrollView
                             android:id="@+id/tripScroll"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
+                            android:layout_marginStart="-16dp"
+                            android:layout_marginTop="12dp"
+                            android:layout_marginEnd="-16dp"
+                            android:clipToPadding="false"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="8dp"
                             android:scrollbars="none">
 
-                            <LinearLayout
-                                android:id="@+id/trips"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:orientation="horizontal" />
+                            <LinearLayout android:id="@+id/trips" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" />
                         </HorizontalScrollView>
 
-                        <ScrollView
-                            android:id="@+id/stepScroll"
-                            android:layout_width="match_parent"
-                            android:layout_height="190dp"
-                            android:layout_marginTop="8dp"
-                            android:visibility="gone">
-
-                            <TextView
-                                android:id="@+id/steps"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:lineSpacingExtra="4dp"
-                                android:textColor="@color/ink"
-                                android:textSize="15sp" />
+                        <ScrollView android:id="@+id/stepScroll" android:layout_width="match_parent" android:layout_height="210dp" android:layout_marginTop="8dp" android:visibility="gone">
+                            <LinearLayout android:id="@+id/steps" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
                         </ScrollView>
 
-                        <TextView
-                            android:id="@+id/busNote"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="@string/bus_note"
-                            android:textColor="@color/muted"
-                            android:textSize="13sp" />
+                        <TextView android:id="@+id/busNote" style="@style/Muted" android:layout_marginTop="8dp" android:text="@string/bus_note" android:textSize="13sp" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/routeActions"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="8dp"
                         android:orientation="horizontal">
 
-                        <Button android:id="@+id/startNav" style="@style/Action" android:text="Bắt đầu" />
+                        <Button android:id="@+id/startNav" style="@style/Action" android:layout_weight="1.4" android:text="Bắt đầu" app:icon="@drawable/ic_drive" />
                         <Space android:layout_width="8dp" android:layout_height="1dp" />
-                        <Button android:id="@+id/startDemo" style="@style/ActionSoft" android:text="Chạy thử" />
+                        <Button android:id="@+id/startDemo" style="@style/ActionSoft" android:text="Chạy thử" app:icon="@drawable/ic_play" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -459,35 +488,25 @@
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
 
                         <TextView
                             android:id="@+id/driveMain"
+                            style="@style/Number"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/ink"
-                            android:textSize="21sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/driveSub"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:ellipsize="end"
-                            android:maxLines="2"
-                            android:textColor="@color/muted"
-                            android:textSize="14sp" />
+                            android:layout_height="36dp"
+                            android:autoSizeMaxTextSize="28sp"
+                            android:autoSizeMinTextSize="15sp"
+                            android:autoSizeTextType="uniform"
+                            android:gravity="center_vertical"
+                            android:maxLines="1" />
+                        <TextView android:id="@+id/driveSub" style="@style/Muted" android:ellipsize="end" android:maxLines="2" android:textSize="14sp" />
                     </LinearLayout>
 
-                    <TextView android:id="@+id/muteButton" style="@style/Round" android:layout_marginBottom="0dp" android:layout_marginEnd="8dp" android:text="🔊" android:contentDescription="Tắt hoặc bật giọng nói" />
-                    <Button
-                        android:id="@+id/stopDrive"
-                        style="@style/Action"
-                        android:layout_width="wrap_content"
-                        android:layout_weight="0"
-                        android:text="Dừng"
-                        android:backgroundTint="@color/danger" />
+                    <ImageView android:id="@+id/muteButton" android:layout_width="52dp" android:layout_height="52dp" android:layout_marginEnd="8dp" android:background="@drawable/field" android:clickable="true" android:contentDescription="Tắt hoặc bật giọng nói" android:focusable="true" android:padding="14dp" android:src="@drawable/ic_sound" />
+                    <Button android:id="@+id/stopDrive" style="@style/Action" android:layout_width="wrap_content" android:layout_weight="0" android:text="Dừng" app:backgroundTint="@color/danger" app:icon="@drawable/ic_close" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
@@ -504,12 +523,6 @@
         android:orientation="vertical"
         android:padding="32dp">
 
-        <TextView
-            android:id="@+id/loadingText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:textColor="@color/ink"
-            android:textSize="18sp" />
+        <TextView android:id="@+id/loadingText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:textColor="@color/ink" android:textSize="18sp" />
     </LinearLayout>
 </FrameLayout>

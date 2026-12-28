@@ -1,10 +1,12 @@
 package com.hanoiselfnav.app;
 
+import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.drawable.Drawable;
 
 import com.google.gson.JsonObject;
 import com.hanoiselfnav.nav.Hazard;
@@ -38,14 +40,15 @@ final class MapLayers {
     private final LineLayer walls;
     private final SymbolLayer shops;
 
-    MapLayers(Style style, float density, boolean dark) {
+    MapLayers(Context context, Style style, boolean dark) {
+        float density = context.getResources().getDisplayMetrics().density;
         for (GeoJsonSource s : new GeoJsonSource[]{route, hazards, pins, me, trip, indoor}) style.addSource(s);
         for (int kind = Hazard.SIGNAL; kind <= Hazard.STEEP; kind++) {
             Hazard h = new Hazard(kind, 2, "Cấm", 0, 0);
-            style.addImage("hz" + kind, badge(h.icon(), kind == Hazard.CAMERA || kind == Hazard.SPEED_CAMERA ? 0xFFD92D20 : 0xFFE09B00, density));
+            style.addImage("hz" + kind, badge(context, Icons.of(h), context.getColor(Icons.colour(h) == R.color.danger ? R.color.danger : R.color.warn), Icons.colour(h) == R.color.danger ? Color.WHITE : 0xFF1A1A1A, density));
         }
-        style.addImage("maybe", badge("📷", 0xFF9AA3AF, density));
-        style.addImage("pin", pin(density));
+        style.addImage("maybe", badge(context, R.drawable.ic_camera, 0xFF6B7788, Color.WHITE, density));
+        style.addImage("pin", pin(context.getColor(R.color.goal), density));
         style.addImage("arrow", vehicle(density));
 
         Expression width = Expression.interpolate(Expression.exponential(1.5f), Expression.zoom(),
@@ -95,8 +98,10 @@ final class MapLayers {
         for (org.maplibre.android.style.layers.Layer l : new org.maplibre.android.style.layers.Layer[]{onFoot, edge, riding, stops, refs}) style.addLayer(l);
 
         SymbolLayer cameras = new SymbolLayer("cameras", "hazards").withProperties(iconImage(Expression.get("icon")),
-                iconSize(Expression.interpolate(Expression.linear(), Expression.zoom(), Expression.stop(12, 0.5f), Expression.stop(16, 1f))),
-                iconAllowOverlap(true));
+                iconSize(Expression.interpolate(Expression.linear(), Expression.zoom(), Expression.stop(12, 0.55f), Expression.stop(16, 0.95f))),
+                // From far the markers would cover the whole centre of a city: there one stands for its neighbours, a sure one first.
+                iconAllowOverlap(Expression.step(Expression.zoom(), Expression.literal(false), Expression.stop(15f, true))), iconPadding(1f),
+                symbolSortKey(Expression.match(Expression.get("icon"), Expression.literal(0f), Expression.stop("maybe", 1f))));
         cameras.setMinZoom(12.5f);
         cameras.setFilter(Expression.eq(Expression.get("camera"), Expression.literal(true)));
         SymbolLayer others = new SymbolLayer("other-hazards", "hazards").withProperties(iconImage(Expression.get("icon")), iconSize(0.7f), iconAllowOverlap(false));
@@ -156,7 +161,7 @@ final class MapLayers {
 
     /** Trips made before, each with the time and road where it began and ended. */
     void track(List<History.Trip> trips) {
-        int[] colours = {0xFF1B6EF3, 0xFFC2410C, 0xFF7C3AED, 0xFF1B8F4A, 0xFFBE185D};
+        int[] colours = {0xFF0A56B0, 0xFFC2410C, 0xFF7C3AED, 0xFF1B8F4A, 0xFFBE185D};
         List<Feature> out = new ArrayList<>();
         for (int k = 0; k < trips.size(); k++) {
             History.Trip t = trips.get(k);
@@ -224,28 +229,29 @@ final class MapLayers {
         me.setGeoJson(Feature.fromGeometry(Point.fromLngLat(lon, lat), o));
     }
 
-    private static Bitmap badge(String symbol, int ring, float d) {
-        int s = Math.round(34 * d);
+    /** A round marker in one colour with a thin white edge. */
+    private static Bitmap badge(Context context, int icon, int back, int ink, float d) {
+        int s = Math.round(32 * d), in = Math.round(8 * d);
         Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(ring);
-        c.drawCircle(s / 2f, s / 2f, s / 2f, p);
         p.setColor(Color.WHITE);
-        c.drawCircle(s / 2f, s / 2f, s * 0.41f, p);
-        p.setColor(Color.BLACK);
-        p.setTextAlign(Paint.Align.CENTER);
-        p.setTextSize(s * 0.46f);
-        c.drawText(symbol, s / 2f, s * 0.66f, p);
+        c.drawCircle(s / 2f, s / 2f, s / 2f, p);
+        p.setColor(back);
+        c.drawCircle(s / 2f, s / 2f, s / 2f - 1.5f * d, p);
+        Drawable i = context.getDrawable(icon).mutate();
+        i.setTint(ink);
+        i.setBounds(in, in, s - in, s - in);
+        i.draw(c);
         return b;
     }
 
-    private static Bitmap pin(float d) {
+    private static Bitmap pin(int colour, float d) {
         int w = Math.round(30 * d), h = Math.round(40 * d);
         Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(0xFF1BA94C);
+        p.setColor(colour);
         Path tip = new Path();
         tip.moveTo(w * 0.12f, h * 0.5f);
         tip.lineTo(w / 2f, h);

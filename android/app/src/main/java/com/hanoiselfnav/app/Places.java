@@ -24,7 +24,8 @@ import java.util.Set;
 /** Place search in the offline database. Accents are optional. */
 final class Places {
     static final class Place {
-        String kind = "", type = "", name = "", detail = "", mark = "";  // mark: shown before the name in a list
+        String kind = "", type = "", name = "", detail = "";
+        int icon;  // instead of the usual picture for its type
         JSONObject info = new JSONObject();
         double lat, lon, metres, score;
 
@@ -33,11 +34,11 @@ final class Places {
 
     /** Chips on the start screen: label, then the OSM types behind it. */
     static final String[][] CATEGORIES = {
-            {"⛽ Xăng", "fuel"}, {"🍜 Ăn uống", "restaurant", "fast_food", "bbq", "food_court"}, {"☕ Cà phê", "cafe"},
-            {"🅿️ Gửi xe", "parking", "motorcycle_parking"}, {"🔧 Sửa xe", "motorcycle_repair", "car_repair", "motorcycle"},
-            {"🏧 ATM", "atm", "bank"}, {"💊 Nhà thuốc", "pharmacy"}, {"🏥 Bệnh viện", "hospital", "clinic"},
-            {"🛒 Siêu thị", "supermarket", "convenience", "mall", "department_store"}, {"⚡ Trạm sạc", "charging_station"},
-            {"🏨 Khách sạn", "hotel", "hostel", "guest_house"}, {"🏛️ Tham quan", "attraction", "museum", "monument"},
+            {"Xăng", "fuel"}, {"Ăn uống", "restaurant", "fast_food", "bbq", "food_court"}, {"Cà phê", "cafe"},
+            {"Gửi xe", "parking", "motorcycle_parking"}, {"Sửa xe", "motorcycle_repair", "car_repair", "motorcycle"},
+            {"ATM", "atm", "bank"}, {"Nhà thuốc", "pharmacy"}, {"Bệnh viện", "hospital", "clinic"},
+            {"Siêu thị", "supermarket", "convenience", "mall", "department_store"}, {"Trạm sạc", "charging_station"},
+            {"Khách sạn", "hotel", "hostel", "guest_house"}, {"Tham quan", "attraction", "museum", "monument"},
     };
 
     private static final Map<String, String> TYPE_VI = new HashMap<>();
