@@ -1,0 +1,64 @@
+
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+emulator ready
+phone clock moved to 02 UTC
+start 0 0 still opening
+start 0 1 still opening
+start 0 2 still opening
+start 1 0 still opening
+start 1 1 still opening
+start 1 2 still opening
+start 2 0 still opening
+start 2 1 still opening
+start 2 2 still opening
+opened 7 times
+voice ready in 9091 ms
+route search in Rust
+home: route 5720 m in 450 ms bus 4 trips in 3713 ms
+to Đà Lạt: route 294121 m in 1236 ms
+route 4161 m in 48 ms
+Sau 140 mét, rẽ phải vào Pasteur, nên đi sát bên phải
+Rẽ phải vào Pasteur
+Sau 240 mét, rẽ phải vào Nguyễn Thị Minh Khai, đi 2 làn bên phải
+Đoạn 1,5 ki lô mét sắp tới có 5 điểm camera phạt nguội
+Rẽ phải vào Nguyễn Thị Minh Khai
+built-in voice: [('1.1', '1880'), ('3.6', '3670'), ('1.0', '998'), ('4.0', '3465'), ('3.1', '2837')]
+reroute: rerouted 4760 m
+too fast: ['Tốc độ tối đa 50']
+trip 340 m, moving 32 s, top 83
+history shows 1 trips, 25 points
+track service on, motion sensor false / auto awake: start
+app closed: auto trip 377 m saved
+standing still: auto trip 0 m dropped
+after a rest: auto awake: look
+only while in use: auto trip 377 m saved
+copied to the phone's storage: 63 MB
+[OK] Android app works offline
+phone clock moved to 02 UTC
+start 0 0 still opening
+start 0 1 still opening
+start 0 2 still opening
+start 1 0 still opening
+start 1 1 still opening
+start 1 2 still opening
+start 2 0 still opening
+start 2 1 still opening
+start 2 2 still opening
+opened 7 times
+voice ready in 5174 ms
+route search in Rust
+home: route 5720 m in 400 ms bus 4 trips in 4198 ms
+to Đà Lạt: route 294121 m in 1282 ms
+route 4161 m in 87 ms
+Sau 140 mét, rẽ phải vào Pasteur, nên đi sát bên phải
+Rẽ phải vào Pasteur
+Sau 240 mét, rẽ phải vào Nguyễn Thị Minh Khai, đi 2 làn bên phải
+Đoạn 1,5 ki lô mét sắp tới có 5 điểm camera phạt nguội
+Rẽ phải vào Nguyễn Thị Minh Khai
+built-in voice: [('1.0', '1889'), ('3.5', '4539'), ('4.0', '3312'), ('3.2', '2872'), ('1.4', '1357')]
+reroute: rerouted 4760 m
+too fast: ['Tốc độ tối đa 50']
+trip 327 m, moving 30 s, top 83
+history shows 1 trips, 24 points
+copied to the phone's storage: 63 MB
+[OK] Android app works offline

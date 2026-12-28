@@ -1,0 +1,126 @@
+--------- beginning of main
+route search in Rust
+map ready
+voice ready in 5174 ms
+first position
+route search in Rust
+map ready
+first position
+voice ready in 5179 ms
+route search in Rust
+map ready
+first position
+voice ready in 5216 ms
+route search in Rust
+map ready
+first position
+voice ready in 4385 ms
+route search in Rust
+map ready
+first position
+voice ready in 5331 ms
+route search in Rust
+map ready
+first position
+voice ready in 5355 ms
+route search in Rust
+map ready
+first position
+voice ready in 4786 ms
+layer limits on
+layer transit on
+layer parking on
+layer limits off
+layer transit off
+layer parking off
+voice closed
+voice ready in 3 ms
+route search in Rust
+map ready
+first position
+voice closed
+voice ready in 2 ms
+route search in Rust
+map ready
+first position
+screen PLACE
+inside Vincom+ Nam Long
+floor 1
+saved 1
+screen BROWSE
+screen ROUTE
+route 5720 m in 400 ms
+also 1: 5904 m in 353 ms
+bus 4 trips in 4198 ms
+also 8: 5707 m in 72 ms
+also 4: 6374 m in 57 ms
+screen ROUTE
+screen ROUTE
+bus 4 trips in 777 ms
+also 2: 6222 m in 142 ms
+also 1: 6404 m in 65 ms
+also 8: 5707 m in 68 ms
+also 4: 6222 m in 108 ms
+screen BROWSE
+screen ROUTE
+bus 4 trips in 1249 ms
+also 2: 5017 m in 31 ms
+also 1: 5015 m in 45 ms
+also 8: 3824 m in 182 ms
+also 4: 4614 m in 53 ms
+screen ROUTE
+screen BROWSE
+screen PLACE
+screen ROUTE
+route 294121 m in 1282 ms
+screen PLACE
+screen BROWSE
+screen PLACE
+screen ROUTE
+route 4161 m in 87 ms
+also 1: 4161 m in 73 ms
+bus 3 trips in 1151 ms
+also 8: 3576 m in 14 ms
+also 4: 3947 m in 54 ms
+screen DRIVE
+say Sau 140 mét, rẽ phải vào Pasteur, nên đi sát bên phải
+voice made 1.0 s in 1889 ms
+say Rẽ phải vào Pasteur
+voice made 3.5 s in 4539 ms
+say Sau 240 mét, rẽ phải vào Nguyễn Thị Minh Khai, đi 2 làn bên phải
+say Đoạn 1,5 ki lô mét sắp tới có 5 điểm camera phạt nguội
+voice made 4.0 s in 3312 ms
+say Rẽ phải vào Nguyễn Thị Minh Khai
+voice made 3.2 s in 2872 ms
+voice made 1.4 s in 1357 ms
+screen ROUTE
+screen ROUTE
+route 4161 m in 17 ms
+screen DRIVE
+drive service on
+rerouted 4161 m
+voice made 0.8 s in 766 ms
+rerouted 4760 m
+trip 507 m, moving 8 s, top 0
+screen ROUTE
+route 4760 m in 126 ms
+also 1: 4746 m in 325 ms
+bus 4 trips in 1351 ms
+also 8: 4070 m in 24 ms
+also 4: 4546 m in 36 ms
+screen PLACE
+screen BROWSE
+voice closed
+voice ready in 2 ms
+route search in Rust
+map ready
+first position
+screen DRIVE
+drive service on
+say Tốc độ tối đa 50
+voice made 1.1 s in 885 ms
+trip 327 m, moving 30 s, top 83
+screen BROWSE
+screen TRACK
+history shows 1 trips, 24 points
+screen BROWSE

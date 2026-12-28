@@ -1,0 +1,622 @@
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/DriveService.java:44: Warning: Field requires API level 29 (current min is 26): android.content.pm.ServiceInfo#FOREGROUND_SERVICE_TYPE_LOCATION [InlinedApi]
+            ServiceCompat.startForeground(this, 1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
+                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/TrackService.java:140: Warning: Field requires API level 29 (current min is 26): android.content.pm.ServiceInfo#FOREGROUND_SERVICE_TYPE_LOCATION [InlinedApi]
+            ServiceCompat.startForeground(this, 2, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
+                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "InlinedApi":
+   This check scans through all the Android API field references in the
+   application and flags certain constants, such as static final integers and
+   Strings, which were introduced in later versions. These will actually be
+   copied into the class files rather than being referenced, which means that
+   the value is available even when running on older devices. In some cases
+   that's fine, and in other cases it can result in a runtime crash or
+   incorrect behavior. It depends on the context, so consider the code
+   carefully and decide whether it's safe and can be suppressed or whether the
+   code needs to be guarded.
+
+   If you really want to use this API and don't need to support older devices
+   just set the minSdkVersion in your build.gradle or AndroidManifest.xml
+   files.
+
+   If your code is deliberately accessing newer APIs, and you have ensured
+   (e.g. with conditional execution) that this code will only ever be called
+   on a supported platform, then you can annotate your class or method with
+   the @TargetApi annotation specifying the local minimum SDK to apply, such
+   as @TargetApi(11), such that this check considers 11 rather than your
+   manifest file's minimum SDK as the required API level.
+
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/build.gradle.kts:12: Warning: Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details. [OldTargetApi]
+        targetSdk = 36
+        ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "OldTargetApi":
+   When your application or sdk runs on a version of Android that is more
+   recent than your targetSdk specifies that it has been tested with, various
+   compatibility modes kick in. This ensures that your application continues
+   to work, but it may look out of place. For example, if the targetSdk is
+   less than 14, your app may get an option button in the UI.
+
+   To fix this issue, set the targetSdk to the highest available value. Then
+   test your app to make sure everything works correctly. You may want to
+   consult the compatibility notes to see what changes apply to each version
+   you are adding support for:
+   https://developer.android.com/reference/android/os/Build.VERSION_CODES.html
+   as well as follow this guide:
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.
+   html
+
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.html
+
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/gradle/wrapper/gradle-wrapper.properties:3: Warning: A newer version of Gradle than 9.1.0 is available: 9.9.4 [AndroidGradlePluginVersion]
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.1.0-bin.zip
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AndroidGradlePluginVersion":
+   This detector looks for usage of the Android Gradle Plugin where the
+   version you are using is not the current stable release. Using older
+   versions is fine, and there are cases where you deliberately want to stick
+   with an older version. However, you may simply not be aware that a more
+   recent version is available, and that is what this lint check helps find.
+
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/build.gradle.kts:46: Warning: A newer version of androidx.appcompat:appcompat than 1.7.1 is available: 1.8.0 [GradleDependency]
+    implementation("androidx.appcompat:appcompat:1.7.1")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/build.gradle.kts:47: Warning: A newer version of androidx.core:core-ktx than 1.17.0 is available: 1.20.0 [GradleDependency]
+    implementation("androidx.core:core-ktx:1.17.0")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/build.gradle.kts:48: Warning: A newer version of com.google.android.material:material than 1.13.0 is available: 1.14.0 [GradleDependency]
+    implementation("com.google.android.material:material:1.13.0")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "GradleDependency":
+   This detector looks for usages of libraries where the version you are using
+   is not the current stable release. Using older versions is fine, and there
+   are cases where you deliberately want to stick with an older version.
+   However, you may simply not be aware that a more recent version is
+   available, and that is what this lint check helps find.
+
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/AndroidManifest.xml:30: Warning: Expecting android:screenOrientation="unspecified" or "fullSensor" for this activity so the user can use the application in any orientation and provide a great experience on Chrome OS devices [LockedOrientationActivity]
+            android:screenOrientation="portrait"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "LockedOrientationActivity":
+   The <activity> element should not be locked to any orientation so that
+   users can take advantage of the multi-window environments and larger
+   screens available on Android. To fix the issue, consider declaring the
+   corresponding activity element with `screenOrientation="unspecified"`or
+   fullSensor attribute.
+
+   https://developer.android.com/topic/arc/window-management
+
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/build.gradle.kts:52: Warning: A newer version of com.squareup.okhttp3:okhttp than 4.12.0 is available: 5.5.1 [NewerVersionAvailable]
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "NewerVersionAvailable":
+   This detector checks with a central repository to see if there are newer
+   versions available for the dependencies used by this project. This is
+   similar to the GradleDependency check, which checks for newer versions
+   available in the Android SDK tools and libraries, but this works with any
+   MavenCentral dependency, and connects to the library every time, which
+   makes it more flexible but also much slower.
+
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/AndroidManifest.xml:30: Warning: Fixed screen orientations will be ignored in most cases, starting from Android 16. Android is moving toward a model where apps are expected to adapt to various orientations, display sizes, and aspect ratios. [DiscouragedApi]
+            android:screenOrientation="portrait"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "DiscouragedApi":
+   Discouraged APIs are allowed and are not deprecated, but they may be unfit
+   for common use (e.g. due to slow performance or subtle behavior).
+
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:260: Warning: Use AppCompatResources.getDrawable() [UseCompatLoadingForDrawables from androidx.appcompat]
+            map.getUiSettings().setCompassImage(java.util.Objects.requireNonNull(getDrawable(R.drawable.compass)));
+                                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MapLayers.java:242: Warning: Use AppCompatResources.getDrawable() [UseCompatLoadingForDrawables from androidx.appcompat]
+        Drawable i = context.getDrawable(icon).mutate();
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/Ui.java:57: Warning: Use AppCompatResources.getDrawable() [UseCompatLoadingForDrawables from androidx.appcompat]
+        Drawable d = context.getDrawable(id).mutate();
+                     ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/Ui.java:66: Warning: Use AppCompatResources.getDrawable() [UseCompatLoadingForDrawables from androidx.appcompat]
+        v.setForeground(context.getDrawable(ripple.resourceId));
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseCompatLoadingForDrawables":
+   Use Compat loading of drawables
+
+   Vendor: Android Open Source Project
+   Identifier: androidx.appcompat
+   Feedback: https://issuetracker.google.com/issues/new?component=460343
+
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:482: Warning: Use TextViewCompat.setCompoundDrawableTintList() [UseCompatTextViewDrawableApis from androidx.appcompat]
+        t.setCompoundDrawableTintList(look.colour(R.color.on_plate_accent));
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:788: Warning: Use TextViewCompat.setCompoundDrawableTintList() [UseCompatTextViewDrawableApis from androidx.appcompat]
+        t.setCompoundDrawableTintList(look.colour(kept ? R.color.accent : R.color.ink));
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseCompatTextViewDrawableApis":
+   Use Compat loading of compound text view drawables
+
+   Vendor: Android Open Source Project
+   Identifier: androidx.appcompat
+   Feedback: https://issuetracker.google.com/issues/new?component=460343
+
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:45: Warning: Use app:drawableStartCompat instead of android:drawableStart [UseCompatTextViewDrawableXml from androidx.appcompat]
+                    <TextView android:id="@+id/tripFrom" style="@style/TripEnd" android:drawableStart="@drawable/dot_from" />
+                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:47: Warning: Use app:drawableStartCompat instead of android:drawableStart [UseCompatTextViewDrawableXml from androidx.appcompat]
+                    <TextView android:id="@+id/tripTo" style="@style/TripEnd" android:drawableStart="@drawable/dot_to" />
+                                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:322: Warning: Use app:drawableTopCompat instead of android:drawableTop [UseCompatTextViewDrawableXml from androidx.appcompat]
+                        <TextView android:id="@+id/goDrive" style="@style/Tile" android:drawableTop="@drawable/ic_drive" android:text="Lái xe" />
+                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:324: Warning: Use app:drawableTopCompat instead of android:drawableTop [UseCompatTextViewDrawableXml from androidx.appcompat]
+                        <TextView android:id="@+id/goRoute" style="@style/Tile" android:drawableTop="@drawable/ic_route" android:text="Chỉ đường" />
+                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:326: Warning: Use app:drawableTopCompat instead of android:drawableTop [UseCompatTextViewDrawableXml from androidx.appcompat]
+                        <TextView android:id="@+id/goSaved" style="@style/Tile" android:drawableTop="@drawable/ic_saved" android:text="Đã lưu" />
+                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:328: Warning: Use app:drawableTopCompat instead of android:drawableTop [UseCompatTextViewDrawableXml from androidx.appcompat]
+                        <TextView android:id="@+id/goHistory" style="@style/Tile" android:drawableTop="@drawable/ic_history" android:text="Lịch sử" />
+                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:383: Warning: Use app:drawableTopCompat instead of android:drawableTop [UseCompatTextViewDrawableXml from androidx.appcompat]
+                        <TextView android:id="@+id/callPlace" style="@style/Tile" android:layout_marginEnd="8dp" android:drawableTop="@drawable/ic_call" android:text="Gọi điện" />
+                                                                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:384: Warning: Use app:drawableTopCompat instead of android:drawableTop [UseCompatTextViewDrawableXml from androidx.appcompat]
+                        <TextView android:id="@+id/callRide" style="@style/Tile" android:layout_marginEnd="8dp" android:drawableTop="@drawable/ic_taxi" android:text="Gọi xe" />
+                                                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:385: Warning: Use app:drawableTopCompat instead of android:drawableTop [UseCompatTextViewDrawableXml from androidx.appcompat]
+                        <TextView android:id="@+id/savePlace" style="@style/Tile" android:drawableTop="@drawable/ic_saved" android:text="Lưu" />
+                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseCompatTextViewDrawableXml":
+   TextView uses android: compound drawable attributes instead of app: ones
+
+   Vendor: Android Open Source Project
+   Identifier: androidx.appcompat
+   Feedback: https://issuetracker.google.com/issues/new?component=460343
+
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/DriveService.java:26: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.w("HanoiNav", "drive service", e);
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/DriveService.java:45: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.i("HanoiNav", "drive service on");
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/DriveService.java:47: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.w("HanoiNav", "drive service", e);
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/LayerPanel.java:74: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.e("HanoiNav", "layer list", e);
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/LayerPanel.java:121: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+                Log.i("HanoiNav", "layer " + g.id + (on ? " on" : " off"));
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:277: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+                Log.i(TAG, "route search in " + (r.native_() ? "Rust" : "Java"));
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:292: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+                Log.e(TAG, "pack", e);
+                ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:320: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.e(TAG, "style", e);
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:335: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.i(TAG, "map ready");
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:540: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+        Log.i(TAG, "screen " + s);
+        ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:733: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.i(TAG, "saved " + i);
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:856: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+                        Log.i(TAG, "floor " + level);
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:860: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+                Log.i(TAG, "inside " + b.name);
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:896: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+                    Log.i(TAG, "vehicle " + list.get(i).id);
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:976: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+                    Log.i(TAG, "bus " + found.size() + " trips in " + (SystemClock.elapsedRealtime() - t) + " ms");
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:993: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+                Log.i(TAG, (main ? "route " : "also " + m + ": ") + (r == null ? "none" : Math.round(r.length) + " m") + " in " + (SystemClock.elapsedRealtime() - t) + " ms");
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:1328: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.e(TAG, "history", e);
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:1343: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.e(TAG, "history", e);
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:1346: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+        Log.i(TAG, "trip " + Math.round(t.metres) + " m, moving " + Math.round(t.moving) + " s, top " + Math.round(t.top));
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:1354: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.e(TAG, "history", e);
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:1429: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+                Log.i(TAG, "history shows " + trips.size() + " trips, " + points + " points");
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:1496: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            for (String line : s.say) Log.i(TAG, "say " + line);
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:1515: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+        for (String line : s.say) Log.i(TAG, "say " + line);
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:1545: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+                Log.i(TAG, "rerouted " + Math.round(r.length) + " m");
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:1681: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+                Log.w(TAG, p, e);  // approximate location only: the network source still works
+                ~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:1692: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+        if (here == null) Log.i(TAG, "first position");
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/Saved.java:27: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.e("HanoiNav", "saved " + key, e);
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/Saved.java:40: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.e("HanoiNav", "saved list", e);
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/Tiles.java:54: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.e("HanoiNav", "tiles", e);
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/TrackService.java:81: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.w(TAG, "track service", e);
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/TrackService.java:118: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+                Log.w(TAG, "track service", e);
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/TrackService.java:142: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.w(TAG, "track service", e);
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/TrackService.java:153: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.i(TAG, "track service on, motion sensor " + (motion != null));
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/TrackService.java:157: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+                Log.w(TAG, "passive", e);
+                ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/TrackService.java:172: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.i(TAG, "track service off");
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/TrackService.java:208: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.w(TAG, "auto", e);
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/TrackService.java:218: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+        Log.i(TAG, "auto awake: " + why);
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/TrackService.java:230: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+                Log.i(TAG, "auto trip " + Math.round(t.metres) + " m " + (kept ? "saved" : "dropped"));
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/TrackService.java:232: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+                Log.e(TAG, "history", e);
+                ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/TrackService.java:271: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.e(TAG, "history", e);
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/Voice.java:131: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.i(TAG, "voice ready in " + (System.nanoTime() - t) / 1_000_000 + " ms");
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/Voice.java:135: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.i(TAG, "voice closed");
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/Voice.java:137: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.e(TAG, "voice", e);
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/Voice.java:183: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+            Log.i(TAG, String.format(Locale.ROOT, "voice made %.1f s in %d ms", wave.length / (float) rate, (System.nanoTime() - t) / 1_000_000));
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/Voice.java:215: Warning: Using 'Log' instead of 'Timber' [LogNotTimber from com.jakewharton.timber:timber:{version}]
+                Log.w(TAG, "no sound for " + w);
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "LogNotTimber":
+   Since Timber is included in the project, it is likely that calls to Log
+   should instead be going to Timber.
+
+   Vendor: JakeWharton/timber
+   Identifier: com.jakewharton.timber:timber:{version}
+   Feedback: https://github.com/JakeWharton/timber/issues
+
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/LaneView.java:66: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            String[] marks = mark.isEmpty() ? new String[]{lanes.mapped || !lanes.use[i] ? "through" : lanes.kind} : mark.split(";");
+                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/LaneView.java:71: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+        edge.setPathEffect(new DashPathEffect(new float[]{h * 0.12f, h * 0.1f}, 0));
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/LaneView.java:71: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+        edge.setPathEffect(new DashPathEffect(new float[]{h * 0.12f, h * 0.1f}, 0));
+                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "DrawAllocation":
+   You should avoid allocating objects during a drawing or layout operation.
+   These are called frequently, so a smooth UI can be interrupted by garbage
+   collection pauses caused by the object allocations.
+
+   The way this is generally handled is to allocate the needed objects up
+   front and to reuse them for each drawing operation.
+
+   Some methods allocate memory on your behalf (such as Bitmap.create), and
+   these should be handled in the same way.
+
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/Pack.java:44: Warning: Do not place Android context classes in static fields (static reference to Pack which has field context pointing to Context); this is a memory leak [StaticFieldLeak]
+    private static Pack opened;
+            ~~~~~~
+
+   Explanation for issues of type "StaticFieldLeak":
+   A static field will leak contexts.
+
+   Non-static inner classes have an implicit reference to their outer class.
+   If that outer class is for example a Fragment or Activity, then this
+   reference means that the long-running handler/loader/task will hold a
+   reference to the activity which prevents it from getting garbage
+   collected.
+
+   Similarly, direct field references to activities and fragments from these
+   longer running instances can cause leaks.
+
+   ViewModel classes should never point to Views or non-application Contexts.
+
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:339: Warning: This tag and its children can be replaced by one <TextView/> and a compound drawable [UseCompoundDrawables]
+                    <LinearLayout style="@style/Head">
+                     ~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:365: Warning: This tag and its children can be replaced by one <TextView/> and a compound drawable [UseCompoundDrawables]
+                    <LinearLayout style="@style/Head">
+                     ~~~~~~~~~~~~
+
+   Explanation for issues of type "UseCompoundDrawables":
+   A LinearLayout which contains an ImageView and a TextView can be more
+   efficiently handled as a compound drawable (a single TextView, using the
+   drawableTop, drawableLeft, drawableRight and/or drawableBottom attributes
+   to draw one or more images adjacent to the text).
+
+   If the two widgets are offset from each other with margins, this can be
+   replaced with a drawablePadding attribute.
+
+   There's a lint quickfix to perform this conversion in the Eclipse plugin.
+
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:2: Warning: This <FrameLayout> can be replaced with a <merge> tag [MergeRootFrame]
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+^
+
+   Explanation for issues of type "MergeRootFrame":
+   If a <FrameLayout> is the root of a layout and does not provide background
+   or padding etc, it can often be replaced with a <merge> tag which is
+   slightly more efficient. Note that this depends on context, so make sure
+   you understand how the <merge> tag works before proceeding.
+
+   https://android-developers.googleblog.com/2009/03/android-layout-tricks-3-optimize-by.html
+
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/drawable/ic_stop.xml:1: Warning: The resource R.drawable.ic_stop appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24" android:tint="@color/ink">
+^
+
+   Explanation for issues of type "UnusedResources":
+   Unused resources make applications larger and slow down builds.
+
+
+   The unused resource check can ignore tests. If you want to include
+   resources that are only referenced from tests, consider packaging them in a
+   test source set instead.
+
+   You can include test sources in the unused resource check by setting the
+   system property lint.unused-resources.include-tests =true, and to exclude
+   them (usually for performance reasons), use
+   lint.unused-resources.exclude-tests =true.
+   ,
+
+   Available options:
+
+   **skip-libraries** (default is true):
+   Whether the unused resource check should skip reporting unused resources in libraries.
+
+   Many libraries will declare resources that are part of the library surface; other modules depending on the library will also reference the resources. To avoid reporting all these resources as unused (in the context of a library), the unused resource check normally skips reporting unused resources in libraries. Instead, run the unused resource check on the consuming app module (along with `checkDependencies=true`).
+
+   However, there are cases where you want to check that all the resources declared in a library are used; in that case, you can disable the skip option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UnusedResources">
+           <option name="skip-libraries" value="true" />
+       </issue>
+   </lint>
+   ```
+
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:396: Warning: activity_main.xml has more than 80 views, bad for performance [TooManyViews]
+                    <LinearLayout
+                     ~~~~~~~~~~~~
+
+   Explanation for issues of type "TooManyViews":
+   Using too many views in a single layout is bad for performance. Consider
+   using compound drawables or other tricks for reducing the number of views
+   in this layout.
+
+   The maximum view count defaults to 80 but can be configured with the
+   environment variable ANDROID_LINT_MAX_VIEW_COUNT.
+
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:341: Warning: Missing contentDescription attribute on image [ContentDescription]
+                        <ImageView android:id="@+id/closeTrack" style="@style/HeadClose" />
+                         ~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:367: Warning: Missing contentDescription attribute on image [ContentDescription]
+                        <ImageView android:id="@+id/closePlace" style="@style/HeadClose" />
+                         ~~~~~~~~~
+
+   Explanation for issues of type "ContentDescription":
+   Non-textual widgets like ImageViews and ImageButtons should use the
+   contentDescription attribute to specify a textual description of the widget
+   such that screen readers and other accessibility tools can adequately
+   describe the user interface.
+
+   Note that elements in application screens that are purely decorative and do
+   not provide any content or enable a user action should not have
+   accessibility content descriptions. In this case, set their descriptions to
+   @null. If your app's minSdkVersion is 16 or higher, you can instead set
+   these graphical elements' android:importantForAccessibility attributes to
+   no.
+
+   Note that for text fields, you should not set both the hint and the
+   contentDescription attributes since the hint will never be shown. Just set
+   the hint.
+
+   https://developer.android.com/guide/topics/ui/accessibility/apps#special-cases
+
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/HistoryPanel.java:155: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        s.setText("Tự ghi đường đi khi chạy ngầm");
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:295: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                    this.<TextView>findViewById(R.id.loadingText).setText("Không mở được dữ liệu bản đồ. Kiểm tra máy còn ít nhất 100 MB trống rồi mở lại.\n\n" + e.getMessage());
+                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:759: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        this.<TextView>findViewById(R.id.placeDetail).setText(p.typeName() + ", cách " + distance(Geo.distance(at[0], at[1], p.lat, p.lon)));
+                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:759: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        this.<TextView>findViewById(R.id.placeDetail).setText(p.typeName() + ", cách " + distance(Geo.distance(at[0], at[1], p.lat, p.lon)));
+                                                                             ~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:955: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        ((TextView) findViewById(R.id.routeSummary)).setText("Đang tìm đường…");
+                                                             ~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:1100: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            main.setText("Không có tuyến phù hợp");
+                         ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:1103: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            sub.setText("Có thể đã hết giờ chạy, hoặc không có trạm nào trong khoảng đi bộ. Thử đổi giờ đi.");
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:1245: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            main.setText("Không tìm được đường");
+                         ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:1246: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            sub.setText("Thử chọn phương tiện khác hoặc một điểm gần đường hơn. " + getString(R.string.covers));
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:1246: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            sub.setText("Thử chọn phương tiện khác hoặc một điểm gần đường hơn. " + getString(R.string.covers));
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:1258: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        this.<TextView>findViewById(R.id.routeMore).setText(distance(r.length) + ", đến lúc " + arrival(r.seconds));
+                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:1300: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        driveMain.setText("Cảnh báo khi lái");
+                          ~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:1420: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                this.<TextView>findViewById(R.id.trackMain).setText(HistoryPanel.day(t.began) + (one ? "\n" + HistoryPanel.clock(t.began) + " đến " + HistoryPanel.clock(t.ended) + ", " + lower(modeName(t.mode)) : ""));
+                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:1492: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            if (recording != null && recording.metres >= History.SHORTEST_M) driveMain.setText(distance(recording.metres) + ", " + duration(recording.moving));
+                                                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:1508: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        if (s.lanes != null) laneText.setText(sentence(s.lanes.text()) + (s.lanes.mapped ? "" : " (ước đoán, hãy nhìn vạch kẻ)"));
+                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/java/com/hanoiselfnav/app/MainActivity.java:1512: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        driveSub.setText((demo ? "Chạy thử, " : "") + distance(s.remaining) + ", đến lúc " + arrival(s.secondsLeft));
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "SetTextI18n":
+   When calling TextView#setText
+   * Never call Number#toString() to format numbers; it will not handle
+   fraction separators and locale-specific digits properly. Consider using
+   String#format with proper format specifications (%d or %f) instead.
+   * Do not pass a string literal (e.g. "Hello") to display text. Hardcoded
+   text can not be properly translated to other languages. Consider using
+   Android resource strings instead.
+   * Do not build messages by concatenating text chunks. Such messages can not
+   be properly translated.
+
+   https://developer.android.com/guide/topics/resources/localization.html
+
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:50: Warning: Hardcoded string "Đổi chiều", should use @string resource [HardcodedText]
+                <ImageView android:id="@+id/swapTrip" style="@style/Plain" android:contentDescription="Đổi chiều" android:src="@drawable/ic_swap" />
+                                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:51: Warning: Hardcoded string "Đóng", should use @string resource [HardcodedText]
+                <ImageView android:id="@+id/closeRoute" style="@style/Plain" android:contentDescription="Đóng" android:src="@drawable/ic_close" />
+                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:156: Warning: Hardcoded string "Bản đồ và các lớp", should use @string resource [HardcodedText]
+            <ImageView android:id="@+id/layersButton" style="@style/OnMap" android:layout_gravity="end" android:layout_marginTop="0dp" android:contentDescription="Bản đồ và các lớp" android:src="@drawable/ic_layers" />
+                                                                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:199: Warning: Hardcoded string "km/h", should use @string resource [HardcodedText]
+                        <TextView android:id="@+id/speedUnit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="km/h" android:textColor="@color/muted" android:textSize="13sp" />
+                                                                                                                                       ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:225: Warning: Hardcoded string "Đổi góc nhìn 2D hoặc 3D", should use @string resource [HardcodedText]
+                    <TextView android:id="@+id/tiltButton" style="@style/OnMap" android:contentDescription="Đổi góc nhìn 2D hoặc 3D" android:padding="0dp" android:textSize="17sp" android:textStyle="bold" android:visibility="gone" />
+                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:226: Warning: Hardcoded string "Báo camera hoặc biển báo ở đây", should use @string resource [HardcodedText]
+                    <ImageView android:id="@+id/reportButton" style="@style/OnMap" android:background="@drawable/button_warn" android:contentDescription="Báo camera hoặc biển báo ở đây" android:src="@drawable/ic_camera" android:visibility="gone" app:tint="@color/on_warn" />
+                                                                                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:236: Warning: Hardcoded string "Phóng to", should use @string resource [HardcodedText]
+                        <ImageView android:id="@+id/zoomIn" style="@style/Plain" android:contentDescription="Phóng to" android:src="@drawable/ic_plus" />
+                                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:237: Warning: Hardcoded string "Thu nhỏ", should use @string resource [HardcodedText]
+                        <ImageView android:id="@+id/zoomOut" style="@style/Plain" android:contentDescription="Thu nhỏ" android:src="@drawable/ic_minus" />
+                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:240: Warning: Hardcoded string "Vị trí của tôi", should use @string resource [HardcodedText]
+                    <ImageView android:id="@+id/locateButton" style="@style/OnMap" android:contentDescription="Vị trí của tôi" android:src="@drawable/ic_locate" app:tint="@color/accent" />
+                                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:288: Warning: Hardcoded string "Xóa ô tìm kiếm", should use @string resource [HardcodedText]
+                        <ImageView android:id="@+id/clearSearch" style="@style/Plain" android:contentDescription="Xóa ô tìm kiếm" android:src="@drawable/ic_close" android:visibility="gone" app:tint="@color/muted" />
+                                                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:322: Warning: Hardcoded string "Lái xe", should use @string resource [HardcodedText]
+                        <TextView android:id="@+id/goDrive" style="@style/Tile" android:drawableTop="@drawable/ic_drive" android:text="Lái xe" />
+                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:324: Warning: Hardcoded string "Chỉ đường", should use @string resource [HardcodedText]
+                        <TextView android:id="@+id/goRoute" style="@style/Tile" android:drawableTop="@drawable/ic_route" android:text="Chỉ đường" />
+                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:326: Warning: Hardcoded string "Đã lưu", should use @string resource [HardcodedText]
+                        <TextView android:id="@+id/goSaved" style="@style/Tile" android:drawableTop="@drawable/ic_saved" android:text="Đã lưu" />
+                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:328: Warning: Hardcoded string "Lịch sử", should use @string resource [HardcodedText]
+                        <TextView android:id="@+id/goHistory" style="@style/Tile" android:drawableTop="@drawable/ic_history" android:text="Lịch sử" />
+                                                                                                                             ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:352: Warning: Hardcoded string "Danh sách", should use @string resource [HardcodedText]
+                        <Button android:id="@+id/trackList" style="@style/ActionSoft" android:text="Danh sách" app:icon="@drawable/ic_list" />
+                                                                                      ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:354: Warning: Hardcoded string "Xóa", should use @string resource [HardcodedText]
+                        <Button android:id="@+id/deleteTrack" style="@style/ActionSoft" android:text="Xóa" android:textColor="@color/delete" app:icon="@drawable/ic_delete" app:iconTint="@color/delete" />
+                                                                                        ~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:374: Warning: Hardcoded string "Chỉ đường", should use @string resource [HardcodedText]
+                        <Button android:id="@+id/directions" style="@style/Action" android:text="Chỉ đường" app:icon="@drawable/ic_route" />
+                                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:383: Warning: Hardcoded string "Gọi điện", should use @string resource [HardcodedText]
+                        <TextView android:id="@+id/callPlace" style="@style/Tile" android:layout_marginEnd="8dp" android:drawableTop="@drawable/ic_call" android:text="Gọi điện" />
+                                                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:384: Warning: Hardcoded string "Gọi xe", should use @string resource [HardcodedText]
+                        <TextView android:id="@+id/callRide" style="@style/Tile" android:layout_marginEnd="8dp" android:drawableTop="@drawable/ic_taxi" android:text="Gọi xe" />
+                                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:385: Warning: Hardcoded string "Lưu", should use @string resource [HardcodedText]
+                        <TextView android:id="@+id/savePlace" style="@style/Tile" android:drawableTop="@drawable/ic_saved" android:text="Lưu" />
+                                                                                                                           ~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:433: Warning: Hardcoded string "Đổi xe", should use @string resource [HardcodedText]
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Đổi xe" android:textColor="@color/accent" android:textSize="15sp" android:textStyle="bold" />
+                                                                                                           ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:474: Warning: Hardcoded string "Bắt đầu", should use @string resource [HardcodedText]
+                        <Button android:id="@+id/startNav" style="@style/Action" android:layout_weight="1.4" android:text="Bắt đầu" app:icon="@drawable/ic_drive" />
+                                                                                                             ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:476: Warning: Hardcoded string "Chạy thử", should use @string resource [HardcodedText]
+                        <Button android:id="@+id/startDemo" style="@style/ActionSoft" android:text="Chạy thử" app:icon="@drawable/ic_play" />
+                                                                                      ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:508: Warning: Hardcoded string "Tắt hoặc bật giọng nói", should use @string resource [HardcodedText]
+                    <ImageView android:id="@+id/muteButton" android:layout_width="52dp" android:layout_height="52dp" android:layout_marginEnd="8dp" android:background="@drawable/field" android:clickable="true" android:contentDescription="Tắt hoặc bật giọng nói" android:focusable="true" android:padding="14dp" android:src="@drawable/ic_sound" />
+                                                                                                                                                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/src/main/res/layout/activity_main.xml:509: Warning: Hardcoded string "Dừng", should use @string resource [HardcodedText]
+                    <Button android:id="@+id/stopDrive" style="@style/Action" android:layout_width="wrap_content" android:layout_weight="0" android:text="Dừng" app:backgroundTint="@color/danger" app:icon="@drawable/ic_close" />
+                                                                                                                                            ~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "HardcodedText":
+   Hardcoding text attributes directly in layout files is bad for several
+   reasons:
+
+   * When creating configuration variations (for example for landscape or
+   portrait) you have to repeat the actual text (and keep it up to date when
+   making changes)
+
+   * The application cannot be translated to other languages by just adding
+   new translations for existing string resources.
+
+   There are quickfixes to automatically extract this hardcoded string into a
+   resource lookup.
+
+0 errors, 122 warnings

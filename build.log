@@ -1,0 +1,93 @@
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0100    169 100    169   0      0   1349      0                              0100    169 100    169   0      0   1348      0                              0
+  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
+  0      0   0      0   0      0      0      0                              0100 128.2M 100 128.2M   0      0 156.7M      0                              0100 128.2M 100 128.2M   0      0 156.7M      0                              0100 128.2M 100 128.2M   0      0 156.7M      0                              0
+
+Welcome to Gradle 9.1.0!
+
+Here are the highlights of this release:
+ - Full Java 25 support
+ - Native task graph visualization
+ - Enhanced console output
+
+For more details see https://docs.gradle.org/9.1.0/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.1.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preSouthDebugBuild UP-TO-DATE
+> Task :app:mergeSouthDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateSouthDebugResources
+> Task :app:packageSouthDebugResources
+> Task :app:processSouthDebugNavigationResources
+> Task :app:generateSouthDebugAssets UP-TO-DATE
+> Task :app:javaPreCompileSouthDebug
+> Task :app:parseSouthDebugLocalResources
+> Task :app:mergeSouthDebugAssets
+> Task :app:generateSouthDebugRFile
+> Task :app:checkSouthDebugDuplicateClasses
+> Task :app:compileSouthDebugKotlin NO-SOURCE
+> Task :app:compressSouthDebugAssets
+
+> Task :app:compileSouthDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:mergeLibDexSouthDebug
+> Task :app:checkSouthDebugAarMetadata
+> Task :app:compileSouthDebugNavigationResources
+> Task :app:mapSouthDebugSourceSetPaths
+> Task :app:createSouthDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksSouthDebug
+> Task :app:processSouthDebugMainManifest
+> Task :app:mergeSouthDebugResources
+> Task :app:processSouthDebugManifest
+> Task :app:processSouthDebugJavaRes NO-SOURCE
+> Task :app:processSouthDebugManifestForPackage
+> Task :app:mergeSouthDebugJavaResource
+> Task :app:mergeSouthDebugJniLibFolders
+> Task :app:validateSigningSouthDebug
+> Task :app:writeSouthDebugAppMetadata
+> Task :app:writeSouthDebugSigningConfigVersions
+> Task :app:preSouthDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileSouthDebugUnitTest
+> Task :app:preSouthDebugAndroidTestBuild SKIPPED
+> Task :app:extractProguardFiles
+> Task :app:desugarSouthDebugFileDependencies
+> Task :app:mergeSouthDebugNativeLibs
+> Task :app:processSouthDebugResources
+> Task :app:generateSouthDebugLintReportModel
+> Task :app:mergeExtDexSouthDebug
+> Task :app:dexBuilderSouthDebug
+> Task :app:mergeSouthDebugGlobalSynthetics
+> Task :app:mergeProjectDexSouthDebug
+> Task :app:bundleSouthDebugClassesToCompileJar
+> Task :app:bundleSouthDebugClassesToRuntimeJar
+> Task :app:compileSouthDebugUnitTestKotlin NO-SOURCE
+
+> Task :app:stripSouthDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libmaplibre.so, libnavcore.so, libonnxruntime.so, libsherpa-onnx-jni.so. Run with --info option to learn more.
+
+> Task :app:compileSouthDebugUnitTestJavaWithJavac
+> Task :app:processSouthDebugUnitTestJavaRes NO-SOURCE
+> Task :app:testSouthDebugUnitTest
+> Task :app:generateSouthDebugAndroidTestLintModel
+> Task :app:generateSouthDebugUnitTestLintModel
+> Task :app:packageSouthDebug
+> Task :app:createSouthDebugApkListingFileRedirect
+> Task :app:assembleSouthDebug
+> Task :app:lintAnalyzeSouthDebugAndroidTest
+> Task :app:lintAnalyzeSouthDebugUnitTest
+> Task :app:lintAnalyzeSouthDebug
+
+> Task :app:lintReportSouthDebug
+Wrote HTML report to file:///home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/app/build/reports/lint-results-southDebug.html
+
+> Task :app:lintSouthDebug
+
+[Incubating] Problems report is available at: file:///home/runner/work/hanoi-nav-starter/hanoi-nav-starter/android/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 2m 31s
+49 actionable tasks: 49 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.1.0/userguide/configuration_cache_enabling.html

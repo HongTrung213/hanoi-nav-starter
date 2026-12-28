@@ -1,0 +1,2 @@
+ls: cannot access '/home/runner/.android/debug.keystore': No such file or directory
+-rw-r--r-- 1 runner runner 2618 Dec 22 18:06 /home/runner/.config/.android/debug.keystore
